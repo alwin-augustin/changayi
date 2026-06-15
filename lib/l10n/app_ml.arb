@@ -1,0 +1,40 @@
+{
+  "@@locale": "ml",
+  "appWordmark": "അളിയാ",
+  "tabToday": "ഇന്ന്",
+  "tabStones": "കല്ലുകൾ",
+  "tabNotes": "കുറിപ്പുകൾ",
+  "tabSettings": "ഞാൻ",
+  "todaySays": "ഇന്ന് പറയാനുള്ളത്:",
+  "actionShare": "പങ്കിടാം",
+  "actionNext": "നാളെ രാവിലെ കാണാം",
+  "stonesTitle": "കല്ലുകൾ.",
+  "stonesSubtitle": "നിങ്ങൾ സൂക്ഷിച്ച ഓർമ്മകൾ.",
+  "stonesCount": "{count} കല്ലുകൾ",
+  "@stonesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "stonesCountSuffix": "വഴി രൂപപ്പെടുന്നു.",
+  "stonesEmptyState": "ഇതുവരെ കല്ലുകളൊന്നുമില്ല.\nഇഷ്ടപ്പെട്ടത് സൂക്ഷിച്ചുവെക്കൂ.",
+  "stonesFooterText": "ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.",
+  "notesTitle": "കുറിപ്പുകൾ.",
+  "notesSubtitle": "ചിന്തകൾക്ക് ഒരു ഇടം.",
+  "notesHintTitle": "തലക്കെട്ട്...",
+  "notesHintBody": "എന്താണ് മനസ്സിൽ?",
+  "actionCancel": "വേണ്ട",
+  "actionSave": "സൂക്ഷിക്കുക",
+  "settingsTitle": "ഞാൻ.",
+  "settingsSubtitle": "ക്രമീകരണങ്ങൾ.",
+  "settingsTheme": "കടലാസ്",
+  "themePaper": "പേപ്പർ",
+  "themeDay": "പകൽ",
+  "themeNight": "രാത്രി",
+  "aboutAliya": "അളിയാ",
+  "aboutAliyaDesc": "ഒരു ദിവസം. ഒരു നിരീക്ഷണം.",
+  "version": "പതിപ്പ്"
+}
