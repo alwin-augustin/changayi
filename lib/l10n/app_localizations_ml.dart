@@ -24,7 +24,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get tabSettings => 'ഞാൻ';
 
   @override
-  String get todaySays => 'ഇന്ന് പറയാനുള്ളത്:';
+  String get todaySays => 'ഇന്നത്തെ കാഴ്‌ച:';
 
   @override
   String get actionShare => 'പങ്കിടാം';
@@ -33,15 +33,28 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionNext => 'നാളെ രാവിലെ കാണാം';
 
   @override
+  String get actionSaveStone => 'സൂക്ഷിക്കൂ';
+
+  @override
+  String get actionSavedStone => 'സൂക്ഷിച്ചു';
+
+  @override
+  String get actionShareStone => 'പങ്കിടുക';
+
+  @override
+  String get todayShelfSaved => 'ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.';
+
+  @override
+  String get todayShelfUnsaved => 'ഇന്നത്തെ കല്ല് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല.';
+
+  @override
   String get stonesTitle => 'കല്ലുകൾ.';
 
   @override
-  String get stonesSubtitle => 'നിങ്ങൾ സൂക്ഷിച്ച ഓർമ്മകൾ.';
+  String get stonesSubtitle => 'നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.';
 
   @override
-  String stonesCount(int count) {
-    return '$count കല്ലുകൾ';
-  }
+  String get stonesCountLabel => 'കല്ലുകൾ';
 
   @override
   String get stonesCountSuffix => 'വഴി രൂപപ്പെടുന്നു.';
@@ -54,16 +67,25 @@ class AppLocalizationsMl extends AppLocalizations {
   String get stonesFooterText => 'ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.';
 
   @override
+  String get stoneDateToday => 'ഇന്ന്';
+
+  @override
+  String get stoneRemovedSnack => 'കല്ല് നീക്കം ചെയ്തു';
+
+  @override
   String get notesTitle => 'കുറിപ്പുകൾ.';
 
   @override
-  String get notesSubtitle => 'ചിന്തകൾക്ക് ഒരു ഇടം.';
+  String get notesSubtitle => 'നിന്റെ ചിന്തകൾ, നിന്റെ വാക്കുകളിൽ.';
 
   @override
-  String get notesHintTitle => 'തലക്കെട്ട്...';
+  String get notesComposeHint => 'ഇവിടെ എഴുതൂ…';
 
   @override
-  String get notesHintBody => 'എന്താണ് മനസ്സിൽ?';
+  String get notesEmptyState => 'കുറിപ്പുകൾ ഒന്നുമില്ല';
+
+  @override
+  String get noteRemovedSnack => 'കുറിപ്പ് നീക്കം ചെയ്തു';
 
   @override
   String get actionCancel => 'വേണ്ട';
@@ -72,16 +94,22 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionSave => 'സൂക്ഷിക്കുക';
 
   @override
+  String get actionUndo => 'തിരികെ കൊണ്ടുവരിക';
+
+  @override
+  String get actionClose => 'അടയ്ക്കുക';
+
+  @override
   String get settingsTitle => 'ഞാൻ.';
 
   @override
-  String get settingsSubtitle => 'ക്രമീകരണങ്ങൾ.';
+  String get settingsSubtitle => 'നിനക്കിഷ്ടമുള്ള പോലെ';
 
   @override
-  String get settingsTheme => 'കടലാസ്';
+  String get settingsThemeLabel => 'നിറവും വെളിച്ചവും';
 
   @override
-  String get themePaper => 'പേപ്പർ';
+  String get themePaper => 'കടലാസ്';
 
   @override
   String get themeDay => 'പകൽ';
@@ -93,8 +121,11 @@ class AppLocalizationsMl extends AppLocalizations {
   String get aboutAliya => 'അളിയാ';
 
   @override
-  String get aboutAliyaDesc => 'ഒരു ദിവസം. ഒരു നിരീക്ഷണം.';
+  String get aboutAliyaDesc => 'ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ';
 
   @override
-  String get version => 'പതിപ്പ്';
+  String get notificationTitle => 'അളിയാ';
+
+  @override
+  String get notificationBody => 'ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്.';
 }

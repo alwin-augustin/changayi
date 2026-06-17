@@ -43,3 +43,13 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+.gstack/
+
+# Claude Code / agent tooling — per-user settings stay local; shared design
+# bundle is a 22 MB working folder, not source.
+.claude/
+.agents/
+design/
+design_old/
+design.zip
+skills-lock.json

@@ -1,39 +1,27 @@
+import 'observation.dart';
+
 class SavedStone {
-  final String id;
-  final String text;
-  final String date;
+  final String observationId;
+  final DateTime savedAt;
 
   const SavedStone({
-    required this.id,
-    required this.text,
-    required this.date,
+    required this.observationId,
+    required this.savedAt,
+  });
+}
+
+/// Convenience pair returned by repository/controller so screens can render
+/// a saved stone with its observation text without a second async hop.
+class SavedStoneWithObservation {
+  final SavedStone stone;
+  final Observation observation;
+
+  const SavedStoneWithObservation({
+    required this.stone,
+    required this.observation,
   });
 
-  SavedStone copyWith({
-    String? id,
-    String? text,
-    String? date,
-  }) {
-    return SavedStone(
-      id: id ?? this.id,
-      text: text ?? this.text,
-      date: date ?? this.date,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'text': text,
-      'date': date,
-    };
-  }
-
-  factory SavedStone.fromJson(Map<String, dynamic> json) {
-    return SavedStone(
-      id: json['id'] as String,
-      text: json['text'] as String,
-      date: json['date'] as String,
-    );
-  }
+  String get id => stone.observationId;
+  String get text => observation.content;
+  DateTime get savedAt => stone.savedAt;
 }

@@ -127,7 +127,7 @@ abstract class AppLocalizations {
   /// No description provided for @todaySays.
   ///
   /// In ml, this message translates to:
-  /// **'ഇന്ന് പറയാനുള്ളത്:'**
+  /// **'ഇന്നത്തെ കാഴ്‌ച:'**
   String get todaySays;
 
   /// No description provided for @actionShare.
@@ -142,6 +142,36 @@ abstract class AppLocalizations {
   /// **'നാളെ രാവിലെ കാണാം'**
   String get actionNext;
 
+  /// No description provided for @actionSaveStone.
+  ///
+  /// In ml, this message translates to:
+  /// **'സൂക്ഷിക്കൂ'**
+  String get actionSaveStone;
+
+  /// No description provided for @actionSavedStone.
+  ///
+  /// In ml, this message translates to:
+  /// **'സൂക്ഷിച്ചു'**
+  String get actionSavedStone;
+
+  /// No description provided for @actionShareStone.
+  ///
+  /// In ml, this message translates to:
+  /// **'പങ്കിടുക'**
+  String get actionShareStone;
+
+  /// No description provided for @todayShelfSaved.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.'**
+  String get todayShelfSaved;
+
+  /// No description provided for @todayShelfUnsaved.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇന്നത്തെ കല്ല് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല.'**
+  String get todayShelfUnsaved;
+
   /// No description provided for @stonesTitle.
   ///
   /// In ml, this message translates to:
@@ -151,14 +181,14 @@ abstract class AppLocalizations {
   /// No description provided for @stonesSubtitle.
   ///
   /// In ml, this message translates to:
-  /// **'നിങ്ങൾ സൂക്ഷിച്ച ഓർമ്മകൾ.'**
+  /// **'നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.'**
   String get stonesSubtitle;
 
-  /// No description provided for @stonesCount.
+  /// No description provided for @stonesCountLabel.
   ///
   /// In ml, this message translates to:
-  /// **'{count} കല്ലുകൾ'**
-  String stonesCount(int count);
+  /// **'കല്ലുകൾ'**
+  String get stonesCountLabel;
 
   /// No description provided for @stonesCountSuffix.
   ///
@@ -178,6 +208,18 @@ abstract class AppLocalizations {
   /// **'ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.'**
   String get stonesFooterText;
 
+  /// No description provided for @stoneDateToday.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇന്ന്'**
+  String get stoneDateToday;
+
+  /// No description provided for @stoneRemovedSnack.
+  ///
+  /// In ml, this message translates to:
+  /// **'കല്ല് നീക്കം ചെയ്തു'**
+  String get stoneRemovedSnack;
+
   /// No description provided for @notesTitle.
   ///
   /// In ml, this message translates to:
@@ -187,20 +229,26 @@ abstract class AppLocalizations {
   /// No description provided for @notesSubtitle.
   ///
   /// In ml, this message translates to:
-  /// **'ചിന്തകൾക്ക് ഒരു ഇടം.'**
+  /// **'നിന്റെ ചിന്തകൾ, നിന്റെ വാക്കുകളിൽ.'**
   String get notesSubtitle;
 
-  /// No description provided for @notesHintTitle.
+  /// No description provided for @notesComposeHint.
   ///
   /// In ml, this message translates to:
-  /// **'തലക്കെട്ട്...'**
-  String get notesHintTitle;
+  /// **'ഇവിടെ എഴുതൂ…'**
+  String get notesComposeHint;
 
-  /// No description provided for @notesHintBody.
+  /// No description provided for @notesEmptyState.
   ///
   /// In ml, this message translates to:
-  /// **'എന്താണ് മനസ്സിൽ?'**
-  String get notesHintBody;
+  /// **'കുറിപ്പുകൾ ഒന്നുമില്ല'**
+  String get notesEmptyState;
+
+  /// No description provided for @noteRemovedSnack.
+  ///
+  /// In ml, this message translates to:
+  /// **'കുറിപ്പ് നീക്കം ചെയ്തു'**
+  String get noteRemovedSnack;
 
   /// No description provided for @actionCancel.
   ///
@@ -214,6 +262,18 @@ abstract class AppLocalizations {
   /// **'സൂക്ഷിക്കുക'**
   String get actionSave;
 
+  /// No description provided for @actionUndo.
+  ///
+  /// In ml, this message translates to:
+  /// **'തിരികെ കൊണ്ടുവരിക'**
+  String get actionUndo;
+
+  /// No description provided for @actionClose.
+  ///
+  /// In ml, this message translates to:
+  /// **'അടയ്ക്കുക'**
+  String get actionClose;
+
   /// No description provided for @settingsTitle.
   ///
   /// In ml, this message translates to:
@@ -223,19 +283,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSubtitle.
   ///
   /// In ml, this message translates to:
-  /// **'ക്രമീകരണങ്ങൾ.'**
+  /// **'നിനക്കിഷ്ടമുള്ള പോലെ'**
   String get settingsSubtitle;
 
-  /// No description provided for @settingsTheme.
+  /// No description provided for @settingsThemeLabel.
   ///
   /// In ml, this message translates to:
-  /// **'കടലാസ്'**
-  String get settingsTheme;
+  /// **'നിറവും വെളിച്ചവും'**
+  String get settingsThemeLabel;
 
   /// No description provided for @themePaper.
   ///
   /// In ml, this message translates to:
-  /// **'പേപ്പർ'**
+  /// **'കടലാസ്'**
   String get themePaper;
 
   /// No description provided for @themeDay.
@@ -259,14 +319,20 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAliyaDesc.
   ///
   /// In ml, this message translates to:
-  /// **'ഒരു ദിവസം. ഒരു നിരീക്ഷണം.'**
+  /// **'ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ'**
   String get aboutAliyaDesc;
 
-  /// No description provided for @version.
+  /// No description provided for @notificationTitle.
   ///
   /// In ml, this message translates to:
-  /// **'പതിപ്പ്'**
-  String get version;
+  /// **'അളിയാ'**
+  String get notificationTitle;
+
+  /// No description provided for @notificationBody.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്.'**
+  String get notificationBody;
 }
 
 class _AppLocalizationsDelegate

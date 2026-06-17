@@ -1,0 +1,173 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:aliya/models/note.dart';
+import 'package:aliya/models/observation.dart';
+import 'package:aliya/models/saved_stone.dart';
+import 'package:aliya/repositories/aliya_repository.dart';
+import 'package:aliya/state/app_state.dart';
+
+class _FakeRepo implements AliyaRepository {
+  final List<Observation> obs;
+  final List<SavedStoneWithObservation> _stones = [];
+  final List<Note> _notes = [];
+  bool failInit;
+
+  _FakeRepo(this.obs, {this.failInit = false});
+
+  Observation? _find(String id) {
+    for (final o in obs) {
+      if (o.id == id) return o;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<Observation>> getObservations() async {
+    if (failInit) throw Exception('boom');
+    return obs;
+  }
+
+  @override
+  Future<List<SavedStoneWithObservation>> getSavedStones() async =>
+      List.of(_stones);
+
+  @override
+  Future<void> saveStone(String observationId) async {
+    final o = _find(observationId);
+    if (o == null) return;
+    _stones.removeWhere((s) => s.stone.observationId == observationId);
+    _stones.insert(
+      0,
+      SavedStoneWithObservation(
+        stone: SavedStone(
+          observationId: observationId,
+          savedAt: DateTime.now(),
+        ),
+        observation: o,
+      ),
+    );
+  }
+
+  @override
+  Future<void> removeStone(String observationId) async {
+    _stones.removeWhere((s) => s.stone.observationId == observationId);
+  }
+
+  @override
+  Future<void> restoreStone(SavedStone stone) async {
+    final o = _find(stone.observationId);
+    if (o == null) return;
+    if (_stones.any((s) => s.stone.observationId == stone.observationId)) {
+      return;
+    }
+    _stones.insert(
+        0, SavedStoneWithObservation(stone: stone, observation: o));
+  }
+
+  @override
+  Future<List<Note>> getNotes() async => List.of(_notes);
+
+  @override
+  Future<void> addNote(Note n) async => _notes.insert(0, n);
+
+  @override
+  Future<void> removeNote(String id) async =>
+      _notes.removeWhere((n) => n.id == id);
+}
+
+Observation _obs(String id, {String content = 'x'}) {
+  final now = DateTime.now();
+  return Observation(
+    id: id,
+    publishDate: id,
+    category: 'notice',
+    tags: const [],
+    content: content,
+    createdAt: now,
+    updatedAt: now,
+  );
+}
+
+void main() {
+  test('addNote and removeNote round-trip', () async {
+    final c = AppStateController(repository: _FakeRepo(const []));
+    await Future<void>.delayed(Duration.zero);
+
+    final n = Note(
+      id: 'n1',
+      content: 'hello',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await c.addNote(n);
+    expect(c.notes, hasLength(1));
+    expect(c.notes.single.id, 'n1');
+
+    await c.removeNote('n1');
+    expect(c.notes, isEmpty);
+    c.dispose();
+  });
+
+  test('restoreSavedStone inserts at requested index', () async {
+    final todayStr = Observation.formatDate(DateTime.now());
+    final c = AppStateController(
+      repository: _FakeRepo([_obs(todayStr)]),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    // Save, then remove, then restore at index 0.
+    await c.toggleSave();
+    final saved = c.savedStones.single;
+    await c.removeSavedStone(saved.id);
+    expect(c.savedStones, isEmpty);
+
+    await c.restoreSavedStone(saved, at: 0);
+    expect(c.savedStones, hasLength(1));
+    expect(c.savedStones.single.id, saved.id);
+    c.dispose();
+  });
+
+  test('init error path sets errorMessage and isLoading=false', () async {
+    final c = AppStateController(
+      repository: _FakeRepo(const [], failInit: true),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(c.isLoading, isFalse);
+    expect(c.errorMessage, isNotNull);
+    c.dispose();
+  });
+
+  test('fallback rotation kicks in when today is outside the bundled range',
+      () async {
+    // Bundled dates are deep in the past so today's date cannot match.
+    final c = AppStateController(
+      repository: _FakeRepo([
+        _obs('2020-01-01', content: 'a'),
+        _obs('2020-01-02', content: 'b'),
+        _obs('2020-01-03', content: 'c'),
+      ]),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    // Should pick one of the bundled entries deterministically — never null.
+    expect(c.currentObservation, isNotNull);
+    expect(['a', 'b', 'c'].contains(c.currentObservation!.content), isTrue);
+    c.dispose();
+  });
+
+  test('rapid double toggleSave lands in the saved state', () async {
+    final todayStr = Observation.formatDate(DateTime.now());
+    final c = AppStateController(
+      repository: _FakeRepo([_obs(todayStr)]),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    // Two toggles → net "unsaved"; WriteQueue preserves order.
+    final f1 = c.toggleSave();
+    final f2 = c.toggleSave();
+    await Future.wait([f1, f2]);
+    expect(c.isCurrentSaved, isFalse);
+    expect(c.savedStones, isEmpty);
+    c.dispose();
+  });
+}

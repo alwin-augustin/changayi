@@ -44,6 +44,24 @@ class ThemeController extends ChangeNotifier {
         surface: extension.bg,
       ),
       extensions: [extension],
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: extension.inkFill,
+        contentTextStyle: TextStyle(
+          color: extension.textOnInk,
+          fontFamily: 'Manjari',
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
+        ),
+        actionTextColor: extension.accentSoft,
+        showCloseIcon: true,
+        closeIconColor: extension.textOnInk.withValues(alpha: 0.6),
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12.0)),
+        ),
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      ),
     );
   }
 }

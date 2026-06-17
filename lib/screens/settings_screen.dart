@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:aliya/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../../theme/theme_controller.dart';
-import 'package:aliya/l10n/app_localizations.dart';
 import '../components/core/aliya_card.dart';
-import '../components/core/aliya_icon.dart';
+import '../components/core/aliya_hand_icon.dart';
 import '../components/forms/aliya_segmented_control.dart';
+import '../components/patterns/handwritten_text.dart';
+import '../components/patterns/hand_underline.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends StatelessWidget {
   final AliyaThemeMode themeMode;
   final ValueChanged<AliyaThemeMode> onThemeChanged;
 
@@ -17,70 +19,84 @@ class SettingsScreen extends StatefulWidget {
   });
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).aliya;
+    final l = AppLocalizations.of(context)!;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24.0, 8.0, 24.0, 28.0),
+      padding: const EdgeInsets.fromLTRB(
+        AliyaSpacing.gutter,
+        8.0,
+        AliyaSpacing.gutter,
+        28.0,
+      ),
       children: [
-        // Header
+        // Hand-lettered title + wobbly underline.
         Text(
-          AppLocalizations.of(context)!.settingsTitle,
+          l.settingsTitle.replaceAll('.', ''),
           style: AliyaTypography.title.copyWith(color: theme.text),
         ),
-        const SizedBox(height: 4.0),
-        Text(
-          AppLocalizations.of(context)!.settingsSubtitle,
-          style: AliyaTypography.body.copyWith(color: theme.textSecondary),
+        const SizedBox(height: 3.0),
+        Padding(
+          padding: const EdgeInsets.only(left: 2.0),
+          child: HandUnderline(width: 92.0, color: theme.text),
         ),
-        const SizedBox(height: 22.0),
+        const SizedBox(height: 8.0),
+        Text(
+          l.settingsSubtitle,
+          style: AliyaTypography.label.copyWith(color: theme.textMuted),
+        ),
+        const SizedBox(height: 28.0),
 
-        // Theme
+        // Theme section — uppercase letter-spaced 11px micro label, then segments.
         Padding(
           padding: const EdgeInsets.only(left: 4.0, bottom: 10.0),
           child: Text(
-            AppLocalizations.of(context)!.settingsTheme,
+            l.settingsThemeLabel,
             style: AliyaTypography.micro.copyWith(
               color: theme.textFaint,
               fontSize: 11.0,
               letterSpacing: 0.8,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
         AliyaSegmentedControl<AliyaThemeMode>(
-          value: widget.themeMode,
-          segments: const [AliyaThemeMode.paper, AliyaThemeMode.day, AliyaThemeMode.night],
+          value: themeMode,
+          segments: const [
+            AliyaThemeMode.paper,
+            AliyaThemeMode.day,
+            AliyaThemeMode.night,
+          ],
           labelBuilder: (mode) {
             switch (mode) {
               case AliyaThemeMode.paper:
-                return AppLocalizations.of(context)!.themePaper;
+                return l.themePaper;
               case AliyaThemeMode.day:
-                return AppLocalizations.of(context)!.themeDay;
+                return l.themeDay;
               case AliyaThemeMode.night:
-                return AppLocalizations.of(context)!.themeNight;
+                return l.themeNight;
             }
           },
-          onChanged: widget.onThemeChanged,
+          onChanged: onThemeChanged,
         ),
-        const SizedBox(height: 22.0),
+        const SizedBox(height: 28.0),
 
-        const SizedBox(height: 22.0),
-
-        // About
+        // About — clay-washed card. The hand-written line lives here.
         AliyaCard(
           variant: AliyaCardVariant.clay,
+          padding: const EdgeInsets.all(20.0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2.0),
-                child: AliyaIcon(AliyaIconData.sunrise, size: 22.0, color: theme.accent, fill: true),
+                child: AliyaHandIcon(
+                  AliyaHandIconData.sprout,
+                  size: 24.0,
+                  color: theme.accent,
+                  seed: 3,
+                ),
               ),
               const SizedBox(width: 14.0),
               Expanded(
@@ -88,12 +104,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context)!.aboutAliya,
-                      style: AliyaTypography.body.copyWith(color: theme.text, fontWeight: FontWeight.w700),
+                      l.aboutAliya,
+                      style: AliyaTypography.body.copyWith(
+                        color: theme.text,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 6.0),
-                    Text(
-                      AppLocalizations.of(context)!.aboutAliyaDesc,
+                    HandwrittenText(
+                      text: l.aboutAliyaDesc,
+                      seed: 'about',
                       style: AliyaTypography.handBody.copyWith(
                         color: theme.textSecondary,
                         fontSize: 20.0,
