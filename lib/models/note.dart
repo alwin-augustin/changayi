@@ -1,31 +1,19 @@
 class Note {
   final String id;
-  final String title;
+  final String? observationId;
   final String content;
-  final DateTime date;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   const Note({
     required this.id,
-    required this.title,
     required this.content,
-    required this.date,
+    required this.createdAt,
+    required this.updatedAt,
+    this.observationId,
   });
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'title': title,
-      'content': content,
-      'date': date.toIso8601String(),
-    };
-  }
-
-  factory Note.fromJson(Map<String, dynamic> json) {
-    return Note(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      content: json['content'] as String,
-      date: DateTime.parse(json['date'] as String),
-    );
-  }
+  /// Legacy accessor: many UI sites referenced `note.date`. Treat the
+  /// creation timestamp as the displayed date.
+  DateTime get date => createdAt;
 }

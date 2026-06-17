@@ -4,35 +4,37 @@ import '../../theme/tokens.dart';
 import '../core/aliya_card.dart';
 import '../core/aliya_icon.dart';
 
+/// Tomorrow's promise — the gentle close of the Today screen.
+/// A clay sunrise, a centred title, a quiet subtitle. No actions.
 class NextCard extends StatelessWidget {
-  const NextCard({
-    super.key,
-  });
+  const NextCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).aliya;
+    final l = AppLocalizations.of(context)!;
 
     return AliyaCard(
       variant: AliyaCardVariant.quiet,
-      padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AliyaIcon(AliyaIconData.sunrise, size: 32.0, color: theme.accentSoft, fill: true),
-          const SizedBox(height: 16.0),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.actionNext,
-                style: AliyaTypography.body.copyWith(
-                  color: theme.text,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+          AliyaIcon(
+            AliyaIconData.sunrise,
+            size: 28.0,
+            color: theme.accent,
+            fill: false,
+          ),
+          const SizedBox(height: 12.0),
+          Text(
+            l.actionNext,
+            textAlign: TextAlign.center,
+            style: AliyaTypography.body.copyWith(
+              color: theme.text,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

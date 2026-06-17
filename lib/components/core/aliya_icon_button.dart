@@ -8,10 +8,17 @@ enum AliyaIconButtonSize {
   lg, // 60
 }
 
+enum AliyaIconButtonVariant {
+  outline,
+  soft,
+  ghost,
+}
+
 class AliyaIconButton extends StatefulWidget {
   final AliyaIconData icon;
   final VoidCallback? onPressed;
   final AliyaIconButtonSize size;
+  final AliyaIconButtonVariant variant;
   final bool isActive;
 
   const AliyaIconButton({
@@ -19,6 +26,7 @@ class AliyaIconButton extends StatefulWidget {
     required this.icon,
     this.onPressed,
     this.size = AliyaIconButtonSize.md,
+    this.variant = AliyaIconButtonVariant.outline,
     this.isActive = false,
   });
 
@@ -73,14 +81,32 @@ class _AliyaIconButtonState extends State<AliyaIconButton> {
 
     Color bg = Colors.transparent;
     Color fg = isDisabled ? theme.textFaint : theme.textSecondary;
-    Border border = Border.all(color: isDisabled ? theme.border : theme.borderStrong, width: 1.0);
+    Border? border;
     bool fillIcon = false;
+
+    switch (widget.variant) {
+      case AliyaIconButtonVariant.outline:
+        border = Border.all(
+          color: isDisabled ? theme.border : theme.borderStrong,
+          width: 1.0,
+        );
+        break;
+      case AliyaIconButtonVariant.soft:
+        bg = theme.surfaceQuiet;
+        border = null;
+        break;
+      case AliyaIconButtonVariant.ghost:
+        bg = Colors.transparent;
+        border = null;
+        break;
+    }
 
     if (widget.isActive) {
       bg = theme.accentWash;
       fg = theme.accent;
       border = Border.all(color: theme.accentSoft, width: 1.0);
-      if (widget.icon == AliyaIconData.heart || widget.icon == AliyaIconData.bookmark) {
+      if (widget.icon == AliyaIconData.heart ||
+          widget.icon == AliyaIconData.bookmark) {
         fillIcon = true;
       }
     }

@@ -1,57 +1,72 @@
+import 'dart:collection';
 import 'package:flutter/material.dart';
 import '../models/observation.dart';
 import '../models/saved_stone.dart';
 import '../models/note.dart';
+import '../data/write_queue.dart';
 import '../repositories/aliya_repository.dart';
 
 class AppStateController extends ChangeNotifier {
   final AliyaRepository _repository;
 
-  List<Observation> _observations = [];
-  List<SavedStone> _savedStones = [];
+  List<Observation> _observations = const [];
+  List<SavedStoneWithObservation> _savedStones = [];
   List<Note> _notes = [];
-  final Map<int, bool> _liked = {};
+
+  List<SavedStoneWithObservation> _savedStonesView = const [];
+  List<Note> _notesView = const [];
 
   bool _isLoading = true;
   String? _errorMessage;
 
-  int get _currentObservationIndex {
-    if (_observations.isEmpty) return 0;
-    
-    final today = DateTime.now();
-    final todayStr = "${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
-    
-    final index = _observations.indexWhere((obs) => obs.date == todayStr);
-    if (index != -1) return index;
-    
-    // Fallback if today's date is not found in JSON (loops back)
-    final epoch = DateTime(2026, 1, 1);
-    final daysSinceEpoch = today.difference(epoch).inDays;
-    return daysSinceEpoch % _observations.length;
-  }
+  // Cached index of today's observation. Invalidated when the day changes.
+  int? _cachedObsIndex;
+  String? _cachedObsDate;
 
-  AppStateController({required AliyaRepository repository}) : _repository = repository {
+  final WriteQueue _stoneWrites = WriteQueue();
+  final WriteQueue _noteWrites = WriteQueue();
+
+  AppStateController({required AliyaRepository repository})
+      : _repository = repository {
     _init();
   }
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  List<SavedStone> get savedStones => List.unmodifiable(_savedStones);
-  List<Note> get notes => List.unmodifiable(_notes);
-  
+  List<SavedStoneWithObservation> get savedStones => _savedStonesView;
+  List<Note> get notes => _notesView;
+
   Observation? get currentObservation {
     if (_observations.isEmpty) return null;
-    return _observations[_currentObservationIndex];
+    return _observations[_resolveObservationIndex()];
   }
 
   bool get isCurrentSaved {
-    if (currentObservation == null) return false;
-    final curId = currentObservation!.date;
-    return _savedStones.any((s) => s.id == curId);
+    final obs = currentObservation;
+    if (obs == null) return false;
+    return _savedStones.any((s) => s.stone.observationId == obs.id);
   }
 
-  bool get isCurrentLiked {
-    return _liked[_currentObservationIndex] ?? false;
+  int _resolveObservationIndex() {
+    final now = DateTime.now();
+    final today = Observation.formatDate(now);
+    if (_cachedObsIndex != null && _cachedObsDate == today) {
+      return _cachedObsIndex!;
+    }
+
+    int index = _observations.indexWhere((obs) => obs.publishDate == today);
+    if (index == -1) {
+      // Deterministic rotation when today is outside the bundled range.
+      final firstDate = DateTime.parse(_observations.first.publishDate);
+      final daysSinceEpoch =
+          DateTime(now.year, now.month, now.day).difference(firstDate).inDays;
+      final len = _observations.length;
+      index = ((daysSinceEpoch % len) + len) % len;
+    }
+
+    _cachedObsIndex = index;
+    _cachedObsDate = today;
+    return index;
   }
 
   Future<void> _init() async {
@@ -60,58 +75,125 @@ class AppStateController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _observations = await _repository.getObservations();
-      _savedStones = await _repository.getSavedStones();
-      _notes = await _repository.getNotes();
-      
-      final savedLiked = await _repository.getLikedMap();
-      _liked.addAll(savedLiked);
-    } catch (e) {
-      _errorMessage = "പ്രശ്നം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.";
+      final observations =
+          List<Observation>.of(await _repository.getObservations())
+            ..sort((a, b) => a.publishDate.compareTo(b.publishDate));
+      _observations = observations;
+
+      _savedStones = List.of(await _repository.getSavedStones());
+      _savedStonesView = UnmodifiableListView(_savedStones);
+
+      _notes = List.of(await _repository.getNotes());
+      _notesView = UnmodifiableListView(_notes);
+    } catch (e, st) {
+      debugPrint('AppStateController init failed: $e\n$st');
+      _errorMessage = 'പ്രശ്നം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.';
     }
 
     _isLoading = false;
     notifyListeners();
   }
 
-  void toggleSave() {
-    if (currentObservation == null) return;
-    
-    final curId = currentObservation!.date;
-    final isSaved = _savedStones.any((s) => s.id == curId);
-    
+  Future<void> toggleSave() async {
+    final obs = currentObservation;
+    if (obs == null) return;
+
+    final isSaved =
+        _savedStones.any((s) => s.stone.observationId == obs.id);
+
     if (isSaved) {
-      _savedStones.removeWhere((s) => s.id == curId);
+      _savedStones
+          .removeWhere((s) => s.stone.observationId == obs.id);
+      _savedStonesView = UnmodifiableListView(_savedStones);
+      notifyListeners();
+
+      await _stoneWrites.chain(() async {
+        try {
+          await _repository.removeStone(obs.id);
+        } catch (e, st) {
+          debugPrint('removeStone failed: $e\n$st');
+        }
+      });
     } else {
-      _savedStones.insert(0, SavedStone(
-        id: curId,
-        text: currentObservation!.content,
-        date: "ഇന്ന്",
-      ));
+      final pair = SavedStoneWithObservation(
+        stone: SavedStone(observationId: obs.id, savedAt: DateTime.now()),
+        observation: obs,
+      );
+      _savedStones.insert(0, pair);
+      _savedStonesView = UnmodifiableListView(_savedStones);
+      notifyListeners();
+
+      await _stoneWrites.chain(() async {
+        try {
+          await _repository.saveStone(obs.id);
+        } catch (e, st) {
+          debugPrint('saveStone failed: $e\n$st');
+        }
+      });
     }
-    
-    _repository.saveSavedStones(_savedStones);
-    notifyListeners();
   }
 
-  void toggleLike() {
-    _liked[_currentObservationIndex] = !isCurrentLiked;
-    _repository.saveLikedMap(_liked);
+  Future<void> removeSavedStone(String id) async {
+    _savedStones.removeWhere((s) => s.stone.observationId == id);
+    _savedStonesView = UnmodifiableListView(_savedStones);
     notifyListeners();
+
+    await _stoneWrites.chain(() async {
+      try {
+        await _repository.removeStone(id);
+      } catch (e, st) {
+        debugPrint('removeStone failed: $e\n$st');
+      }
+    });
   }
 
-  void removeSavedStone(String id) {
-    _savedStones.removeWhere((s) => s.id == id);
-    _repository.saveSavedStones(_savedStones);
+  Future<void> restoreSavedStone(SavedStoneWithObservation stone,
+      {int at = 0}) async {
+    if (_savedStones.any(
+        (s) => s.stone.observationId == stone.stone.observationId)) {
+      return;
+    }
+    final index = at.clamp(0, _savedStones.length);
+    _savedStones.insert(index, stone);
+    _savedStonesView = UnmodifiableListView(_savedStones);
     notifyListeners();
+
+    await _stoneWrites.chain(() async {
+      try {
+        await _repository.restoreStone(stone.stone);
+      } catch (e, st) {
+        debugPrint('restoreStone failed: $e\n$st');
+      }
+    });
   }
 
-  void addNote(Note note) {
+  Future<void> addNote(Note note) async {
     _notes.insert(0, note);
-    _repository.saveNotes(_notes);
+    _notesView = UnmodifiableListView(_notes);
     notifyListeners();
+
+    await _noteWrites.chain(() async {
+      try {
+        await _repository.addNote(note);
+      } catch (e, st) {
+        debugPrint('addNote failed: $e\n$st');
+      }
+    });
   }
 
+  Future<void> removeNote(String id) async {
+    _notes.removeWhere((n) => n.id == id);
+    _notesView = UnmodifiableListView(_notes);
+    notifyListeners();
+
+    await _noteWrites.chain(() async {
+      try {
+        await _repository.removeNote(id);
+      } catch (e, st) {
+        debugPrint('removeNote failed: $e\n$st');
+      }
+    });
+  }
 }
 
 class AppStateProvider extends InheritedNotifier<AppStateController> {

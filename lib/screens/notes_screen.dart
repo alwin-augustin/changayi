@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:aliya/l10n/app_localizations.dart';
+import '../../theme/tokens.dart';
+import '../components/core/aliya_button.dart';
+import '../components/core/aliya_card.dart';
+import '../components/core/aliya_icon.dart';
+import '../components/core/aliya_icon_button.dart';
+import '../components/forms/aliya_text_field.dart';
+import '../components/patterns/hand_underline.dart';
+import '../components/patterns/handwritten_text.dart';
+import '../components/patterns/reading_sheet.dart';
 import '../models/note.dart';
 import '../state/app_state.dart';
-import '../components/core/aliya_icon.dart';
-import '../theme/tokens.dart';
+import '../utils/text.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -13,152 +22,316 @@ class NotesScreen extends StatefulWidget {
 }
 
 class _NotesScreenState extends State<NotesScreen> {
-  final _titleCtrl = TextEditingController();
-  final _bodyCtrl = TextEditingController();
+  final TextEditingController _draftCtrl = TextEditingController();
+  bool _composing = false;
 
   @override
   void dispose() {
-    _titleCtrl.dispose();
-    _bodyCtrl.dispose();
+    _draftCtrl.dispose();
     super.dispose();
   }
 
-  void _saveNote() {
-    if (_titleCtrl.text.trim().isEmpty && _bodyCtrl.text.trim().isEmpty) return;
+  void _open() => setState(() => _composing = true);
 
-    final appState = AppStateProvider.of(context);
-    appState.addNote(Note(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      title: _titleCtrl.text.trim(),
-      content: _bodyCtrl.text.trim(),
-      date: DateTime.now(),
-    ));
-
-    _titleCtrl.clear();
-    _bodyCtrl.clear();
+  void _cancel() {
+    _draftCtrl.clear();
     FocusScope.of(context).unfocus();
+    setState(() => _composing = false);
+  }
+
+  void _keep() {
+    final raw = _draftCtrl.text.trim();
+    if (raw.isEmpty) {
+      _cancel();
+      return;
+    }
+
+    final now = DateTime.now();
+    AppStateProvider.of(context).addNote(
+      Note(
+        id: now.millisecondsSinceEpoch.toString(),
+        content: raw,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    _draftCtrl.clear();
+    FocusScope.of(context).unfocus();
+    setState(() => _composing = false);
+  }
+
+  void _deleteNote(Note note) {
+    final l = AppLocalizations.of(context)!;
+    final appState = AppStateProvider.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    appState.removeNote(note.id);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l.noteRemovedSnack),
+        action: SnackBarAction(
+          label: l.actionUndo,
+          onPressed: () => appState.addNote(note),
+        ),
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  void _openNote(Note note) {
+    showReadingSheet(
+      context: context,
+      onDelete: () => _deleteNote(note),
+      child: _NoteSheetContent(note: note),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<AliyaThemeExtension>()!;
-    final appState = AppStateProvider.of(context);
-    final notes = appState.notes;
+    final theme = Theme.of(context).aliya;
+    final l = AppLocalizations.of(context)!;
+    final notes = AppStateProvider.of(context).notes;
 
-    return Scaffold(
-      backgroundColor: theme.bg,
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            backgroundColor: theme.bg,
-            floating: true,
-            title: Text("കുറിപ്പുകൾ", style: TextStyle(color: theme.text, fontFamily: 'Manjari', fontWeight: FontWeight.bold)),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: theme.surface,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(color: theme.text.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 4)),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      controller: _titleCtrl,
-                      style: TextStyle(color: theme.text, fontWeight: FontWeight.bold, fontSize: 18),
-                      decoration: InputDecoration(
-                        hintText: "തലക്കെട്ട് (Title)",
-                        hintStyle: TextStyle(color: theme.text.withValues(alpha: 0.4)),
-                        border: InputBorder.none,
-                        isDense: true,
-                      ),
-                    ),
-                    Divider(color: theme.text.withValues(alpha: 0.1)),
-                    TextField(
-                      controller: _bodyCtrl,
-                      style: TextStyle(color: theme.text),
-                      maxLines: 4,
-                      minLines: 2,
-                      decoration: InputDecoration(
-                        hintText: "കുറിപ്പ് എഴുതുക... (Write note...)",
-                        hintStyle: TextStyle(color: theme.text.withValues(alpha: 0.4)),
-                        border: InputBorder.none,
-                        isDense: true,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: _saveNote,
-                      icon: const AliyaIcon(AliyaIconData.pencil, size: 18),
-                      label: const Text("സൂക്ഷിക്കുക"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.accent,
-                        foregroundColor: theme.surface,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                    )
-                  ],
-                ),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AliyaSpacing.gutter,
+        8.0,
+        AliyaSpacing.gutter,
+        28.0,
+      ),
+      children: [
+        // Editorial header: title + small-caps subtitle, plus add button.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.notesTitle.replaceAll('.', ''),
+                    style: AliyaTypography.title.copyWith(color: theme.text),
+                  ),
+                  const SizedBox(height: 3.0),
+                  HandUnderline(width: 120.0, color: theme.text),
+                  const SizedBox(height: 8.0),
+                  Text(
+                    l.notesSubtitle,
+                    style: AliyaTypography.label
+                        .copyWith(color: theme.textMuted),
+                  ),
+                ],
               ),
             ),
-          ),
-          if (notes.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Text(
-                  "കുറിപ്പുകൾ ഒന്നുമില്ല",
-                  style: TextStyle(color: theme.text.withValues(alpha: 0.5), fontFamily: 'Manjari'),
-                ),
+            if (!_composing)
+              AliyaIconButton(
+                icon: AliyaIconData.plus,
+                size: AliyaIconButtonSize.md,
+                onPressed: _open,
               ),
-            )
-          else
-            SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final note = notes[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: theme.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: theme.text.withValues(alpha: 0.05)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (note.title.isNotEmpty) ...[
-                            Text(note.title, style: TextStyle(color: theme.text, fontWeight: FontWeight.bold, fontSize: 18)),
-                            const SizedBox(height: 8),
+          ],
+        ),
+        const SizedBox(height: 22.0),
+
+        // Composer — only when invited. Paper-style text field, calm CTAs.
+        AnimatedSize(
+          duration: AliyaMotion.dur,
+          curve: AliyaMotion.easeOut,
+          alignment: Alignment.topCenter,
+          child: _composing
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 18.0),
+                  child: AliyaCard(
+                    variant: AliyaCardVariant.raised,
+                    padding: const EdgeInsets.all(18.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AliyaTextField(
+                          controller: _draftCtrl,
+                          variant: AliyaTextFieldVariant.paper,
+                          hintText: l.notesComposeHint,
+                          maxLines: 5,
+                        ),
+                        const SizedBox(height: 14.0),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            AliyaButton(
+                              label: l.actionCancel,
+                              variant: AliyaButtonVariant.ghost,
+                              size: AliyaButtonSize.sm,
+                              onPressed: _cancel,
+                            ),
+                            const SizedBox(width: 10.0),
+                            AliyaButton(
+                              label: l.actionSave,
+                              variant: AliyaButtonVariant.ink,
+                              size: AliyaButtonSize.sm,
+                              onPressed: _keep,
+                            ),
                           ],
-                          if (note.content.isNotEmpty)
-                            Text(note.content, style: TextStyle(color: theme.text, fontSize: 15, height: 1.4)),
-                          const SizedBox(height: 12),
-                          Text(
-                            DateFormat('MMM d, y • h:mm a').format(note.date),
-                            style: TextStyle(color: theme.text.withValues(alpha: 0.4), fontSize: 12),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  );
-                },
-                childCount: notes.length,
+                  ),
+                )
+              : const SizedBox(height: 0),
+        ),
+
+        if (notes.isEmpty && !_composing)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                vertical: 48.0, horizontal: 20.0),
+            child: Text(
+              l.notesEmptyState,
+              textAlign: TextAlign.center,
+              style: AliyaTypography.body.copyWith(
+                color: theme.textMuted,
+                height: 1.7,
               ),
             ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
+          )
+        else
+          ...notes.map(
+            (note) => Padding(
+              padding: const EdgeInsets.only(bottom: 14.0),
+              child: Dismissible(
+                key: ValueKey(note.id),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.only(right: 24.0),
+                  decoration: BoxDecoration(
+                    color: theme.accentWash,
+                    borderRadius: BorderRadius.circular(AliyaRadius.lg),
+                  ),
+                  child: AliyaIcon(
+                    AliyaIconData.trash,
+                    size: 20,
+                    color: theme.accent,
+                  ),
+                ),
+                onDismissed: (_) => _deleteNote(note),
+                child: _NoteCard(note: note, onTap: () => _openNote(note)),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _NoteCard extends StatelessWidget {
+  final Note note;
+  final VoidCallback? onTap;
+  const _NoteCard({required this.note, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).aliya;
+    final firstLine = note.content.split('\n').first.trim();
+    final preview = truncateGraphemes(firstLine, 28);
+
+    return AliyaCard(
+      variant: AliyaCardVariant.raised,
+      padding: const EdgeInsets.all(20.0),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (preview.isNotEmpty) ...[
+            Text(
+              preview,
+              style: AliyaTypography.bodyLg.copyWith(
+                color: theme.text,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8.0),
+          ],
+          if (note.content.isNotEmpty)
+            HandwrittenText(
+              text: note.content,
+              seed: note.id,
+              rotate: false,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: AliyaTypography.handBody.copyWith(
+                color: theme.textSecondary,
+                fontSize: 20.0,
+                height: 1.52,
+              ),
+            ),
+          const SizedBox(height: 14.0),
+          Row(
+            children: [
+              AliyaIcon(
+                AliyaIconData.pencil,
+                size: 14.0,
+                color: theme.textMuted,
+              ),
+              const SizedBox(width: 8.0),
+              Text(
+                DateFormat('MMM d, y').format(note.date),
+                style: AliyaTypography.caption.copyWith(color: theme.textMuted),
+              ),
+            ],
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _NoteSheetContent extends StatelessWidget {
+  final Note note;
+  const _NoteSheetContent({required this.note});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).aliya;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 24.0,
+          height: 2.0,
+          decoration: BoxDecoration(
+            color: theme.accentSoft,
+            borderRadius: BorderRadius.circular(1.0),
+          ),
+        ),
+        const SizedBox(height: 18.0),
+        if (note.content.isNotEmpty)
+          HandwrittenText(
+            text: note.content,
+            seed: note.id,
+            style: AliyaTypography.handBody.copyWith(
+              color: theme.text,
+              fontSize: 22.0,
+              height: 1.6,
+            ),
+          ),
+        const SizedBox(height: 24.0),
+        Row(
+          children: [
+            AliyaIcon(
+              AliyaIconData.pencil,
+              size: 14.0,
+              color: theme.textMuted,
+            ),
+            const SizedBox(width: 8.0),
+            Text(
+              DateFormat('MMM d, y • h:mm a').format(note.date),
+              style: AliyaTypography.caption.copyWith(color: theme.textMuted),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

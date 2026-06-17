@@ -9,91 +9,110 @@ class NotificationService {
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
+  bool _initialized = false;
+  bool _permissionRequested = false;
+
+  bool get isSupportedPlatform =>
+      !kIsWeb && (Platform.isIOS || Platform.isAndroid);
 
   Future<void> init() async {
-    // Initialize time zones
+    if (_initialized || !isSupportedPlatform) return;
     tz.initializeTimeZones();
 
-    // Android Initialization
-    const AndroidInitializationSettings initializationSettingsAndroid =
+    const androidSettings =
         AndroidInitializationSettings('ic_notification');
-
-    // iOS Initialization
-    const DarwinInitializationSettings initializationSettingsDarwin =
-        DarwinInitializationSettings(
+    const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
       requestSoundPermission: false,
     );
 
-    const InitializationSettings initializationSettings = InitializationSettings(
-      android: initializationSettingsAndroid,
-      iOS: initializationSettingsDarwin,
-    );
-
-    await flutterLocalNotificationsPlugin.initialize(
-      settings: initializationSettings,
-      onDidReceiveNotificationResponse: _onDidReceiveNotificationResponse,
-    );
-  }
-
-  void _onDidReceiveNotificationResponse(NotificationResponse response) {
-    // We don't need to do anything specific here, the app opening natively is the goal.
-    debugPrint('Notification clicked: ${response.payload}');
-  }
-
-  Future<void> requestPermissions() async {
-    if (Platform.isIOS) {
-      await flutterLocalNotificationsPlugin
-          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-          ?.requestPermissions(
-            alert: true,
-            badge: true,
-            sound: true,
-          );
-    } else if (Platform.isAndroid) {
-      final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
-          flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
-
-      await androidImplementation?.requestNotificationsPermission();
-      await androidImplementation?.requestExactAlarmsPermission();
-    }
-  }
-
-  Future<void> scheduleDailySevenAMNotification() async {
-    const int notificationId = 1;
-
-    await flutterLocalNotificationsPlugin.zonedSchedule(
-      id: notificationId,
-      title: 'അളിയാ',
-      body: 'ഇന്നത്തെ വായനയ്ക്കായി സമയം കണ്ടെത്താം',
-      scheduledDate: _nextInstanceOfSevenAM(),
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'daily_quote_channel_id',
-          'Daily Quotes',
-          channelDescription: 'Daily notifications for Aliya app',
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-        iOS: DarwinNotificationDetails(),
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: androidSettings,
+        iOS: darwinSettings,
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time, // match time everyday
+      onDidReceiveNotificationResponse: _onDidReceive,
     );
+    _initialized = true;
   }
 
-  tz.TZDateTime _nextInstanceOfSevenAM() {
-    final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
-    tz.TZDateTime scheduledDate =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, 7);
-    
-    // If it's already past 7 AM today, schedule for tomorrow
-    if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+  void _onDidReceive(NotificationResponse response) {
+    if (kDebugMode) {
+      debugPrint('Notification tapped: ${response.payload}');
     }
-    return scheduledDate;
+  }
+
+  /// Request OS permission. Safe to call multiple times; only fires once.
+  Future<bool> requestPermissions() async {
+    if (!isSupportedPlatform) return false;
+    if (_permissionRequested) return true;
+    _permissionRequested = true;
+
+    try {
+      if (Platform.isIOS) {
+        final granted = await _plugin
+            .resolvePlatformSpecificImplementation<
+                IOSFlutterLocalNotificationsPlugin>()
+            ?.requestPermissions(alert: true, badge: true, sound: true);
+        return granted ?? false;
+      }
+      if (Platform.isAndroid) {
+        final android = _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+        final notif = await android?.requestNotificationsPermission() ?? false;
+        return notif;
+      }
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('Notification permission request failed: $e\n$st');
+      }
+    }
+    return false;
+  }
+
+  Future<void> scheduleDaily7AM({
+    required String title,
+    required String body,
+  }) async {
+    if (!isSupportedPlatform || !_initialized) return;
+    const notificationId = 1;
+
+    try {
+      await _plugin.zonedSchedule(
+        id: notificationId,
+        title: title,
+        body: body,
+        scheduledDate: _nextInstanceOf7AM(),
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'daily_quote_channel_id',
+            'Daily Quotes',
+            channelDescription: 'Daily notifications for Aliya app',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('Failed to schedule daily notification: $e\n$st');
+      }
+    }
+  }
+
+  tz.TZDateTime _nextInstanceOf7AM() {
+    final now = tz.TZDateTime.now(tz.local);
+    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, 7);
+    if (!scheduled.isAfter(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    return scheduled;
   }
 }

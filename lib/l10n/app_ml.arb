@@ -1,40 +1,53 @@
 {
   "@@locale": "ml",
+
   "appWordmark": "അളിയാ",
+
   "tabToday": "ഇന്ന്",
   "tabStones": "കല്ലുകൾ",
   "tabNotes": "കുറിപ്പുകൾ",
   "tabSettings": "ഞാൻ",
-  "todaySays": "ഇന്ന് പറയാനുള്ളത്:",
+
+  "todaySays": "ഇന്നത്തെ കാഴ്‌ച:",
   "actionShare": "പങ്കിടാം",
   "actionNext": "നാളെ രാവിലെ കാണാം",
+
+  "actionSaveStone": "സൂക്ഷിക്കൂ",
+  "actionSavedStone": "സൂക്ഷിച്ചു",
+  "actionShareStone": "പങ്കിടുക",
+  "todayShelfSaved": "ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.",
+  "todayShelfUnsaved": "ഇന്നത്തെ കല്ല് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല.",
+
   "stonesTitle": "കല്ലുകൾ.",
-  "stonesSubtitle": "നിങ്ങൾ സൂക്ഷിച്ച ഓർമ്മകൾ.",
-  "stonesCount": "{count} കല്ലുകൾ",
-  "@stonesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "10"
-      }
-    }
-  },
+  "stonesSubtitle": "നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.",
+  "stonesCountLabel": "കല്ലുകൾ",
   "stonesCountSuffix": "വഴി രൂപപ്പെടുന്നു.",
   "stonesEmptyState": "ഇതുവരെ കല്ലുകളൊന്നുമില്ല.\nഇഷ്ടപ്പെട്ടത് സൂക്ഷിച്ചുവെക്കൂ.",
   "stonesFooterText": "ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.",
+  "stoneDateToday": "ഇന്ന്",
+  "stoneRemovedSnack": "കല്ല് നീക്കം ചെയ്തു",
+
   "notesTitle": "കുറിപ്പുകൾ.",
-  "notesSubtitle": "ചിന്തകൾക്ക് ഒരു ഇടം.",
-  "notesHintTitle": "തലക്കെട്ട്...",
-  "notesHintBody": "എന്താണ് മനസ്സിൽ?",
+  "notesSubtitle": "നിന്റെ ചിന്തകൾ, നിന്റെ വാക്കുകളിൽ.",
+  "notesComposeHint": "ഇവിടെ എഴുതൂ…",
+  "notesEmptyState": "കുറിപ്പുകൾ ഒന്നുമില്ല",
+  "noteRemovedSnack": "കുറിപ്പ് നീക്കം ചെയ്തു",
+
   "actionCancel": "വേണ്ട",
   "actionSave": "സൂക്ഷിക്കുക",
+  "actionUndo": "തിരികെ കൊണ്ടുവരിക",
+  "actionClose": "അടയ്ക്കുക",
+
   "settingsTitle": "ഞാൻ.",
-  "settingsSubtitle": "ക്രമീകരണങ്ങൾ.",
-  "settingsTheme": "കടലാസ്",
-  "themePaper": "പേപ്പർ",
+  "settingsSubtitle": "നിനക്കിഷ്ടമുള്ള പോലെ",
+  "settingsThemeLabel": "നിറവും വെളിച്ചവും",
+  "themePaper": "കടലാസ്",
   "themeDay": "പകൽ",
   "themeNight": "രാത്രി",
+
   "aboutAliya": "അളിയാ",
-  "aboutAliyaDesc": "ഒരു ദിവസം. ഒരു നിരീക്ഷണം.",
-  "version": "പതിപ്പ്"
+  "aboutAliyaDesc": "ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ",
+
+  "notificationTitle": "അളിയാ",
+  "notificationBody": "ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്."
 }
