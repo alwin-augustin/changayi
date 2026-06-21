@@ -124,24 +124,6 @@ abstract class AppLocalizations {
   /// **'ഞാൻ'**
   String get tabSettings;
 
-  /// No description provided for @todaySays.
-  ///
-  /// In ml, this message translates to:
-  /// **'ഇന്നത്തെ കാഴ്‌ച:'**
-  String get todaySays;
-
-  /// No description provided for @actionShare.
-  ///
-  /// In ml, this message translates to:
-  /// **'പങ്കിടാം'**
-  String get actionShare;
-
-  /// No description provided for @actionNext.
-  ///
-  /// In ml, this message translates to:
-  /// **'നാളെ രാവിലെ കാണാം'**
-  String get actionNext;
-
   /// No description provided for @actionSaveStone.
   ///
   /// In ml, this message translates to:

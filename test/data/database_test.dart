@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -46,15 +45,47 @@ void main() {
     await db.close();
   });
 
-  test('opening twice does not duplicate observations', () async {
-    final db1 = createDb();
-    await db1.observationDao.count();
-    await db1.close();
+  test('re-import is idempotent and additive (does not duplicate)', () async {
+    final db = createDb();
+    expect(await db.observationDao.count(), 3);
 
-    final db2 = createDb();
-    expect(await db2.observationDao.count(), 3);
-    await db2.close();
-  }, skip: 'memory DB is per-instance; covered by in-importer idempotence guard');
+    // Re-running the import (as the v2 onUpgrade path does) must not duplicate
+    // existing rows — insertOrIgnore keeps the count stable at 3.
+    await db.importObservationsFromAssets();
+    expect(await db.observationDao.count(), 3);
+    await db.close();
+  });
+
+  test('re-import adds newly bundled observations to an existing DB', () async {
+    final db = createDb();
+    expect(await db.observationDao.count(), 3);
+
+    // Simulate an app update that ships an extra observation in content.json.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', (message) async {
+      final key = utf8.decode(message!.buffer.asUint8List());
+      if (key == 'assets/content.json') {
+        const grown = '''
+[
+  {"date": "2026-06-15", "category": "notice", "tags": ["a","b"], "content": "x"},
+  {"date": "2026-06-16", "category": "perspective", "tags": ["c"], "content": "y"},
+  {"date": "2026-06-17", "category": "relief", "tags": [], "content": "z"},
+  {"date": "2026-06-18", "category": "notice", "tags": [], "content": "w"}
+]
+''';
+        return ByteData.sublistView(Uint8List.fromList(utf8.encode(grown)));
+      }
+      return null;
+    });
+    // rootBundle caches loadString results per key; evict so the import sees
+    // the grown content rather than the stub from setUp.
+    rootBundle.evict('assets/content.json');
+
+    await db.importObservationsFromAssets();
+    expect(await db.observationDao.count(), 4);
+    expect((await db.observationDao.getById('2026-06-18'))?.content, 'w');
+    await db.close();
+  });
 
   test('stone CRUD round-trips', () async {
     final db = createDb();

@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/observation.dart';
 import '../models/saved_stone.dart';
@@ -26,9 +27,17 @@ class AppStateController extends ChangeNotifier {
   final WriteQueue _stoneWrites = WriteQueue();
   final WriteQueue _noteWrites = WriteQueue();
 
+  bool _disposed = false;
+
   AppStateController({required AliyaRepository repository})
       : _repository = repository {
     _init();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   bool get isLoading => _isLoading;
@@ -86,11 +95,14 @@ class AppStateController extends ChangeNotifier {
       _notes = List.of(await _repository.getNotes());
       _notesView = UnmodifiableListView(_notes);
     } catch (e, st) {
-      debugPrint('AppStateController init failed: $e\n$st');
+      if (kDebugMode) debugPrint('AppStateController init failed: $e\n$st');
       _errorMessage = 'പ്രശ്നം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.';
     }
 
     _isLoading = false;
+    // This notify runs after awaits; guard against a dispose that happened
+    // mid-load (hot-reload / test teardown) so we don't notify a dead notifier.
+    if (_disposed) return;
     notifyListeners();
   }
 
@@ -111,7 +123,7 @@ class AppStateController extends ChangeNotifier {
         try {
           await _repository.removeStone(obs.id);
         } catch (e, st) {
-          debugPrint('removeStone failed: $e\n$st');
+          if (kDebugMode) debugPrint('removeStone failed: $e\n$st');
         }
       });
     } else {
@@ -127,7 +139,7 @@ class AppStateController extends ChangeNotifier {
         try {
           await _repository.saveStone(obs.id);
         } catch (e, st) {
-          debugPrint('saveStone failed: $e\n$st');
+          if (kDebugMode) debugPrint('saveStone failed: $e\n$st');
         }
       });
     }
@@ -142,7 +154,7 @@ class AppStateController extends ChangeNotifier {
       try {
         await _repository.removeStone(id);
       } catch (e, st) {
-        debugPrint('removeStone failed: $e\n$st');
+        if (kDebugMode) debugPrint('removeStone failed: $e\n$st');
       }
     });
   }
@@ -162,7 +174,7 @@ class AppStateController extends ChangeNotifier {
       try {
         await _repository.restoreStone(stone.stone);
       } catch (e, st) {
-        debugPrint('restoreStone failed: $e\n$st');
+        if (kDebugMode) debugPrint('restoreStone failed: $e\n$st');
       }
     });
   }
@@ -176,7 +188,7 @@ class AppStateController extends ChangeNotifier {
       try {
         await _repository.addNote(note);
       } catch (e, st) {
-        debugPrint('addNote failed: $e\n$st');
+        if (kDebugMode) debugPrint('addNote failed: $e\n$st');
       }
     });
   }
@@ -190,7 +202,7 @@ class AppStateController extends ChangeNotifier {
       try {
         await _repository.removeNote(id);
       } catch (e, st) {
-        debugPrint('removeNote failed: $e\n$st');
+        if (kDebugMode) debugPrint('removeNote failed: $e\n$st');
       }
     });
   }

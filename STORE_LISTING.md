@@ -4,9 +4,9 @@
 
 **Does your app collect or share any user data?** No.
 
-All data is stored only on the user's device, in Android's standard
-SharedPreferences (app-private storage at `/data/data/<package>/shared_prefs/`,
-protected by the OS app sandbox; not separately encrypted by the app):
+All data is stored only on the user's device, in a local SQLite database
+(`aliya.sqlite`) in Aliya's app-private storage, protected by the OS app sandbox
+(not separately encrypted by the app):
 
 - Saved observations ("stones"): local-only
 - Notes: local-only

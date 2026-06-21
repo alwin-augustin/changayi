@@ -1,6 +1,6 @@
 # Privacy Policy — Aliya
 
-_Last updated: 2026-06-15_
+_Last updated: 2026-06-19_
 
 Aliya is a Malayalam-first daily observation app.
 
@@ -17,10 +17,11 @@ your device, and there is no server we control or have access to:
 - Notes you write
 - Your theme preference
 
-This data is stored using Android's standard `SharedPreferences` mechanism,
-inside the app-private data directory protected by the Android app sandbox.
-Aliya also disables Android Auto Backup, so this data is never copied off the
-device to Google Drive or transferred to a new device by the system.
+This data is stored in a local SQLite database (`aliya.sqlite`) inside Aliya's
+app-private data directory, protected by the Android app sandbox. Aliya also
+disables Android Auto Backup and excludes its database from cloud backup and
+device-transfer, so this data is never copied off the device to Google Drive or
+transferred to a new device by the system.
 
 ## Permissions
 
@@ -50,8 +51,13 @@ including children.
 
 ## Changes
 
-If this policy ever changes, the updated version will be published at the
-same location as this document.
+This policy is published publicly at:
+`<HOSTED_PRIVACY_POLICY_URL>` (e.g. a GitHub Pages link to this file). That URL
+is the one submitted to the Google Play Console listing. If this policy ever
+changes, the updated version will be published at the same location.
+
+> Action before submitting to Play: host this file (GitHub Pages, a gist, or any
+> static URL) and replace `<HOSTED_PRIVACY_POLICY_URL>` above with the real link.
 
 ## Contact
 

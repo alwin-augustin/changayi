@@ -22,8 +22,8 @@ any future change introduces a network-capable import under `lib/`.
 
 - **Flutter** (stable channel, Dart SDK ^3.11.1) — Android-only build target
 - **flutter_local_notifications** for the daily 7 AM reminder
-- **shared_preferences** for on-device storage of saved stones, notes, and
-  theme preference
+- **drift** (local SQLite, `aliya.sqlite`) for on-device storage of saved
+  stones, notes, and theme preference
 - **share_plus** for the native share sheet
 - **intl** + **flutter_localizations** for Malayalam (`ml`) UI strings
 
@@ -34,7 +34,8 @@ lib/             Dart source
   main.dart      Entry point + MaterialApp
   screens/       Today, Kallukal (stones), Notes, Settings
   components/    Reusable UI (core, forms, patterns, navigation)
-  repositories/  Local-storage repository (SharedPreferences)
+  data/          drift database, tables, DAOs (local SQLite storage)
+  repositories/  Repository over the local database
   models/        Observation, SavedStone, Note
   state/         App state controller
   theme/         Tokens + theme controller

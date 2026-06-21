@@ -24,15 +24,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get tabSettings => 'ഞാൻ';
 
   @override
-  String get todaySays => 'ഇന്നത്തെ കാഴ്‌ച:';
-
-  @override
-  String get actionShare => 'പങ്കിടാം';
-
-  @override
-  String get actionNext => 'നാളെ രാവിലെ കാണാം';
-
-  @override
   String get actionSaveStone => 'സൂക്ഷിക്കൂ';
 
   @override

@@ -105,6 +105,8 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _ensureNotifications() async {
     if (_scheduledNotifications) return;
+    // Runs from a post-frame callback; bail if the widget is already gone.
+    if (!mounted) return;
     _scheduledNotifications = true;
 
     final l = AppLocalizations.of(context)!;

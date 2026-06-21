@@ -32,7 +32,11 @@ class ObservationDao extends DatabaseAccessor<AliyaDatabase>
     final now = DateTime.now();
     final today =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    return (select(observations)..where((t) => t.publishDate.equals(today)))
+    // publish_date is not unique (only id is the PK). If content ever ships two
+    // entries for the same date, take the first rather than throwing.
+    return (select(observations)
+          ..where((t) => t.publishDate.equals(today))
+          ..limit(1))
         .getSingleOrNull();
   }
 

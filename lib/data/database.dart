@@ -33,7 +33,7 @@ class AliyaDatabase extends _$AliyaDatabase {
   AliyaDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -47,6 +47,15 @@ class AliyaDatabase extends _$AliyaDatabase {
               'CREATE INDEX IF NOT EXISTS idx_notes_observation ON notes(observation_id)');
           await _importObservationsFromAssets();
         },
+        onUpgrade: (m, from, to) async {
+          // v2: re-run the asset import so observations added to content.json in
+          // an app update reach users who already have a database. The import is
+          // additive (insertOrIgnore per entry), so existing rows and any local
+          // edits are untouched; only genuinely new observations are inserted.
+          if (from < 2) {
+            await _importObservationsFromAssets();
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
           // Only attempt the prefs migration on first DB creation. If the DB
@@ -58,17 +67,25 @@ class AliyaDatabase extends _$AliyaDatabase {
         },
       );
 
-  /// One-time import of bundled observations into SQLite.
-  /// Idempotent: skips if any rows already exist.
-  Future<void> _importObservationsFromAssets() async {
-    final existing = await (select(observations)..limit(1)).get();
-    if (existing.isNotEmpty) return;
+  /// Re-run the bundled-observation import. Exposed for the upgrade path and
+  /// tests; safe to call repeatedly (see [_importObservationsFromAssets]).
+  @visibleForTesting
+  Future<void> importObservationsFromAssets() => _importObservationsFromAssets();
 
+  /// Import bundled observations into SQLite.
+  ///
+  /// Additive and idempotent: every entry is inserted with
+  /// [InsertMode.insertOrIgnore], so re-running this (on first create or on a
+  /// schema upgrade) adds only genuinely new observations and leaves existing
+  /// rows — including any the user has saved as stones — untouched.
+  Future<void> _importObservationsFromAssets() async {
     final String raw;
     try {
       raw = await rootBundle.loadString('assets/content.json');
     } catch (e) {
-      debugPrint('AliyaDatabase: could not load assets/content.json: $e');
+      if (kDebugMode) {
+        debugPrint('AliyaDatabase: could not load assets/content.json: $e');
+      }
       return;
     }
 
@@ -76,7 +93,9 @@ class AliyaDatabase extends _$AliyaDatabase {
     try {
       entries = jsonDecode(raw) as List<dynamic>;
     } catch (e) {
-      debugPrint('AliyaDatabase: failed to parse content.json: $e');
+      if (kDebugMode) {
+        debugPrint('AliyaDatabase: failed to parse content.json: $e');
+      }
       return;
     }
 
@@ -123,7 +142,9 @@ class AliyaDatabase extends _$AliyaDatabase {
     try {
       prefs = await SharedPreferences.getInstance();
     } catch (e) {
-      debugPrint('AliyaDatabase: SharedPreferences unavailable: $e');
+      if (kDebugMode) {
+        debugPrint('AliyaDatabase: SharedPreferences unavailable: $e');
+      }
       return;
     }
 
@@ -148,7 +169,9 @@ class AliyaDatabase extends _$AliyaDatabase {
       await prefs.remove(_kLegacyStonesKey);
       await prefs.remove(_kLegacyNotesKey);
     } catch (e, st) {
-      debugPrint('AliyaDatabase: prefs migration failed: $e\n$st');
+      if (kDebugMode) {
+        debugPrint('AliyaDatabase: prefs migration failed: $e\n$st');
+      }
     }
   }
 
