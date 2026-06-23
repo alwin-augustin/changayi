@@ -28,6 +28,9 @@ No network requests are made — the app does not declare the `INTERNET` permiss
 
 - `POST_NOTIFICATIONS` — to show one daily reminder at 7 AM.
 - `RECEIVE_BOOT_COMPLETED` — to reschedule the daily reminder after device restart so notifications continue to fire.
+- `VIBRATE` — added transitively by the local-notifications plugin so the daily
+  reminder can vibrate. No runtime prompt or Play declaration is required for this
+  permission.
 
 ## Short description (≤80 chars)
 

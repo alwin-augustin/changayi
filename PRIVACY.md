@@ -52,13 +52,10 @@ including children.
 ## Changes
 
 This policy is published publicly at:
-`<HOSTED_PRIVACY_POLICY_URL>` (e.g. a GitHub Pages link to this file). That URL
-is the one submitted to the Google Play Console listing. If this policy ever
-changes, the updated version will be published at the same location.
-
-> Action before submitting to Play: host this file (GitHub Pages, a gist, or any
-> static URL) and replace `<HOSTED_PRIVACY_POLICY_URL>` above with the real link.
+https://changayi.vercel.app/privacy — that URL is the one submitted to the
+Google Play Console listing. If this policy ever changes, the updated version
+will be published at the same location.
 
 ## Contact
 
-For questions: alwinaugustin@gmail.com
+For questions: hello@alchamentry.com
