@@ -1,4 +1,4 @@
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 Product Vision
 
@@ -8,7 +8,7 @@ Version 1.0
 
 Vision Statement
 
-Aliya is a Malayalam-first daily observation app that helps people notice familiar things in unfamiliar ways.
+Changayi is a Malayalam-first daily observation app that helps people notice familiar things in unfamiliar ways.
 
 It delivers one carefully crafted observation every day.
 
@@ -24,7 +24,7 @@ Just a small shift in perspective.
 
 ⸻
 
-Why Aliya Exists
+Why Changayi Exists
 
 Modern apps ask for attention.
 
@@ -36,9 +36,9 @@ News apps ask for concern.
 
 Wellness apps ask for improvement.
 
-Aliya asks for none of these.
+Changayi asks for none of these.
 
-Aliya offers a pause.
+Changayi offers a pause.
 
 A small observation.
 
@@ -92,19 +92,19 @@ They do not show.
 
 ⸻
 
-The Aliya Difference
+The Changayi Difference
 
-Aliya does not teach.
+Changayi does not teach.
 
-Aliya observes.
+Changayi observes.
 
 Instead of:
 
 Be patient.
 
-Aliya says:
+Changayi says:
 
-അളിയാ,
+ചങ്ങായി,
 
 ജനാലയ്ക്ക് പുറത്തുള്ള മരം
 
@@ -166,7 +166,7 @@ No endless content.
 
 Emotional Outcomes
 
-After reading an Aliya observation, the user may feel:
+After reading an Changayi observation, the user may feel:
 
 Recognition
 
@@ -204,9 +204,9 @@ Just lightness.
 
 ⸻
 
-What Aliya Is
+What Changayi Is
 
-Aliya is:
+Changayi is:
 
 * A companion
 * A quiet voice
@@ -216,9 +216,9 @@ Aliya is:
 
 ⸻
 
-What Aliya Is Not
+What Changayi Is Not
 
-Aliya is not:
+Changayi is not:
 
 * A motivational app
 * A coaching app
@@ -270,7 +270,7 @@ Nothing less.
 
 Long-Term Vision
 
-Over time, Aliya becomes a living collection of observations.
+Over time, Changayi becomes a living collection of observations.
 
 A digital book that grows one page at a time.
 
@@ -282,8 +282,8 @@ Something people return to.
 
 North Star
 
-Aliya is not trying to change someone’s life.
+Changayi is not trying to change someone’s life.
 
-Aliya is trying to help them notice one thing they might have missed today.
+Changayi is trying to help them notice one thing they might have missed today.
 
 Sometimes that is enough.

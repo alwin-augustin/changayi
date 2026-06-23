@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family:"Manjari"; src:url("Manjari-Regular.ttf"); font-weight:400; }
+  @font-face { font-family:"Manjari"; src:url("Manjari-Bold.ttf"); font-weight:700; }
+  @font-face { font-family:"Chilanka"; src:url("Chilanka-Regular.ttf"); font-weight:400; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{width:1024px; height:500px;}
+  .fg{
+    width:1024px; height:500px; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:
+      radial-gradient(120% 130% at 78% 18%, #FCFAF4 0%, #F4EEE2 42%, #E9E1D2 100%);
+    font-family:"Manjari",sans-serif;
+  }
+  /* faint oversized wordmark glyph as a watermark, bleeding off the right */
+  .motif{
+    position:absolute; right:-60px; bottom:-120px;
+    font-family:"Chilanka"; font-size:420px;
+    color:rgba(142,82,48,.07); line-height:1; user-select:none;
+  }
+  .dot{ width:16px; height:16px; border-radius:50%; background:#C07A4B; margin-bottom:26px; }
+  .wordmark{
+    font-family:"Chilanka","Manjari",sans-serif;
+    font-size:128px; color:#211D17; line-height:1; margin-bottom:24px;
+  }
+  .tag{
+    font-family:"Manjari"; font-weight:400; font-size:34px;
+    color:#8E5230; letter-spacing:.01em; margin-bottom:8px;
+  }
+  .sub{
+    font-family:"Manjari"; font-weight:400; font-size:26px; color:#6E665A;
+  }
+  .content{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; text-align:center; }
+</style>
+</head>
+<body>
+  <div class="fg">
+    <div class="motif">ച</div>
+    <div class="content">
+      <div class="dot"></div>
+      <div class="wordmark">ചങ്ങായി</div>
+      <div class="tag">ദിവസവും ഒരു ചെറിയ കാഴ്ച.</div>
+      <div class="sub">A small Malayalam observation, every morning.</div>
+    </div>
+  </div>
+</body>
+</html>

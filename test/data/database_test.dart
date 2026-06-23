@@ -4,7 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:aliya/data/database.dart';
+import 'package:app/data/database.dart';
 
 const _sampleContent = '''
 [
@@ -35,8 +35,8 @@ void main() {
         .setMockMessageHandler('flutter/assets', null);
   });
 
-  AliyaDatabase createDb() =>
-      AliyaDatabase.forTesting(NativeDatabase.memory());
+  AppDatabase createDb() =>
+      AppDatabase.forTesting(NativeDatabase.memory());
 
   test('importer creates one observation row per asset entry', () async {
     final db = createDb();

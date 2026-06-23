@@ -47,8 +47,8 @@ class HandwrittenText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
-    final base = style ?? AliyaTypography.hero;
+    final theme = Theme.of(context).app;
+    final base = style ?? AppTypography.hero;
     final random = math.Random(seed.hashCode);
 
     final heightDelta = _signed(random) * _maxLineHeightDelta;

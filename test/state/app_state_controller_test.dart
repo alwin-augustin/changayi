@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:aliya/models/note.dart';
-import 'package:aliya/models/observation.dart';
-import 'package:aliya/models/saved_stone.dart';
-import 'package:aliya/repositories/aliya_repository.dart';
-import 'package:aliya/state/app_state.dart';
+import 'package:app/models/note.dart';
+import 'package:app/models/observation.dart';
+import 'package:app/models/saved_stone.dart';
+import 'package:app/repositories/app_repository.dart';
+import 'package:app/state/app_state.dart';
 
-class _FakeRepo implements AliyaRepository {
+class _FakeRepo implements AppRepository {
   final List<Observation> obs;
   final List<SavedStoneWithObservation> _stones = [];
   final List<Note> _notes = [];

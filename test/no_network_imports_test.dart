@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Privacy invariant: the Aliya app must not make network requests.
+/// Privacy invariant: the App app must not make network requests.
 /// The Android release manifest enforces this at the OS level (no INTERNET
 /// permission), and PRIVACY.md / STORE_LISTING.md promise it to users.
 ///
@@ -49,7 +49,7 @@ void main() {
       offenders,
       isEmpty,
       reason:
-          'Privacy invariant violated. Aliya must not make network calls. '
+          'Privacy invariant violated. App must not make network calls. '
           'Found:\n${offenders.join('\n')}',
     );
   });

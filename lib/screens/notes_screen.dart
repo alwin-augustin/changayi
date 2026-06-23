@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:aliya/l10n/app_localizations.dart';
+import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
-import '../components/core/aliya_button.dart';
-import '../components/core/aliya_card.dart';
-import '../components/core/aliya_icon.dart';
-import '../components/core/aliya_icon_button.dart';
-import '../components/forms/aliya_text_field.dart';
+import '../components/core/app_button.dart';
+import '../components/core/app_card.dart';
+import '../components/core/app_icon.dart';
+import '../components/core/app_icon_button.dart';
+import '../components/forms/app_text_field.dart';
 import '../components/patterns/hand_underline.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/reading_sheet.dart';
@@ -90,15 +90,15 @@ class _NotesScreenState extends State<NotesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
     final notes = AppStateProvider.of(context).notes;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AliyaSpacing.gutter,
+        AppSpacing.gutter,
         8.0,
-        AliyaSpacing.gutter,
+        AppSpacing.gutter,
         28.0,
       ),
       children: [
@@ -112,23 +112,23 @@ class _NotesScreenState extends State<NotesScreen> {
                 children: [
                   Text(
                     l.notesTitle.replaceAll('.', ''),
-                    style: AliyaTypography.title.copyWith(color: theme.text),
+                    style: AppTypography.title.copyWith(color: theme.text),
                   ),
                   const SizedBox(height: 3.0),
                   HandUnderline(width: 120.0, color: theme.text),
                   const SizedBox(height: 8.0),
                   Text(
                     l.notesSubtitle,
-                    style: AliyaTypography.label
+                    style: AppTypography.label
                         .copyWith(color: theme.textMuted),
                   ),
                 ],
               ),
             ),
             if (!_composing)
-              AliyaIconButton(
-                icon: AliyaIconData.plus,
-                size: AliyaIconButtonSize.md,
+              AppIconButton(
+                icon: AppIconData.plus,
+                size: AppIconButtonSize.md,
                 onPressed: _open,
               ),
           ],
@@ -137,21 +137,21 @@ class _NotesScreenState extends State<NotesScreen> {
 
         // Composer — only when invited. Paper-style text field, calm CTAs.
         AnimatedSize(
-          duration: AliyaMotion.dur,
-          curve: AliyaMotion.easeOut,
+          duration: AppMotion.dur,
+          curve: AppMotion.easeOut,
           alignment: Alignment.topCenter,
           child: _composing
               ? Padding(
                   padding: const EdgeInsets.only(bottom: 18.0),
-                  child: AliyaCard(
-                    variant: AliyaCardVariant.raised,
+                  child: AppCard(
+                    variant: AppCardVariant.raised,
                     padding: const EdgeInsets.all(18.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AliyaTextField(
+                        AppTextField(
                           controller: _draftCtrl,
-                          variant: AliyaTextFieldVariant.paper,
+                          variant: AppTextFieldVariant.paper,
                           hintText: l.notesComposeHint,
                           maxLines: 5,
                         ),
@@ -159,17 +159,17 @@ class _NotesScreenState extends State<NotesScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            AliyaButton(
+                            AppButton(
                               label: l.actionCancel,
-                              variant: AliyaButtonVariant.ghost,
-                              size: AliyaButtonSize.sm,
+                              variant: AppButtonVariant.ghost,
+                              size: AppButtonSize.sm,
                               onPressed: _cancel,
                             ),
                             const SizedBox(width: 10.0),
-                            AliyaButton(
+                            AppButton(
                               label: l.actionSave,
-                              variant: AliyaButtonVariant.ink,
-                              size: AliyaButtonSize.sm,
+                              variant: AppButtonVariant.ink,
+                              size: AppButtonSize.sm,
                               onPressed: _keep,
                             ),
                           ],
@@ -188,7 +188,7 @@ class _NotesScreenState extends State<NotesScreen> {
             child: Text(
               l.notesEmptyState,
               textAlign: TextAlign.center,
-              style: AliyaTypography.body.copyWith(
+              style: AppTypography.body.copyWith(
                 color: theme.textMuted,
                 height: 1.7,
               ),
@@ -206,10 +206,10 @@ class _NotesScreenState extends State<NotesScreen> {
                   padding: const EdgeInsets.only(right: 24.0),
                   decoration: BoxDecoration(
                     color: theme.accentWash,
-                    borderRadius: BorderRadius.circular(AliyaRadius.lg),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
-                  child: AliyaIcon(
-                    AliyaIconData.trash,
+                  child: AppIcon(
+                    AppIconData.trash,
                     size: 20,
                     color: theme.accent,
                   ),
@@ -231,12 +231,12 @@ class _NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
     final firstLine = note.content.split('\n').first.trim();
     final preview = truncateGraphemes(firstLine, 28);
 
-    return AliyaCard(
-      variant: AliyaCardVariant.raised,
+    return AppCard(
+      variant: AppCardVariant.raised,
       padding: const EdgeInsets.all(20.0),
       onTap: onTap,
       child: Column(
@@ -245,7 +245,7 @@ class _NoteCard extends StatelessWidget {
           if (preview.isNotEmpty) ...[
             Text(
               preview,
-              style: AliyaTypography.bodyLg.copyWith(
+              style: AppTypography.bodyLg.copyWith(
                 color: theme.text,
                 fontWeight: FontWeight.w700,
               ),
@@ -259,7 +259,7 @@ class _NoteCard extends StatelessWidget {
               rotate: false,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: AliyaTypography.handBody.copyWith(
+              style: AppTypography.handBody.copyWith(
                 color: theme.textSecondary,
                 fontSize: 20.0,
                 height: 1.52,
@@ -268,15 +268,15 @@ class _NoteCard extends StatelessWidget {
           const SizedBox(height: 14.0),
           Row(
             children: [
-              AliyaIcon(
-                AliyaIconData.pencil,
+              AppIcon(
+                AppIconData.pencil,
                 size: 14.0,
                 color: theme.textMuted,
               ),
               const SizedBox(width: 8.0),
               Text(
                 DateFormat('MMM d, y').format(note.date),
-                style: AliyaTypography.caption.copyWith(color: theme.textMuted),
+                style: AppTypography.caption.copyWith(color: theme.textMuted),
               ),
             ],
           ),
@@ -292,7 +292,7 @@ class _NoteSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,7 +310,7 @@ class _NoteSheetContent extends StatelessWidget {
           HandwrittenText(
             text: note.content,
             seed: note.id,
-            style: AliyaTypography.handBody.copyWith(
+            style: AppTypography.handBody.copyWith(
               color: theme.text,
               fontSize: 22.0,
               height: 1.6,
@@ -319,15 +319,15 @@ class _NoteSheetContent extends StatelessWidget {
         const SizedBox(height: 24.0),
         Row(
           children: [
-            AliyaIcon(
-              AliyaIconData.pencil,
+            AppIcon(
+              AppIconData.pencil,
               size: 14.0,
               color: theme.textMuted,
             ),
             const SizedBox(width: 8.0),
             Text(
               DateFormat('MMM d, y • h:mm a').format(note.date),
-              style: AliyaTypography.caption.copyWith(color: theme.textMuted),
+              style: AppTypography.caption.copyWith(color: theme.textMuted),
             ),
           ],
         ),

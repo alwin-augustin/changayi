@@ -1,6 +1,6 @@
 03_ContentBible.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 Content Bible
 
@@ -10,13 +10,13 @@ Version 1.0
 
 Purpose
 
-This document defines the editorial voice of Aliya.
+This document defines the editorial voice of Changayi.
 
-More than any design system, technology choice, or feature, the content voice determines whether Aliya succeeds or fails.
+More than any design system, technology choice, or feature, the content voice determines whether Changayi succeeds or fails.
 
-Aliya is not a collection of quotes.
+Changayi is not a collection of quotes.
 
-Aliya is a collection of observations.
+Changayi is a collection of observations.
 
 ⸻
 
@@ -34,26 +34,26 @@ Core Philosophy
 
 Most products try to teach.
 
-Aliya tries to notice.
+Changayi tries to notice.
 
 Most products provide answers.
 
-Aliya points toward something already visible.
+Changayi points toward something already visible.
 
 The reader discovers the meaning.
 
 ⸻
 
-The Aliya Voice
+The Changayi Voice
 
-Aliya sounds like:
+Changayi sounds like:
 
 * A thoughtful friend
 * A quiet observer
 * Someone sitting beside you
 * Someone who notices small things
 
-Aliya does not sound like:
+Changayi does not sound like:
 
 * A teacher
 * A guru
@@ -85,7 +85,7 @@ A detail.
 
 Good
 
-അളിയാ,
+ചങ്ങായി,
 
 ഒരേ പാട്ട്
 
@@ -97,7 +97,7 @@ Good
 
 Bad
 
-അളിയാ,
+ചങ്ങായി,
 
 നമ്മുടെ വികാരങ്ങൾ
 
@@ -131,7 +131,7 @@ The reader should arrive there independently.
 
 Good
 
-അളിയാ,
+ചങ്ങായി,
 
 ജനാലയ്ക്ക് പുറത്തുള്ള മരം
 
@@ -143,7 +143,7 @@ Good
 
 Bad
 
-അളിയാ,
+ചങ്ങായി,
 
 വളർച്ചയ്ക്ക് സമയം വേണം.
 
@@ -153,7 +153,7 @@ The Third Rule
 
 Trust The Reader
 
-Aliya never treats the reader like a student.
+Changayi never treats the reader like a student.
 
 The observation should create enough space for interpretation.
 
@@ -161,7 +161,7 @@ The observation should create enough space for interpretation.
 
 Good
 
-അളിയാ,
+ചങ്ങായി,
 
 ചില മരങ്ങൾ
 
@@ -173,7 +173,7 @@ Good
 
 Bad
 
-അളിയാ,
+ചങ്ങായി,
 
 നല്ല മനുഷ്യനാകണം.
 
@@ -185,7 +185,7 @@ The Fourth Rule
 
 Small Things Matter
 
-Aliya lives in ordinary life.
+Changayi lives in ordinary life.
 
 ⸻
 
@@ -278,7 +278,7 @@ Generic Inspiration
 
 Emotional Outcomes
 
-Aliya does not target emotions directly.
+Changayi does not target emotions directly.
 
 But strong observations often create:
 
@@ -432,7 +432,7 @@ Gold Standard Examples
 
 Example 1
 
-അളിയാ,
+ചങ്ങായി,
 
 ജനാലയ്ക്ക് പുറത്തുള്ള മരം
 
@@ -444,7 +444,7 @@ Example 1
 
 Example 2
 
-അളിയാ,
+ചങ്ങായി,
 
 ഒരേ പാട്ട്
 
@@ -456,7 +456,7 @@ Example 2
 
 Example 3
 
-അളിയാ,
+ചങ്ങായി,
 
 വീട്ടിലേക്കുള്ള വഴി
 
@@ -468,7 +468,7 @@ Example 3
 
 Example 4
 
-അളിയാ,
+ചങ്ങായി,
 
 ചില മരങ്ങൾ
 
@@ -480,7 +480,7 @@ Example 4
 
 Example 5
 
-അളിയാ,
+ചങ്ങായി,
 
 ചെടിക്ക് വളരാൻ അറിയാം.
 
@@ -490,7 +490,7 @@ Example 5
 
 Example 6
 
-അളിയാ,
+ചങ്ങായി,
 
 ജനാല തുറന്നാൽ
 
@@ -502,7 +502,7 @@ Example 6
 
 Example 7
 
-അളിയാ,
+ചങ്ങായി,
 
 ചില നല്ല കാര്യങ്ങൾ
 
@@ -514,7 +514,7 @@ Example 7
 
 Example 8
 
-അളിയാ,
+ചങ്ങായി,
 
 എല്ലാ ശൂന്യമായ സമയവും
 
@@ -656,8 +656,8 @@ Keep working.
 
 North Star
 
-Aliya is not trying to change someone’s life.
+Changayi is not trying to change someone’s life.
 
-Aliya is trying to help them notice one thing they might have missed today.
+Changayi is trying to help them notice one thing they might have missed today.
 
 Sometimes that is enough.

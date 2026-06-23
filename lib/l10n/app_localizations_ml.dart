@@ -9,7 +9,7 @@ class AppLocalizationsMl extends AppLocalizations {
   AppLocalizationsMl([String locale = 'ml']) : super(locale);
 
   @override
-  String get appWordmark => 'അളിയാ';
+  String get appWordmark => 'ചങ്ങായി';
 
   @override
   String get tabToday => 'ഇന്ന്';
@@ -36,7 +36,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get todayShelfSaved => 'ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.';
 
   @override
-  String get todayShelfUnsaved => 'ഇന്നത്തെ കല്ല് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല.';
+  String get todayShelfUnsaved => 'അപ്പൊ നാളെ രാവിലെ കാണാം.';
 
   @override
   String get stonesTitle => 'കല്ലുകൾ.';
@@ -109,13 +109,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get themeNight => 'രാത്രി';
 
   @override
-  String get aboutAliya => 'അളിയാ';
+  String get aboutAliya => 'ചങ്ങായി';
 
   @override
   String get aboutAliyaDesc => 'ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ';
 
   @override
-  String get notificationTitle => 'അളിയാ';
+  String get notificationTitle => 'ചങ്ങായി';
 
   @override
   String get notificationBody => 'ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്.';

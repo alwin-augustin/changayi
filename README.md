@@ -1,15 +1,15 @@
-# Aliya — അളിയാ
+# Changayi — ചങ്ങായി
 
-A Malayalam-first daily observation app for Android. Each morning at 7 AM, Aliya
+A Malayalam-first daily observation app for Android. Each morning at 7 AM, Changayi
 shows you one short observation in Malayalam — a sentence to sit with for the
 day. Save the ones that resonate as "stones", jot your own notes, and that's it.
 
-Aliya is calm by design: one accent per screen, one observation, lots of air.
+Changayi is calm by design: one accent per screen, one observation, lots of air.
 The calligraphy (Chilanka handwriting) is the product.
 
 ## Privacy stance
 
-Aliya is **local-only**. It makes zero network requests and ships zero
+Changayi is **local-only**. It makes zero network requests and ships zero
 third-party SDKs that collect data. The Android release build does not even
 declare the `INTERNET` permission, so the OS itself blocks any accidental
 outbound call. See [PRIVACY.md](PRIVACY.md) for the full policy and
@@ -22,7 +22,7 @@ any future change introduces a network-capable import under `lib/`.
 
 - **Flutter** (stable channel, Dart SDK ^3.11.1) — Android-only build target
 - **flutter_local_notifications** for the daily 7 AM reminder
-- **drift** (local SQLite, `aliya.sqlite`) for on-device storage of saved
+- **drift** (local SQLite, `app.sqlite`) for on-device storage of saved
   stones, notes, and theme preference
 - **share_plus** for the native share sheet
 - **intl** + **flutter_localizations** for Malayalam (`ml`) UI strings
@@ -91,10 +91,10 @@ To enable signed releases, add the following GitHub Actions secrets under
 
 | Secret | What it is |
 |---|---|
-| `KEYSTORE_BASE64` | `base64 -i ~/.aliya-keys/aliya-upload.jks` output |
+| `KEYSTORE_BASE64` | `base64 -i ~/.changayi-keys/changayi-upload.jks` output |
 | `KEYSTORE_PASSWORD` | The keystore password from `RELEASE.md` step 1 |
 | `KEY_PASSWORD` | The key password (same as keystore password if you pressed RETURN) |
-| `KEY_ALIAS` | `aliya-upload` |
+| `KEY_ALIAS` | `changayi-upload` |
 
 Cutting a release:
 
@@ -107,7 +107,7 @@ The workflow does the rest.
 
 ## Contributing
 
-Aliya is a personal project with a strong privacy stance and a specific
+Changayi is a personal project with a strong privacy stance and a specific
 content voice. Read [PRIVACY.md](PRIVACY.md) and `docs/content.md` before
 proposing changes.
 

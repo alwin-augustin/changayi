@@ -30,7 +30,7 @@ class ShareUtils {
       // Save to temporary directory with a unique name to avoid stale caches.
       final tempDir = await getTemporaryDirectory();
       final stamp = DateTime.now().microsecondsSinceEpoch;
-      file = await File('${tempDir.path}/aliya_quote_$stamp.png').create();
+      file = await File('${tempDir.path}/app_quote_$stamp.png').create();
       await file.writeAsBytes(pngBytes);
 
       // Invoke native share sheet

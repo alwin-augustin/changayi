@@ -6,7 +6,7 @@ import '../tables.dart';
 part 'observation_dao.g.dart';
 
 @DriftAccessor(tables: [Observations])
-class ObservationDao extends DatabaseAccessor<AliyaDatabase>
+class ObservationDao extends DatabaseAccessor<AppDatabase>
     with _$ObservationDaoMixin {
   ObservationDao(super.db);
 

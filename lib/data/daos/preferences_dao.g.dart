@@ -3,7 +3,7 @@
 part of 'preferences_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$PreferencesDaoMixin on DatabaseAccessor<AliyaDatabase> {
+mixin _$PreferencesDaoMixin on DatabaseAccessor<AppDatabase> {
   $PreferencesTable get preferences => attachedDatabase.preferences;
   PreferencesDaoManager get managers => PreferencesDaoManager(this);
 }

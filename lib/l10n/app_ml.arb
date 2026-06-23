@@ -1,7 +1,7 @@
 {
   "@@locale": "ml",
 
-  "appWordmark": "അളിയാ",
+  "appWordmark": "ചങ്ങായി",
 
   "tabToday": "ഇന്ന്",
   "tabStones": "കല്ലുകൾ",
@@ -12,7 +12,7 @@
   "actionSavedStone": "സൂക്ഷിച്ചു",
   "actionShareStone": "പങ്കിടുക",
   "todayShelfSaved": "ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.",
-  "todayShelfUnsaved": "ഇന്നത്തെ കല്ല് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല.",
+  "todayShelfUnsaved": "അപ്പൊ നാളെ രാവിലെ കാണാം.",
 
   "stonesTitle": "കല്ലുകൾ.",
   "stonesSubtitle": "നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.",
@@ -41,9 +41,9 @@
   "themeDay": "പകൽ",
   "themeNight": "രാത്രി",
 
-  "aboutAliya": "അളിയാ",
+  "aboutAliya": "ചങ്ങായി",
   "aboutAliyaDesc": "ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ",
 
-  "notificationTitle": "അളിയാ",
+  "notificationTitle": "ചങ്ങായി",
   "notificationBody": "ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്."
 }

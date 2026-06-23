@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 
-class AliyaSegmentedControl<T> extends StatelessWidget {
+class AppSegmentedControl<T> extends StatelessWidget {
   final T value;
   final List<T> segments;
   final String Function(T) labelBuilder;
   final ValueChanged<T> onChanged;
 
-  const AliyaSegmentedControl({
+  const AppSegmentedControl({
     super.key,
     required this.value,
     required this.segments,
@@ -17,14 +17,14 @@ class AliyaSegmentedControl<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
 
     return Container(
       height: 48.0,
       padding: const EdgeInsets.all(4.0),
       decoration: BoxDecoration(
         color: theme.surfaceQuiet,
-        borderRadius: BorderRadius.circular(AliyaRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: theme.hairline, width: 1.0),
       ),
       child: LayoutBuilder(
@@ -35,8 +35,8 @@ class AliyaSegmentedControl<T> extends StatelessWidget {
           return Stack(
             children: [
               AnimatedPositioned(
-                duration: AliyaMotion.durFast,
-                curve: AliyaMotion.easeOut,
+                duration: AppMotion.durFast,
+                curve: AppMotion.easeOut,
                 left: selectedIndex * segmentWidth,
                 top: 0,
                 bottom: 0,
@@ -44,8 +44,8 @@ class AliyaSegmentedControl<T> extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: theme.surface,
-                    borderRadius: BorderRadius.circular(AliyaRadius.pill),
-                    boxShadow: AliyaShadows.soft,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    boxShadow: AppShadows.soft,
                     border: Border.all(color: theme.hairline, width: 1.0),
                   ),
                 ),
@@ -59,9 +59,9 @@ class AliyaSegmentedControl<T> extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       child: Center(
                         child: AnimatedDefaultTextStyle(
-                          duration: AliyaMotion.durFast,
-                          curve: AliyaMotion.easeOut,
-                          style: AliyaTypography.label.copyWith(
+                          duration: AppMotion.durFast,
+                          curve: AppMotion.easeOut,
+                          style: AppTypography.label.copyWith(
                             color: isSelected ? theme.text : theme.textSecondary,
                             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                           ),

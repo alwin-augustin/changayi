@@ -6,7 +6,7 @@ import '../models/note.dart';
 import '../models/observation.dart';
 import '../models/saved_stone.dart';
 
-abstract class AliyaRepository {
+abstract class AppRepository {
   Future<List<Observation>> getObservations();
 
   Future<List<SavedStoneWithObservation>> getSavedStones();
@@ -19,10 +19,10 @@ abstract class AliyaRepository {
   Future<void> removeNote(String id);
 }
 
-class DriftAliyaRepository implements AliyaRepository {
-  final AliyaDatabase _db;
+class DriftAppRepository implements AppRepository {
+  final AppDatabase _db;
 
-  DriftAliyaRepository(this._db);
+  DriftAppRepository(this._db);
 
   ObservationDao get _observations => _db.observationDao;
   StoneDao get _stones => _db.stoneDao;

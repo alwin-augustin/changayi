@@ -5,10 +5,10 @@ import '../models/observation.dart';
 import '../models/saved_stone.dart';
 import '../models/note.dart';
 import '../data/write_queue.dart';
-import '../repositories/aliya_repository.dart';
+import '../repositories/app_repository.dart';
 
 class AppStateController extends ChangeNotifier {
-  final AliyaRepository _repository;
+  final AppRepository _repository;
 
   List<Observation> _observations = const [];
   List<SavedStoneWithObservation> _savedStones = [];
@@ -29,7 +29,7 @@ class AppStateController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  AppStateController({required AliyaRepository repository})
+  AppStateController({required AppRepository repository})
       : _repository = repository {
     _init();
   }

@@ -1,11 +1,11 @@
-# Aliya — store listing copy
+# Changayi — store listing copy
 
 ## Data safety (Play Console)
 
 **Does your app collect or share any user data?** No.
 
 All data is stored only on the user's device, in a local SQLite database
-(`aliya.sqlite`) in Aliya's app-private storage, protected by the OS app sandbox
+(`app.sqlite`) in Changayi's app-private storage, protected by the OS app sandbox
 (not separately encrypted by the app):
 
 - Saved observations ("stones"): local-only
@@ -35,7 +35,7 @@ No network requests are made — the app does not declare the `INTERNET` permiss
 
 ## Full description (draft)
 
-Aliya is a Malayalam-first daily companion. Every morning at 7 AM, it shows you
+Changayi is a Malayalam-first daily companion. Every morning at 7 AM, it shows you
 one short observation — a sentence to sit with for the day.
 
 - Save the ones that resonate as "stones" — a quiet collection of moments you

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'tokens.dart';
 
-enum AliyaThemeMode { paper, day, night }
+enum AppThemeMode { paper, day, night }
 
 class ThemeController extends ChangeNotifier {
-  AliyaThemeMode _themeMode = AliyaThemeMode.paper;
+  AppThemeMode _themeMode = AppThemeMode.paper;
 
-  AliyaThemeMode get themeMode => _themeMode;
+  AppThemeMode get themeMode => _themeMode;
 
-  void setThemeMode(AliyaThemeMode mode) {
+  void setThemeMode(AppThemeMode mode) {
     if (_themeMode != mode) {
       _themeMode = mode;
       notifyListeners();
@@ -16,20 +16,20 @@ class ThemeController extends ChangeNotifier {
   }
 
   ThemeData get themeData {
-    final AliyaThemeExtension extension;
+    final AppThemeExtension extension;
     final Brightness brightness;
 
     switch (_themeMode) {
-      case AliyaThemeMode.paper:
-        extension = AliyaThemeExtension.paper;
+      case AppThemeMode.paper:
+        extension = AppThemeExtension.paper;
         brightness = Brightness.light;
         break;
-      case AliyaThemeMode.day:
-        extension = AliyaThemeExtension.day;
+      case AppThemeMode.day:
+        extension = AppThemeExtension.day;
         brightness = Brightness.light;
         break;
-      case AliyaThemeMode.night:
-        extension = AliyaThemeExtension.night;
+      case AppThemeMode.night:
+        extension = AppThemeExtension.night;
         brightness = Brightness.dark;
         break;
     }

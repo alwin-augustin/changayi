@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
-import '../core/aliya_hand_icon.dart';
+import '../core/app_hand_icon.dart';
 
-class AliyaTabBarItem {
+class AppTabBarItem {
   final String label;
-  final AliyaHandIconData icon;
+  final AppHandIconData icon;
 
-  const AliyaTabBarItem({
+  const AppTabBarItem({
     required this.label,
     required this.icon,
   });
@@ -15,15 +15,15 @@ class AliyaTabBarItem {
 /// HandTabBar — four crude destinations with a raised center sprout.
 /// The active tab inks in clay; the center oval is the "grow" action that
 /// returns to today's observation. Drawn, not engineered.
-class AliyaTabBar extends StatelessWidget {
+class AppTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
-  final List<AliyaTabBarItem> items;
+  final List<AppTabBarItem> items;
 
   /// The raised center action. Defaults to selecting the first (Today) tab.
   final VoidCallback? onCenter;
 
-  const AliyaTabBar({
+  const AppTabBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
@@ -33,7 +33,7 @@ class AliyaTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
 
     // Two tabs left of the center oval, the rest to the right.
     final int half = (items.length / 2).floor();
@@ -77,7 +77,7 @@ class AliyaTabBar extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  final AliyaTabBarItem item;
+  final AppTabBarItem item;
   final bool selected;
   final VoidCallback onTap;
 
@@ -85,8 +85,9 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
-    final color = selected ? theme.accent : theme.textMuted;
+    final theme = Theme.of(context).app;
+    final selectedColor = theme.accent;
+    final unselectedColor = theme.textMuted;
 
     return GestureDetector(
       onTap: onTap,
@@ -97,21 +98,34 @@ class _Tab extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            AliyaHandIcon(
-              item.icon,
-              size: 24.0,
-              color: color,
-              strokeWidth: selected ? 1.9 : 1.5,
-              seed: selected ? 5 : 30,
+            // Ease colour and stroke between states so selection flows with the
+            // screen transition instead of snapping. The wobble [seed] is held
+            // constant — changing it would redraw the glyph as a different
+            // hand-drawn shape, a visible pop.
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: selected ? 1.0 : 0.0),
+              duration: AppMotion.durFast,
+              curve: AppMotion.easeOut,
+              builder: (context, t, _) => AppHandIcon(
+                item.icon,
+                size: 24.0,
+                color: Color.lerp(unselectedColor, selectedColor, t),
+                strokeWidth: 1.5 + 0.4 * t,
+                seed: 5,
+              ),
             ),
             const SizedBox(height: 5.0),
-            Text(
-              item.label,
-              maxLines: 1,
-              overflow: TextOverflow.visible,
-              style: AliyaTypography.micro.copyWith(
-                color: color,
+            AnimatedDefaultTextStyle(
+              duration: AppMotion.durFast,
+              curve: AppMotion.easeOut,
+              style: AppTypography.micro.copyWith(
+                color: selected ? selectedColor : unselectedColor,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+              ),
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.visible,
               ),
             ),
           ],
@@ -128,7 +142,7 @@ class _CenterGrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -143,8 +157,8 @@ class _CenterGrow extends StatelessWidget {
               stroke: theme.textSecondary,
             ),
             child: Center(
-              child: AliyaHandIcon(
-                AliyaHandIconData.sprout,
+              child: AppHandIcon(
+                AppHandIconData.sprout,
                 size: 26.0,
                 color: theme.accent,
                 seed: 3,

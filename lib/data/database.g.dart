@@ -1276,20 +1276,20 @@ class PreferencesCompanion extends UpdateCompanion<PreferenceRow> {
   }
 }
 
-abstract class _$AliyaDatabase extends GeneratedDatabase {
-  _$AliyaDatabase(QueryExecutor e) : super(e);
-  $AliyaDatabaseManager get managers => $AliyaDatabaseManager(this);
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ObservationsTable observations = $ObservationsTable(this);
   late final $SavedStonesTable savedStones = $SavedStonesTable(this);
   late final $NotesTable notes = $NotesTable(this);
   late final $PreferencesTable preferences = $PreferencesTable(this);
   late final ObservationDao observationDao = ObservationDao(
-    this as AliyaDatabase,
+    this as AppDatabase,
   );
-  late final StoneDao stoneDao = StoneDao(this as AliyaDatabase);
-  late final NoteDao noteDao = NoteDao(this as AliyaDatabase);
+  late final StoneDao stoneDao = StoneDao(this as AppDatabase);
+  late final NoteDao noteDao = NoteDao(this as AppDatabase);
   late final PreferencesDao preferencesDao = PreferencesDao(
-    this as AliyaDatabase,
+    this as AppDatabase,
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1327,12 +1327,11 @@ typedef $$ObservationsTableUpdateCompanionBuilder =
     });
 
 final class $$ObservationsTableReferences
-    extends
-        BaseReferences<_$AliyaDatabase, $ObservationsTable, ObservationRow> {
+    extends BaseReferences<_$AppDatabase, $ObservationsTable, ObservationRow> {
   $$ObservationsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$SavedStonesTable, List<SavedStoneRow>>
-  _savedStonesRefsTable(_$AliyaDatabase db) => MultiTypedResultKey.fromTable(
+  _savedStonesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.savedStones,
     aliasName: $_aliasNameGenerator(
       db.observations.id,
@@ -1353,7 +1352,7 @@ final class $$ObservationsTableReferences
   }
 
   static MultiTypedResultKey<$NotesTable, List<NoteRow>> _notesRefsTable(
-    _$AliyaDatabase db,
+    _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.notes,
     aliasName: $_aliasNameGenerator(db.observations.id, db.notes.observationId),
@@ -1373,7 +1372,7 @@ final class $$ObservationsTableReferences
 }
 
 class $$ObservationsTableFilterComposer
-    extends Composer<_$AliyaDatabase, $ObservationsTable> {
+    extends Composer<_$AppDatabase, $ObservationsTable> {
   $$ObservationsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -1468,7 +1467,7 @@ class $$ObservationsTableFilterComposer
 }
 
 class $$ObservationsTableOrderingComposer
-    extends Composer<_$AliyaDatabase, $ObservationsTable> {
+    extends Composer<_$AppDatabase, $ObservationsTable> {
   $$ObservationsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -1513,7 +1512,7 @@ class $$ObservationsTableOrderingComposer
 }
 
 class $$ObservationsTableAnnotationComposer
-    extends Composer<_$AliyaDatabase, $ObservationsTable> {
+    extends Composer<_$AppDatabase, $ObservationsTable> {
   $$ObservationsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -1598,7 +1597,7 @@ class $$ObservationsTableAnnotationComposer
 class $$ObservationsTableTableManager
     extends
         RootTableManager<
-          _$AliyaDatabase,
+          _$AppDatabase,
           $ObservationsTable,
           ObservationRow,
           $$ObservationsTableFilterComposer,
@@ -1610,7 +1609,7 @@ class $$ObservationsTableTableManager
           ObservationRow,
           PrefetchHooks Function({bool savedStonesRefs, bool notesRefs})
         > {
-  $$ObservationsTableTableManager(_$AliyaDatabase db, $ObservationsTable table)
+  $$ObservationsTableTableManager(_$AppDatabase db, $ObservationsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -1732,7 +1731,7 @@ class $$ObservationsTableTableManager
 
 typedef $$ObservationsTableProcessedTableManager =
     ProcessedTableManager<
-      _$AliyaDatabase,
+      _$AppDatabase,
       $ObservationsTable,
       ObservationRow,
       $$ObservationsTableFilterComposer,
@@ -1758,10 +1757,10 @@ typedef $$SavedStonesTableUpdateCompanionBuilder =
     });
 
 final class $$SavedStonesTableReferences
-    extends BaseReferences<_$AliyaDatabase, $SavedStonesTable, SavedStoneRow> {
+    extends BaseReferences<_$AppDatabase, $SavedStonesTable, SavedStoneRow> {
   $$SavedStonesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ObservationsTable _observationIdTable(_$AliyaDatabase db) =>
+  static $ObservationsTable _observationIdTable(_$AppDatabase db) =>
       db.observations.createAlias(
         $_aliasNameGenerator(db.savedStones.observationId, db.observations.id),
       );
@@ -1782,7 +1781,7 @@ final class $$SavedStonesTableReferences
 }
 
 class $$SavedStonesTableFilterComposer
-    extends Composer<_$AliyaDatabase, $SavedStonesTable> {
+    extends Composer<_$AppDatabase, $SavedStonesTable> {
   $$SavedStonesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -1820,7 +1819,7 @@ class $$SavedStonesTableFilterComposer
 }
 
 class $$SavedStonesTableOrderingComposer
-    extends Composer<_$AliyaDatabase, $SavedStonesTable> {
+    extends Composer<_$AppDatabase, $SavedStonesTable> {
   $$SavedStonesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -1858,7 +1857,7 @@ class $$SavedStonesTableOrderingComposer
 }
 
 class $$SavedStonesTableAnnotationComposer
-    extends Composer<_$AliyaDatabase, $SavedStonesTable> {
+    extends Composer<_$AppDatabase, $SavedStonesTable> {
   $$SavedStonesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -1896,7 +1895,7 @@ class $$SavedStonesTableAnnotationComposer
 class $$SavedStonesTableTableManager
     extends
         RootTableManager<
-          _$AliyaDatabase,
+          _$AppDatabase,
           $SavedStonesTable,
           SavedStoneRow,
           $$SavedStonesTableFilterComposer,
@@ -1908,7 +1907,7 @@ class $$SavedStonesTableTableManager
           SavedStoneRow,
           PrefetchHooks Function({bool observationId})
         > {
-  $$SavedStonesTableTableManager(_$AliyaDatabase db, $SavedStonesTable table)
+  $$SavedStonesTableTableManager(_$AppDatabase db, $SavedStonesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -1994,7 +1993,7 @@ class $$SavedStonesTableTableManager
 
 typedef $$SavedStonesTableProcessedTableManager =
     ProcessedTableManager<
-      _$AliyaDatabase,
+      _$AppDatabase,
       $SavedStonesTable,
       SavedStoneRow,
       $$SavedStonesTableFilterComposer,
@@ -2026,10 +2025,10 @@ typedef $$NotesTableUpdateCompanionBuilder =
     });
 
 final class $$NotesTableReferences
-    extends BaseReferences<_$AliyaDatabase, $NotesTable, NoteRow> {
+    extends BaseReferences<_$AppDatabase, $NotesTable, NoteRow> {
   $$NotesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ObservationsTable _observationIdTable(_$AliyaDatabase db) =>
+  static $ObservationsTable _observationIdTable(_$AppDatabase db) =>
       db.observations.createAlias(
         $_aliasNameGenerator(db.notes.observationId, db.observations.id),
       );
@@ -2049,8 +2048,7 @@ final class $$NotesTableReferences
   }
 }
 
-class $$NotesTableFilterComposer
-    extends Composer<_$AliyaDatabase, $NotesTable> {
+class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
   $$NotesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2103,7 +2101,7 @@ class $$NotesTableFilterComposer
 }
 
 class $$NotesTableOrderingComposer
-    extends Composer<_$AliyaDatabase, $NotesTable> {
+    extends Composer<_$AppDatabase, $NotesTable> {
   $$NotesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2156,7 +2154,7 @@ class $$NotesTableOrderingComposer
 }
 
 class $$NotesTableAnnotationComposer
-    extends Composer<_$AliyaDatabase, $NotesTable> {
+    extends Composer<_$AppDatabase, $NotesTable> {
   $$NotesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2203,7 +2201,7 @@ class $$NotesTableAnnotationComposer
 class $$NotesTableTableManager
     extends
         RootTableManager<
-          _$AliyaDatabase,
+          _$AppDatabase,
           $NotesTable,
           NoteRow,
           $$NotesTableFilterComposer,
@@ -2215,7 +2213,7 @@ class $$NotesTableTableManager
           NoteRow,
           PrefetchHooks Function({bool observationId})
         > {
-  $$NotesTableTableManager(_$AliyaDatabase db, $NotesTable table)
+  $$NotesTableTableManager(_$AppDatabase db, $NotesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -2311,7 +2309,7 @@ class $$NotesTableTableManager
 
 typedef $$NotesTableProcessedTableManager =
     ProcessedTableManager<
-      _$AliyaDatabase,
+      _$AppDatabase,
       $NotesTable,
       NoteRow,
       $$NotesTableFilterComposer,
@@ -2337,7 +2335,7 @@ typedef $$PreferencesTableUpdateCompanionBuilder =
     });
 
 class $$PreferencesTableFilterComposer
-    extends Composer<_$AliyaDatabase, $PreferencesTable> {
+    extends Composer<_$AppDatabase, $PreferencesTable> {
   $$PreferencesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2357,7 +2355,7 @@ class $$PreferencesTableFilterComposer
 }
 
 class $$PreferencesTableOrderingComposer
-    extends Composer<_$AliyaDatabase, $PreferencesTable> {
+    extends Composer<_$AppDatabase, $PreferencesTable> {
   $$PreferencesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2377,7 +2375,7 @@ class $$PreferencesTableOrderingComposer
 }
 
 class $$PreferencesTableAnnotationComposer
-    extends Composer<_$AliyaDatabase, $PreferencesTable> {
+    extends Composer<_$AppDatabase, $PreferencesTable> {
   $$PreferencesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2395,7 +2393,7 @@ class $$PreferencesTableAnnotationComposer
 class $$PreferencesTableTableManager
     extends
         RootTableManager<
-          _$AliyaDatabase,
+          _$AppDatabase,
           $PreferencesTable,
           PreferenceRow,
           $$PreferencesTableFilterComposer,
@@ -2405,12 +2403,12 @@ class $$PreferencesTableTableManager
           $$PreferencesTableUpdateCompanionBuilder,
           (
             PreferenceRow,
-            BaseReferences<_$AliyaDatabase, $PreferencesTable, PreferenceRow>,
+            BaseReferences<_$AppDatabase, $PreferencesTable, PreferenceRow>,
           ),
           PreferenceRow,
           PrefetchHooks Function()
         > {
-  $$PreferencesTableTableManager(_$AliyaDatabase db, $PreferencesTable table)
+  $$PreferencesTableTableManager(_$AppDatabase db, $PreferencesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -2447,7 +2445,7 @@ class $$PreferencesTableTableManager
 
 typedef $$PreferencesTableProcessedTableManager =
     ProcessedTableManager<
-      _$AliyaDatabase,
+      _$AppDatabase,
       $PreferencesTable,
       PreferenceRow,
       $$PreferencesTableFilterComposer,
@@ -2457,15 +2455,15 @@ typedef $$PreferencesTableProcessedTableManager =
       $$PreferencesTableUpdateCompanionBuilder,
       (
         PreferenceRow,
-        BaseReferences<_$AliyaDatabase, $PreferencesTable, PreferenceRow>,
+        BaseReferences<_$AppDatabase, $PreferencesTable, PreferenceRow>,
       ),
       PreferenceRow,
       PrefetchHooks Function()
     >;
 
-class $AliyaDatabaseManager {
-  final _$AliyaDatabase _db;
-  $AliyaDatabaseManager(this._db);
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
   $$ObservationsTableTableManager get observations =>
       $$ObservationsTableTableManager(_db, _db.observations);
   $$SavedStonesTableTableManager get savedStones =>

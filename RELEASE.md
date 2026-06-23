@@ -7,14 +7,14 @@ You need to do this **once** to publish a real release.
 
 ## 1. Generate the upload keystore
 
-Pick somewhere SAFE to store the keystore — _not_ inside the repo, e.g. `~/.aliya-keys/`.
+Pick somewhere SAFE to store the keystore — _not_ inside the repo, e.g. `~/.changayi-keys/`.
 
 ```bash
-mkdir -p ~/.aliya-keys
+mkdir -p ~/.changayi-keys
 keytool -genkey -v \
-  -keystore ~/.aliya-keys/aliya-upload.jks \
+  -keystore ~/.changayi-keys/changayi-upload.jks \
   -keyalg RSA -keysize 2048 -validity 10000 \
-  -alias aliya-upload
+  -alias changayi-upload
 ```
 
 It will ask you to set:
@@ -43,8 +43,8 @@ This file is gitignored already. Create it with the values you just used:
 ```properties
 storePassword=<your keystore password>
 keyPassword=<same as storePassword if you pressed RETURN>
-keyAlias=aliya-upload
-storeFile=/Users/alwinaugustin/.aliya-keys/aliya-upload.jks
+keyAlias=changayi-upload
+storeFile=/Users/alwinaugustin/.changayi-keys/changayi-upload.jks
 ```
 
 Note: `storeFile` is the ABSOLUTE path. If you ever move the keystore, update this.

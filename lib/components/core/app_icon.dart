@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
-enum AliyaIconData {
+enum AppIconData {
   // Brand
   home,
   stones,
@@ -25,13 +25,13 @@ enum AliyaIconData {
   moreVertical,
 }
 
-class AliyaIcon extends StatelessWidget {
-  final AliyaIconData icon;
+class AppIcon extends StatelessWidget {
+  final AppIconData icon;
   final double size;
   final Color? color;
   final bool fill;
 
-  const AliyaIcon(
+  const AppIcon(
     this.icon, {
     super.key,
     this.size = 24.0,
@@ -46,7 +46,7 @@ class AliyaIcon extends StatelessWidget {
 
     return CustomPaint(
       size: Size(size, size),
-      painter: _AliyaIconPainter(
+      painter: _AppIconPainter(
         icon: icon,
         color: iconColor,
         fill: fill,
@@ -55,12 +55,12 @@ class AliyaIcon extends StatelessWidget {
   }
 }
 
-class _AliyaIconPainter extends CustomPainter {
-  final AliyaIconData icon;
+class _AppIconPainter extends CustomPainter {
+  final AppIconData icon;
   final Color color;
   final bool fill;
 
-  _AliyaIconPainter({
+  _AppIconPainter({
     required this.icon,
     required this.color,
     required this.fill,
@@ -79,61 +79,61 @@ class _AliyaIconPainter extends CustomPainter {
       ..style = fill ? PaintingStyle.fill : PaintingStyle.stroke;
 
     switch (icon) {
-      case AliyaIconData.home:
+      case AppIconData.home:
         _drawHome(canvas, paint);
         break;
-      case AliyaIconData.stones:
+      case AppIconData.stones:
         _drawStones(canvas, paint);
         break;
-      case AliyaIconData.sunrise:
+      case AppIconData.sunrise:
         _drawSunrise(canvas, paint);
         break;
-      case AliyaIconData.share:
+      case AppIconData.share:
         _drawShare(canvas, paint);
         break;
-      case AliyaIconData.bookmark:
+      case AppIconData.bookmark:
         _drawBookmark(canvas, paint);
         break;
-      case AliyaIconData.heart:
+      case AppIconData.heart:
         _drawHeart(canvas, paint);
         break;
-      case AliyaIconData.settings:
+      case AppIconData.settings:
         _drawSettings(canvas, paint);
         break;
-      case AliyaIconData.pencil:
+      case AppIconData.pencil:
         _drawPencil(canvas, paint);
         break;
-      case AliyaIconData.smile:
+      case AppIconData.smile:
         _drawSmile(canvas, paint);
         break;
-      case AliyaIconData.search:
+      case AppIconData.search:
         _drawSearch(canvas, paint);
         break;
-      case AliyaIconData.plus:
+      case AppIconData.plus:
         _drawPlus(canvas, paint);
         break;
-      case AliyaIconData.x:
+      case AppIconData.x:
         _drawX(canvas, paint);
         break;
-      case AliyaIconData.trash:
+      case AppIconData.trash:
         _drawTrash(canvas, paint);
         break;
-      case AliyaIconData.check:
+      case AppIconData.check:
         _drawCheck(canvas, paint);
         break;
-      case AliyaIconData.chevronLeft:
+      case AppIconData.chevronLeft:
         _drawChevronLeft(canvas, paint);
         break;
-      case AliyaIconData.chevronRight:
+      case AppIconData.chevronRight:
         _drawChevronRight(canvas, paint);
         break;
-      case AliyaIconData.sun:
+      case AppIconData.sun:
         _drawSun(canvas, paint);
         break;
-      case AliyaIconData.moon:
+      case AppIconData.moon:
         _drawMoon(canvas, paint);
         break;
-      case AliyaIconData.moreVertical:
+      case AppIconData.moreVertical:
         _drawMoreVertical(canvas, paint);
         break;
     }
@@ -402,7 +402,7 @@ class _AliyaIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _AliyaIconPainter oldDelegate) {
+  bool shouldRepaint(covariant _AppIconPainter oldDelegate) {
     return oldDelegate.icon != icon ||
         oldDelegate.color != color ||
         oldDelegate.fill != fill;

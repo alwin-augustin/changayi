@@ -1,6 +1,6 @@
 08_DataModel.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 Data Model
 
@@ -10,7 +10,7 @@ Version 1.0
 
 Purpose
 
-This document defines the data model for Aliya.
+This document defines the data model for Changayi.
 
 The goals are:
 
@@ -108,7 +108,7 @@ Example
 {
   "id": "2027-06-01",
   "publish_date": "2027-06-01",
-  "content": "അളിയാ,\n\nഒരേ പാട്ട്\n\nവേറെ ദിവസങ്ങളിൽ\n\nവേറെ കഥ പറയും.",
+  "content": "ചങ്ങായി,\n\nഒരേ പാട്ട്\n\nവേറെ ദിവസങ്ങളിൽ\n\nവേറെ കഥ പറയും.",
   "category": "notice",
   "tags": "music,memory"
 }
@@ -543,4 +543,4 @@ All user data should fit comfortably in a local database.
 
 The database should remain understandable by a single engineer reading this document for the first time.
 
-If the schema requires a diagram to explain it, it is probably too complicated for Aliya.
+If the schema requires a diagram to explain it, it is probably too complicated for Changayi.

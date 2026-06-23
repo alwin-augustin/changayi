@@ -1,6 +1,6 @@
 02_PRD.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 Product Requirements Document
 
@@ -10,7 +10,7 @@ Version 1.0
 
 Product Summary
 
-Aliya is a Malayalam-first daily observation app.
+Changayi is a Malayalam-first daily observation app.
 
 Users receive one carefully curated observation each day.
 

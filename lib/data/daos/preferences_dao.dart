@@ -6,7 +6,7 @@ import '../tables.dart';
 part 'preferences_dao.g.dart';
 
 @DriftAccessor(tables: [Preferences])
-class PreferencesDao extends DatabaseAccessor<AliyaDatabase>
+class PreferencesDao extends DatabaseAccessor<AppDatabase>
     with _$PreferencesDaoMixin {
   PreferencesDao(super.db);
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:aliya/l10n/app_localizations.dart';
+import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
-import '../core/aliya_hand_icon.dart';
+import '../core/app_hand_icon.dart';
 
 /// Two crude, hand-drawn quick actions under the observation: keep (bookmark)
 /// and share (send). Ported from the `Action` row in `TodayScreen.jsx`.
@@ -25,7 +25,7 @@ class ActionBar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _Action(
-          icon: AliyaHandIconData.bookmark,
+          icon: AppHandIconData.bookmark,
           label: isBookmarked ? l.actionSavedStone : l.actionSaveStone,
           active: isBookmarked,
           fill: isBookmarked,
@@ -33,7 +33,7 @@ class ActionBar extends StatelessWidget {
         ),
         const SizedBox(width: 14.0),
         _Action(
-          icon: AliyaHandIconData.send,
+          icon: AppHandIconData.send,
           label: l.actionShareStone,
           onTap: onShare,
         ),
@@ -43,7 +43,7 @@ class ActionBar extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  final AliyaHandIconData icon;
+  final AppHandIconData icon;
   final String label;
   final bool active;
   final bool fill;
@@ -59,7 +59,7 @@ class _Action extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
     final color = active ? theme.accent : theme.text;
 
     return GestureDetector(
@@ -70,7 +70,7 @@ class _Action extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AliyaHandIcon(
+            AppHandIcon(
               icon,
               size: 30.0,
               color: color,
@@ -80,7 +80,7 @@ class _Action extends StatelessWidget {
             const SizedBox(height: 8.0),
             Text(
               label,
-              style: AliyaTypography.caption.copyWith(
+              style: AppTypography.caption.copyWith(
                 color: active ? theme.accent : theme.textMuted,
               ),
             ),

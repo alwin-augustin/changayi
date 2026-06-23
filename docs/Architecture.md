@@ -2,7 +2,7 @@ Architecture Revision (SQLite First)
 
 Architecture Philosophy
 
-Aliya is a content product.
+Changayi is a content product.
 
 The simplest architecture that can deliver the experience should be preferred.
 
@@ -35,7 +35,7 @@ Everything runs locally.
 
 Why SQLite?
 
-Aliya’s primary use cases:
+Changayi’s primary use cases:
 
 * Read observation
 * Save observation
@@ -290,4 +290,4 @@ Technical North Star
 
 The user should be able to install the app on an airplane, open it without internet, and experience the entire product.
 
-If the internet disappears, Aliya should still work.
+If the internet disappears, Changayi should still work.

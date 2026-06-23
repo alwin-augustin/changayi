@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
 
-/// Aliya's handcrafted icon set — the editorial "anti-design" voice.
+/// App's handcrafted icon set — the editorial "anti-design" voice.
 ///
 /// The glyph silhouettes are crude, organic beziers transcribed from the
 /// design system's `HandIcon.jsx` (`GLYPHS`). On top of the already-imperfect
@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 /// The wobble is deterministic per (icon, seed) and **baked once into a cached
 /// `Path`** (see [_wobbledPaths]); painting then just replays the cached path,
 /// so there is no per-frame cost. Same [seed] → same wobble, always.
-enum AliyaHandIconData {
+enum AppHandIconData {
   menu,
   pebble,
   cairn,
@@ -30,8 +30,8 @@ enum AliyaHandIconData {
   pencil,
 }
 
-class AliyaHandIcon extends StatelessWidget {
-  final AliyaHandIconData icon;
+class AppHandIcon extends StatelessWidget {
+  final AppHandIconData icon;
   final double size;
   final Color? color;
   final bool fill;
@@ -44,7 +44,7 @@ class AliyaHandIcon extends StatelessWidget {
   /// the glyph name so each icon has a stable, distinct hand.
   final int? seed;
 
-  const AliyaHandIcon(
+  const AppHandIcon(
     this.icon, {
     super.key,
     this.size = 24.0,
@@ -61,7 +61,7 @@ class AliyaHandIcon extends StatelessWidget {
     final Color iconColor = color ?? iconTheme.color ?? Colors.black;
     return CustomPaint(
       size: Size(size, size),
-      painter: _AliyaHandIconPainter(
+      painter: _AppHandIconPainter(
         icon: icon,
         color: iconColor,
         fill: fill,
@@ -73,15 +73,15 @@ class AliyaHandIcon extends StatelessWidget {
   }
 }
 
-class _AliyaHandIconPainter extends CustomPainter {
-  final AliyaHandIconData icon;
+class _AppHandIconPainter extends CustomPainter {
+  final AppHandIconData icon;
   final Color color;
   final bool fill;
   final double strokeWidth;
   final double rough;
   final int seed;
 
-  _AliyaHandIconPainter({
+  _AppHandIconPainter({
     required this.icon,
     required this.color,
     required this.fill,
@@ -115,7 +115,7 @@ class _AliyaHandIconPainter extends CustomPainter {
   /// with no bezier resampling — so the hand-drawn look costs nothing per frame.
   static final Map<String, List<Path>> _cache = {};
 
-  List<Path> _wobbledPaths(AliyaHandIconData g, int seed, double rough) {
+  List<Path> _wobbledPaths(AppHandIconData g, int seed, double rough) {
     final key = '${g.name}|$seed|$rough';
     return _cache.putIfAbsent(key, () {
       final wobble = _Wobble(seed, rough);
@@ -125,9 +125,9 @@ class _AliyaHandIconPainter extends CustomPainter {
 
   /// Returns the raw (clean) sub-paths for a glyph, transcribed from
   /// `HandIcon.jsx` GLYPHS. Each entry is one `<path d="…">`.
-  List<Path> _glyph(AliyaHandIconData g) {
+  List<Path> _glyph(AppHandIconData g) {
     switch (g) {
-      case AliyaHandIconData.menu:
+      case AppHandIconData.menu:
         return [
           _p((p) {
             p.moveTo(4, 7.5);
@@ -142,7 +142,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.cubicTo(8, 16.2, 16, 17.2, 20, 16.5);
           }),
         ];
-      case AliyaHandIconData.pebble:
+      case AppHandIconData.pebble:
         return [
           _p((p) {
             p.moveTo(4.6, 13.4);
@@ -154,7 +154,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.close();
           }),
         ];
-      case AliyaHandIconData.cairn:
+      case AppHandIconData.cairn:
         return [
           _p((p) {
             p.moveTo(12, 3.4);
@@ -181,7 +181,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.close();
           }),
         ];
-      case AliyaHandIconData.sprout:
+      case AppHandIconData.sprout:
         return [
           _p((p) {
             p.moveTo(12, 20);
@@ -198,7 +198,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.cubicTo(15, 6, 12.4, 7.6, 12, 10.6);
           }),
         ];
-      case AliyaHandIconData.book:
+      case AppHandIconData.book:
         return [
           _p((p) {
             p.moveTo(12, 6.2);
@@ -215,7 +215,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.lineTo(12, 18.4);
           }),
         ];
-      case AliyaHandIconData.person:
+      case AppHandIconData.person:
         return [
           _p((p) {
             p.moveTo(12, 4.4);
@@ -231,7 +231,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.cubicTo(15.7, 13.4, 18.4, 15.7, 18.6, 19.4);
           }),
         ];
-      case AliyaHandIconData.dot:
+      case AppHandIconData.dot:
         return [
           _p((p) {
             p.moveTo(12, 6);
@@ -242,7 +242,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.close();
           }),
         ];
-      case AliyaHandIconData.send:
+      case AppHandIconData.send:
         return [
           _p((p) {
             p.moveTo(20, 4.4);
@@ -258,7 +258,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.lineTo(10.4, 14);
           }),
         ];
-      case AliyaHandIconData.bookmark:
+      case AppHandIconData.bookmark:
         return [
           _p((p) {
             p.moveTo(7.2, 4.6);
@@ -273,7 +273,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.close();
           }),
         ];
-      case AliyaHandIconData.heart:
+      case AppHandIconData.heart:
         return [
           _p((p) {
             p.moveTo(12, 19.2);
@@ -286,7 +286,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.close();
           }),
         ];
-      case AliyaHandIconData.gear:
+      case AppHandIconData.gear:
         return [
           _p((p) {
             p.moveTo(12, 8.6);
@@ -305,7 +305,7 @@ class _AliyaHandIconPainter extends CustomPainter {
           _line(17.5, 6.5, 16, 8),
           _line(8, 16, 6.5, 17.5),
         ];
-      case AliyaHandIconData.plus:
+      case AppHandIconData.plus:
         return [
           _p((p) {
             p.moveTo(12, 5.2);
@@ -316,7 +316,7 @@ class _AliyaHandIconPainter extends CustomPainter {
             p.cubicTo(8, 11.9, 16, 12.1, 18.8, 12);
           }),
         ];
-      case AliyaHandIconData.sun:
+      case AppHandIconData.sun:
         return [
           _p((p) {
             p.moveTo(12, 8.2);
@@ -335,7 +335,7 @@ class _AliyaHandIconPainter extends CustomPainter {
           _line(18.4, 5.6, 16.8, 7.2),
           _line(7.2, 16.8, 5.6, 18.4),
         ];
-      case AliyaHandIconData.pencil:
+      case AppHandIconData.pencil:
         return [
           _p((p) {
             p.moveTo(5, 19);
@@ -365,7 +365,7 @@ class _AliyaHandIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _AliyaHandIconPainter old) {
+  bool shouldRepaint(covariant _AppHandIconPainter old) {
     return old.icon != icon ||
         old.color != color ||
         old.fill != fill ||
@@ -377,7 +377,7 @@ class _AliyaHandIconPainter extends CustomPainter {
 
 /// Resamples a path and displaces each point by smooth, seeded noise — the Dart
 /// stand-in for the SVG turbulence + displacement filter. Run once per glyph and
-/// cached by [_AliyaHandIconPainter]; never on the paint hot path per frame.
+/// cached by [_AppHandIconPainter]; never on the paint hot path per frame.
 class _Wobble {
   final double scale;
   late final double _ax;

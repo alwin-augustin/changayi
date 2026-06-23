@@ -1,6 +1,6 @@
 09_Roadmap.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 Product Roadmap
 
@@ -10,7 +10,7 @@ Version 1.0
 
 Purpose
 
-This document defines how Aliya evolves over time.
+This document defines how Changayi evolves over time.
 
 The goal is not to maximize features.
 
@@ -26,7 +26,7 @@ If not, it should not be built.
 
 Product Evolution Strategy
 
-Aliya should grow in layers.
+Changayi should grow in layers.
 
 Layer 1:
 
@@ -76,7 +76,7 @@ MVP
 
 Goal
 
-Deliver the core Aliya experience.
+Deliver the core Changayi experience.
 
 ⸻
 
@@ -378,7 +378,7 @@ Version 3.0
 
 Goal
 
-Expand the emotional universe of Aliya.
+Expand the emotional universe of Changayi.
 
 ⸻
 
@@ -484,7 +484,7 @@ Optional.
 
 Important
 
-Aliya should never become social media.
+Changayi should never become social media.
 
 ⸻
 
@@ -619,7 +619,7 @@ Milestone 4
 
 Goal:
 
-Establish Aliya as a recognizable Malayalam reading product.
+Establish Changayi as a recognizable Malayalam reading product.
 
 ⸻
 
@@ -667,13 +667,13 @@ Maintain observation-first philosophy.
 
 Final Product Vision
 
-If Aliya succeeds, people should not say:
+If Changayi succeeds, people should not say:
 
 “I use a quote app.”
 
 They should say:
 
-“Every day, I read something from Aliya.”
+“Every day, I read something from Changayi.”
 
 That distinction is the goal.
 

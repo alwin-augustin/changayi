@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// No description provided for @appWordmark.
   ///
   /// In ml, this message translates to:
-  /// **'അളിയാ'**
+  /// **'ചങ്ങായി'**
   String get appWordmark;
 
   /// No description provided for @tabToday.
@@ -151,7 +151,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayShelfUnsaved.
   ///
   /// In ml, this message translates to:
-  /// **'ഇന്നത്തെ കല്ല് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല.'**
+  /// **'അപ്പൊ നാളെ രാവിലെ കാണാം.'**
   String get todayShelfUnsaved;
 
   /// No description provided for @stonesTitle.
@@ -295,7 +295,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAliya.
   ///
   /// In ml, this message translates to:
-  /// **'അളിയാ'**
+  /// **'ചങ്ങായി'**
   String get aboutAliya;
 
   /// No description provided for @aboutAliyaDesc.
@@ -307,7 +307,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationTitle.
   ///
   /// In ml, this message translates to:
-  /// **'അളിയാ'**
+  /// **'ചങ്ങായി'**
   String get notificationTitle;
 
   /// No description provided for @notificationBody.

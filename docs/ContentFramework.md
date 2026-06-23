@@ -1,6 +1,6 @@
 04_ContentFramework.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 365-Day Editorial Framework
 
@@ -14,7 +14,7 @@ The Content Bible defines quality.
 
 The Content Framework defines balance.
 
-Its purpose is to ensure Aliya remains fresh after:
+Its purpose is to ensure Changayi remains fresh after:
 
 * 30 days
 * 100 days
@@ -39,11 +39,11 @@ Editorial Goal
 
 At the end of one year, a user should feel:
 
-“Aliya helped me notice things.”
+“Changayi helped me notice things.”
 
 Not:
 
-“Aliya kept giving me advice.”
+“Changayi kept giving me advice.”
 
 ⸻
 
@@ -73,7 +73,7 @@ Purpose
 
 Help people notice something already present.
 
-This is the heart of Aliya.
+This is the heart of Changayi.
 
 ⸻
 
@@ -252,7 +252,7 @@ Mistakes
 
 Example
 
-അളിയാ,
+ചങ്ങായി,
 
 ജനാല തുറന്നാൽ
 
@@ -346,7 +346,7 @@ Examples:
 
 Example
 
-അളിയാ,
+ചങ്ങായി,
 
 ചില ദിവസങ്ങളിൽ
 
@@ -406,7 +406,7 @@ Ordinary Progress
 
 Example
 
-അളിയാ,
+ചങ്ങായി,
 
 വഴി മുഴുവൻ കാണാത്തതുകൊണ്ട്
 
@@ -466,7 +466,7 @@ Surprise
 
 Example
 
-അളിയാ,
+ചങ്ങായി,
 
 ചില നല്ല കാര്യങ്ങൾ
 
@@ -526,7 +526,7 @@ Everyday Absurdities
 
 Example
 
-അളിയാ,
+ചങ്ങായി,
 
 ഘടികാരത്തിന്
 

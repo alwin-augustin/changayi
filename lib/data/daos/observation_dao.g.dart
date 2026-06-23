@@ -3,7 +3,7 @@
 part of 'observation_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$ObservationDaoMixin on DatabaseAccessor<AliyaDatabase> {
+mixin _$ObservationDaoMixin on DatabaseAccessor<AppDatabase> {
   $ObservationsTable get observations => attachedDatabase.observations;
   ObservationDaoManager get managers => ObservationDaoManager(this);
 }

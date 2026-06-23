@@ -1,4 +1,4 @@
-# Aliya — Performance, Build-Size & Database Audit
+# Changayi — Performance, Build-Size & Database Audit
 
 _Audited 2026-06-19 against the release build (Flutter 3.41.4, obfuscated AAB/APKs)._
 
@@ -159,7 +159,7 @@ Enumerated every leak-prone resource type by grep (`AnimationController`, `Timer
 - **No `AnimationController`s anywhere** (animations use implicit `AnimatedSize`/
   `AnimatedSwitcher`, which self-dispose). No `Timer`/`StreamController`.
 - **Every disposable is disposed.** `TextEditingController` (`notes_screen.dart:30`)
-  and `FocusNode` + its listener (`aliya_text_field.dart:47–48`,
+  and `FocusNode` + its listener (`app_text_field.dart:47–48`,
   `removeListener` then `dispose`) are paired correctly. The only `addListener`
   in the app has a matching `removeListener`.
 - **Top-level lifecycle is owned and torn down.** `main.dart` `dispose()` disposes

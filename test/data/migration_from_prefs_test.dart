@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:aliya/data/database.dart';
+import 'package:app/data/database.dart';
 
 const _assetContent = '''
 [
@@ -56,7 +56,7 @@ void main() {
       'notes': _legacyNotes,
     });
 
-    final db = AliyaDatabase.forTesting(NativeDatabase.memory());
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
     // Touch a DAO to ensure beforeOpen has fired.
     await db.observationDao.count();
 
@@ -82,7 +82,7 @@ void main() {
   test('second opening is a no-op when migration marker is set', () async {
     SharedPreferences.setMockInitialValues({});
 
-    final db = AliyaDatabase.forTesting(NativeDatabase.memory());
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.observationDao.count();
     expect(await db.preferencesDao.get('migrated_from_prefs_v1'), 'true');
     await db.close();
@@ -94,7 +94,7 @@ void main() {
           '[{"id":"9999-01-01","text":"orphan","date":"9999-01-01"}]',
     });
 
-    final db = AliyaDatabase.forTesting(NativeDatabase.memory());
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.observationDao.count();
     // FK enforcement means the orphan insert is skipped (insertOrIgnore)
     // — the migrator does not crash, and the stone list is empty.

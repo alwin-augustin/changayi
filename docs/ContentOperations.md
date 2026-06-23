@@ -1,6 +1,6 @@
 10_ContentOperations.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 Editorial Operations & Content Workflow
 
@@ -10,7 +10,7 @@ Version 1.0
 
 Purpose
 
-Aliya is a content product.
+Changayi is a content product.
 
 The quality of the observations determines the quality of the product.
 
@@ -92,7 +92,7 @@ Raw idea:
 
 The same song feels different on different days.
 
-Not yet Aliya.
+Not yet Changayi.
 
 ⸻
 
@@ -100,13 +100,13 @@ Stage 2
 
 Draft
 
-Converted into Aliya voice.
+Converted into Changayi voice.
 
 ⸻
 
 Example:
 
-അളിയാ,
+ചങ്ങായി,
 ഒരേ പാട്ട്
 വേറെ ദിവസങ്ങളിൽ
 വേറെ കഥ പറയും.
@@ -219,7 +219,7 @@ Productivity Culture
 
 Avoid.
 
-Contradicts Aliya.
+Contradicts Changayi.
 
 ⸻
 
@@ -289,7 +289,7 @@ Reviews observations.
 
 Question:
 
-Does this belong in Aliya?
+Does this belong in Changayi?
 
 ⸻
 
@@ -329,7 +329,7 @@ Can any word be removed?
 
 Voice Test
 
-Does it sound like Aliya?
+Does it sound like Changayi?
 
 ⸻
 
@@ -571,7 +571,7 @@ Example:
   "id": "2027-06-01",
   "category": "notice",
   "tags": ["song", "memory"],
-  "content": "അളിയാ,\n\nഒരേ പാട്ട്\n\nവേറെ ദിവസങ്ങളിൽ\n\nവേറെ കഥ പറയും."
+  "content": "ചങ്ങായി,\n\nഒരേ പാട്ട്\n\nവേറെ ദിവസങ്ങളിൽ\n\nവേറെ കഥ പറയും."
 }
 
 ⸻
@@ -635,8 +635,8 @@ Keep working.
 
 Editorial North Star
 
-Aliya is not trying to sound wise.
+Changayi is not trying to sound wise.
 
-Aliya is trying to notice something true.
+Changayi is trying to notice something true.
 
 The wisdom, if any, should arrive quietly.

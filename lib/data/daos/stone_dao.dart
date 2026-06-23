@@ -12,7 +12,7 @@ class SavedStoneJoin {
 }
 
 @DriftAccessor(tables: [SavedStones, Observations])
-class StoneDao extends DatabaseAccessor<AliyaDatabase> with _$StoneDaoMixin {
+class StoneDao extends DatabaseAccessor<AppDatabase> with _$StoneDaoMixin {
   StoneDao(super.db);
 
   Future<void> save(String observationId, {DateTime? at}) {

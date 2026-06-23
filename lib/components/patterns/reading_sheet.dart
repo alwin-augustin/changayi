@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:aliya/l10n/app_localizations.dart';
+import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
-import '../core/aliya_icon.dart';
-import '../core/aliya_icon_button.dart';
+import '../core/app_icon.dart';
+import '../core/app_icon_button.dart';
 
 /// A full-bleed modal sheet for reading something at hero scale — a saved
 /// stone or a kept note. Calm chrome: a drag handle, a top action row (close
@@ -19,7 +19,7 @@ Future<void> showReadingSheet({
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Theme.of(context).aliya.scrim,
+    barrierColor: Theme.of(context).app.scrim,
     useSafeArea: true,
     builder: (sheetContext) => _ReadingSheet(
       onShare: onShare,
@@ -42,7 +42,7 @@ class _ReadingSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
     final size = MediaQuery.of(context).size;
 
@@ -52,7 +52,7 @@ class _ReadingSheet extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.bg,
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AliyaRadius.xl),
+            top: Radius.circular(AppRadius.xl),
           ),
           border: Border.all(color: theme.hairline, width: 1.0),
         ),
@@ -74,25 +74,25 @@ class _ReadingSheet extends StatelessWidget {
             // Action row
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AliyaSpacing.gutterTight,
+                AppSpacing.gutterTight,
                 4.0,
-                AliyaSpacing.gutterTight,
+                AppSpacing.gutterTight,
                 4.0,
               ),
               child: Row(
                 children: [
-                  AliyaIconButton(
-                    icon: AliyaIconData.x,
-                    size: AliyaIconButtonSize.sm,
-                    variant: AliyaIconButtonVariant.ghost,
+                  AppIconButton(
+                    icon: AppIconData.x,
+                    size: AppIconButtonSize.sm,
+                    variant: AppIconButtonVariant.ghost,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const Spacer(),
                   if (onShare != null)
-                    AliyaIconButton(
-                      icon: AliyaIconData.share,
-                      size: AliyaIconButtonSize.sm,
-                      variant: AliyaIconButtonVariant.ghost,
+                    AppIconButton(
+                      icon: AppIconData.share,
+                      size: AppIconButtonSize.sm,
+                      variant: AppIconButtonVariant.ghost,
                       onPressed: () {
                         Navigator.of(context).maybePop();
                         onShare!();
@@ -101,10 +101,10 @@ class _ReadingSheet extends StatelessWidget {
                   if (onShare != null && onDelete != null)
                     const SizedBox(width: 4.0),
                   if (onDelete != null)
-                    AliyaIconButton(
-                      icon: AliyaIconData.trash,
-                      size: AliyaIconButtonSize.sm,
-                      variant: AliyaIconButtonVariant.ghost,
+                    AppIconButton(
+                      icon: AppIconData.trash,
+                      size: AppIconButtonSize.sm,
+                      variant: AppIconButtonVariant.ghost,
                       onPressed: () {
                         Navigator.of(context).maybePop();
                         onDelete!();
@@ -117,10 +117,10 @@ class _ReadingSheet extends StatelessWidget {
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
-                  AliyaSpacing.gutter,
+                  AppSpacing.gutter,
                   12.0,
-                  AliyaSpacing.gutter,
-                  AliyaSpacing.s7,
+                  AppSpacing.gutter,
+                  AppSpacing.s7,
                 ),
                 child: child,
               ),

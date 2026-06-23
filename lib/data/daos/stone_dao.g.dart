@@ -3,7 +3,7 @@
 part of 'stone_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$StoneDaoMixin on DatabaseAccessor<AliyaDatabase> {
+mixin _$StoneDaoMixin on DatabaseAccessor<AppDatabase> {
   $ObservationsTable get observations => attachedDatabase.observations;
   $SavedStonesTable get savedStones => attachedDatabase.savedStones;
   StoneDaoManager get managers => StoneDaoManager(this);

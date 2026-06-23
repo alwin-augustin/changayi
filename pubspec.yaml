@@ -1,5 +1,5 @@
-name: aliya
-description: "Aliya — a Malayalam-first daily observation app."
+name: app
+description: "Changayi — a Malayalam-first daily observation app."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -21,6 +21,7 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.24
   path: ^1.9.0
   characters: ^1.4.0
+  animations: ^2.2.0
 
 dev_dependencies:
   flutter_test:

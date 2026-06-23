@@ -4,17 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:aliya/components/patterns/handwritten_text.dart';
-import 'package:aliya/l10n/app_localizations.dart';
-import 'package:aliya/main.dart';
-import 'package:aliya/models/note.dart';
-import 'package:aliya/models/observation.dart';
-import 'package:aliya/models/saved_stone.dart';
-import 'package:aliya/repositories/aliya_repository.dart';
-import 'package:aliya/state/app_state.dart';
-import 'package:aliya/theme/theme_controller.dart';
+import 'package:app/components/patterns/handwritten_text.dart';
+import 'package:app/l10n/app_localizations.dart';
+import 'package:app/main.dart';
+import 'package:app/models/note.dart';
+import 'package:app/models/observation.dart';
+import 'package:app/models/saved_stone.dart';
+import 'package:app/repositories/app_repository.dart';
+import 'package:app/state/app_state.dart';
+import 'package:app/theme/theme_controller.dart';
 
-class _FakeRepository implements AliyaRepository {
+class _FakeRepository implements AppRepository {
   final List<Observation> _obs;
   final List<SavedStoneWithObservation> _stones = [];
   final List<Note> _notes = [];

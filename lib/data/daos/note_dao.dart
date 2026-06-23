@@ -6,7 +6,7 @@ import '../tables.dart';
 part 'note_dao.g.dart';
 
 @DriftAccessor(tables: [Notes])
-class NoteDao extends DatabaseAccessor<AliyaDatabase> with _$NoteDaoMixin {
+class NoteDao extends DatabaseAccessor<AppDatabase> with _$NoteDaoMixin {
   NoteDao(super.db);
 
   Future<List<NoteRow>> list() {

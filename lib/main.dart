@@ -1,23 +1,24 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:aliya/l10n/app_localizations.dart';
+import 'package:app/l10n/app_localizations.dart';
 import 'theme/theme_controller.dart';
 import 'theme/tokens.dart';
-import 'components/core/aliya_hand_icon.dart';
-import 'components/navigation/aliya_tab_bar.dart';
+import 'components/core/app_hand_icon.dart';
+import 'components/navigation/app_tab_bar.dart';
 import 'screens/today_screen.dart';
 import 'screens/kallukal_screen.dart';
 import 'screens/notes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'state/app_state.dart';
-import 'repositories/aliya_repository.dart';
+import 'repositories/app_repository.dart';
 import 'data/database.dart';
 import 'utils/notification_service.dart';
 
-/// Set to true via --dart-define=ALIYA_DEVICE_FRAME=true to wrap the app in
+/// Set to true via --dart-define=APP_DEVICE_FRAME=true to wrap the app in
 /// a fake iPhone frame on web/desktop. Off by default so layouts stay native.
 const bool _kDeviceFrameEnabled =
-    bool.fromEnvironment('ALIYA_DEVICE_FRAME', defaultValue: false);
+    bool.fromEnvironment('APP_DEVICE_FRAME', defaultValue: false);
 
 bool get _isDesktopOrWebHost =>
     kIsWeb ||
@@ -27,27 +28,27 @@ bool get _isDesktopOrWebHost =>
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService().init();
-  runApp(const AliyaApp());
+  runApp(const AppApp());
 }
 
-class AliyaApp extends StatefulWidget {
-  const AliyaApp({super.key});
+class AppApp extends StatefulWidget {
+  const AppApp({super.key});
 
   @override
-  State<AliyaApp> createState() => _AliyaAppState();
+  State<AppApp> createState() => _AppAppState();
 }
 
-class _AliyaAppState extends State<AliyaApp> {
+class _AppAppState extends State<AppApp> {
   final ThemeController _themeController = ThemeController();
-  late final AliyaDatabase _database;
+  late final AppDatabase _database;
   late final AppStateController _appStateController;
 
   @override
   void initState() {
     super.initState();
-    _database = AliyaDatabase();
+    _database = AppDatabase();
     _appStateController =
-        AppStateController(repository: DriftAliyaRepository(_database));
+        AppStateController(repository: DriftAppRepository(_database));
   }
 
   @override
@@ -66,7 +67,7 @@ class _AliyaAppState extends State<AliyaApp> {
         listenable: _themeController,
         builder: (context, _) {
           Widget app = MaterialApp(
-            title: 'അളിയാ',
+            title: 'ചങ്ങായി',
             theme: _themeController.themeData,
             debugShowCheckedModeBanner: false,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -98,6 +99,7 @@ class _MainScreenState extends State<MainScreen> {
   bool _scheduledNotifications = false;
 
   void _onTabChanged(int index) {
+    if (index == _tabIndex) return;
     setState(() => _tabIndex = index);
   }
 
@@ -127,8 +129,6 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final duration = reduceMotion ? Duration.zero : AliyaMotion.dur;
 
     final tabs = <Widget>[
       TodayScreen(onSettings: _goToSettings),
@@ -140,36 +140,39 @@ class _MainScreenState extends State<MainScreen> {
       ),
     ];
 
-    final body = AnimatedSwitcher(
-      duration: duration,
-      switchInCurve: AliyaMotion.easeOut,
-      switchOutCurve: AliyaMotion.easeOut,
-      transitionBuilder: (child, anim) =>
-          FadeTransition(opacity: anim, child: child),
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          ...previous,
-          ?current,
-        ],
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
+    // Bottom-nav destinations have no spatial order, so they cross-fade
+    // (fade-through) rather than slide — Material's canonical, subtle
+    // transition for top-level tabs. Fading *through* the shared surface colour
+    // avoids the washed-out flash of an overlapping opacity cross-fade. Only
+    // the active screen is mounted; an unsaved, in-progress note draft is not
+    // expected to survive leaving the tab.
+    final body = PageTransitionSwitcher(
+      duration: reduceMotion ? Duration.zero : AppMotion.dur,
+      transitionBuilder: (child, primaryAnimation, secondaryAnimation) =>
+          FadeThroughTransition(
+        animation: primaryAnimation,
+        secondaryAnimation: secondaryAnimation,
+        child: child,
       ),
       child: KeyedSubtree(
-        key: ValueKey(_tabIndex),
-        child: IndexedStack(index: _tabIndex, children: tabs),
+        key: ValueKey<int>(_tabIndex),
+        child: tabs[_tabIndex],
       ),
     );
 
     return Scaffold(
       body: SafeArea(bottom: false, child: body),
-      bottomNavigationBar: AliyaTabBar(
+      bottomNavigationBar: AppTabBar(
         currentIndex: _tabIndex,
         onTap: _onTabChanged,
         onCenter: () => _onTabChanged(0),
         items: [
-          AliyaTabBarItem(label: l.tabToday, icon: AliyaHandIconData.sprout),
-          AliyaTabBarItem(label: l.tabStones, icon: AliyaHandIconData.cairn),
-          AliyaTabBarItem(label: l.tabNotes, icon: AliyaHandIconData.book),
-          AliyaTabBarItem(label: l.tabSettings, icon: AliyaHandIconData.person),
+          AppTabBarItem(label: l.tabToday, icon: AppHandIconData.sprout),
+          AppTabBarItem(label: l.tabStones, icon: AppHandIconData.cairn),
+          AppTabBarItem(label: l.tabNotes, icon: AppHandIconData.book),
+          AppTabBarItem(label: l.tabSettings, icon: AppHandIconData.person),
         ],
       ),
     );

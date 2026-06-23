@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Aliya Design System Tokens
+/// App Design System Tokens
 /// Ported from CSS tokens (colors.css, spacing.css, typography.css)
 
-class AliyaColors {
+class AppColors {
   // ---- Paper (warm neutrals, light → deep) ----
   static const Color paper50 = Color(0xFFFCFAF4);
   static const Color paper100 = Color(0xFFF8F4ED);
@@ -34,7 +34,7 @@ class AliyaColors {
   static const Color leaf200 = Color(0xFFD7DCC9);
 }
 
-class AliyaSpacing {
+class AppSpacing {
   static const double s0 = 0;
   static const double s1 = 4.0;
   static const double s2 = 8.0;
@@ -59,7 +59,7 @@ class AliyaSpacing {
   static const double readable = 640.0;
 }
 
-class AliyaRadius {
+class AppRadius {
   static const double xs = 8.0;
   static const double sm = 12.0;
   static const double md = 16.0;
@@ -68,7 +68,7 @@ class AliyaRadius {
   static const double pill = 999.0;
 }
 
-class AliyaMotion {
+class AppMotion {
   static const Duration durFast = Duration(milliseconds: 160);
   static const Duration dur = Duration(milliseconds: 240);
   static const Duration durSlow = Duration(milliseconds: 420);
@@ -79,7 +79,7 @@ class AliyaMotion {
   static const Curve easeInOut = Cubic(0.65, 0, 0.35, 1);
 }
 
-class AliyaShadows {
+class AppShadows {
   static const List<BoxShadow> none = [];
   
   static const List<BoxShadow> soft = [
@@ -100,7 +100,7 @@ class AliyaShadows {
   ];
 }
 
-class AliyaTypography {
+class AppTypography {
   static const String fontHand = 'Chilanka';
   static const String fontText = 'Manjari';
   static const String fontDisplay = 'Manjari';
@@ -192,7 +192,7 @@ class AliyaTypography {
       );
 }
 
-class AliyaThemeExtension extends ThemeExtension<AliyaThemeExtension> {
+class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   final Color bg;
   final Color bgElevated;
   final Color surface;
@@ -222,7 +222,7 @@ class AliyaThemeExtension extends ThemeExtension<AliyaThemeExtension> {
   final Color scrim;
   final Color focusRing;
 
-  const AliyaThemeExtension({
+  const AppThemeExtension({
     required this.bg,
     required this.bgElevated,
     required this.surface,
@@ -249,7 +249,7 @@ class AliyaThemeExtension extends ThemeExtension<AliyaThemeExtension> {
   });
 
   @override
-  AliyaThemeExtension copyWith({
+  AppThemeExtension copyWith({
     Color? bg,
     Color? bgElevated,
     Color? surface,
@@ -274,7 +274,7 @@ class AliyaThemeExtension extends ThemeExtension<AliyaThemeExtension> {
     Color? scrim,
     Color? focusRing,
   }) {
-    return AliyaThemeExtension(
+    return AppThemeExtension(
       bg: bg ?? this.bg,
       bgElevated: bgElevated ?? this.bgElevated,
       surface: surface ?? this.surface,
@@ -302,11 +302,11 @@ class AliyaThemeExtension extends ThemeExtension<AliyaThemeExtension> {
   }
 
   @override
-  AliyaThemeExtension lerp(ThemeExtension<AliyaThemeExtension>? other, double t) {
-    if (other is! AliyaThemeExtension) {
+  AppThemeExtension lerp(ThemeExtension<AppThemeExtension>? other, double t) {
+    if (other is! AppThemeExtension) {
       return this;
     }
-    return AliyaThemeExtension(
+    return AppThemeExtension(
       bg: Color.lerp(bg, other.bg, t)!,
       bgElevated: Color.lerp(bgElevated, other.bgElevated, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
@@ -334,59 +334,59 @@ class AliyaThemeExtension extends ThemeExtension<AliyaThemeExtension> {
   }
 
   // Predefined themes
-  static const paper = AliyaThemeExtension(
-    bg: AliyaColors.paper100,
-    bgElevated: AliyaColors.paper50,
-    surface: AliyaColors.paper50,
-    surfaceQuiet: AliyaColors.paper200,
-    surfaceClay: AliyaColors.clay100,
-    text: AliyaColors.ink900,
-    textSecondary: AliyaColors.ink500,
-    textMuted: AliyaColors.ink400,
-    textFaint: AliyaColors.ink300,
+  static const paper = AppThemeExtension(
+    bg: AppColors.paper100,
+    bgElevated: AppColors.paper50,
+    surface: AppColors.paper50,
+    surfaceQuiet: AppColors.paper200,
+    surfaceClay: AppColors.clay100,
+    text: AppColors.ink900,
+    textSecondary: AppColors.ink500,
+    textMuted: AppColors.ink400,
+    textFaint: AppColors.ink300,
     textOnAccent: Color(0xFFFCFAF4),
     textOnInk: Color(0xFFF6F1E7),
-    accent: AliyaColors.clay500,
-    accentHover: AliyaColors.clay400,
-    accentPress: AliyaColors.clay600,
-    accentSoft: AliyaColors.clay300,
-    accentWash: AliyaColors.clay100,
-    border: AliyaColors.paper300,
-    borderStrong: AliyaColors.paper400,
+    accent: AppColors.clay500,
+    accentHover: AppColors.clay400,
+    accentPress: AppColors.clay600,
+    accentSoft: AppColors.clay300,
+    accentWash: AppColors.clay100,
+    border: AppColors.paper300,
+    borderStrong: AppColors.paper400,
     hairline: Color(0x14211D17), // rgba(33, 29, 23, 0.08)
-    inkFill: AliyaColors.ink900,
-    inkFillHover: AliyaColors.ink700,
+    inkFill: AppColors.ink900,
+    inkFillHover: AppColors.ink700,
     scrim: Color(0x52211D17), // rgba(33, 29, 23, 0.32)
     focusRing: Color(0x73C07A4B), // rgba(192, 122, 75, 0.45)
   );
 
-  static const day = AliyaThemeExtension(
+  static const day = AppThemeExtension(
     bg: Color(0xFFFBFAF7),
     bgElevated: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     surfaceQuiet: Color(0xFFF3F1EC),
-    surfaceClay: AliyaColors.clay100, // Fallback to paper
-    text: AliyaColors.ink900,
-    textSecondary: AliyaColors.ink500,
-    textMuted: AliyaColors.ink400,
-    textFaint: AliyaColors.ink300,
+    surfaceClay: AppColors.clay100, // Fallback to paper
+    text: AppColors.ink900,
+    textSecondary: AppColors.ink500,
+    textMuted: AppColors.ink400,
+    textFaint: AppColors.ink300,
     textOnAccent: Color(0xFFFCFAF4),
     textOnInk: Color(0xFFF6F1E7),
-    accent: AliyaColors.clay500,
-    accentHover: AliyaColors.clay400,
-    accentPress: AliyaColors.clay600,
-    accentSoft: AliyaColors.clay300,
-    accentWash: AliyaColors.clay100,
+    accent: AppColors.clay500,
+    accentHover: AppColors.clay400,
+    accentPress: AppColors.clay600,
+    accentSoft: AppColors.clay300,
+    accentWash: AppColors.clay100,
     border: Color(0xFFECE8E0),
     borderStrong: Color(0xFFDED9CE),
     hairline: Color(0x12211D17), // rgba(33, 29, 23, 0.07)
-    inkFill: AliyaColors.ink900,
-    inkFillHover: AliyaColors.ink700,
+    inkFill: AppColors.ink900,
+    inkFillHover: AppColors.ink700,
     scrim: Color(0x52211D17),
     focusRing: Color(0x73C07A4B),
   );
 
-  static const night = AliyaThemeExtension(
+  static const night = AppThemeExtension(
     bg: Color(0xFF1A1712),
     bgElevated: Color(0xFF221E18),
     surface: Color(0xFF241F19),
@@ -413,6 +413,6 @@ class AliyaThemeExtension extends ThemeExtension<AliyaThemeExtension> {
   );
 }
 
-extension AliyaThemeGetter on ThemeData {
-  AliyaThemeExtension get aliya => extension<AliyaThemeExtension>() ?? AliyaThemeExtension.paper;
+extension AppThemeGetter on ThemeData {
+  AppThemeExtension get app => extension<AppThemeExtension>() ?? AppThemeExtension.paper;
 }

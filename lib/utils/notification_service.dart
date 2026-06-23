@@ -91,7 +91,7 @@ class NotificationService {
           android: AndroidNotificationDetails(
             'daily_quote_channel_id',
             'Daily Quotes',
-            channelDescription: 'Daily notifications for Aliya app',
+            channelDescription: 'Daily notifications for Changayi app',
             importance: Importance.high,
             priority: Priority.high,
           ),

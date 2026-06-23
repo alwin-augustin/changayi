@@ -1,40 +1,40 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
-import 'aliya_icon.dart';
+import 'app_icon.dart';
 
-enum AliyaIconButtonSize {
+enum AppIconButtonSize {
   sm, // 38
   md, // 52
   lg, // 60
 }
 
-enum AliyaIconButtonVariant {
+enum AppIconButtonVariant {
   outline,
   soft,
   ghost,
 }
 
-class AliyaIconButton extends StatefulWidget {
-  final AliyaIconData icon;
+class AppIconButton extends StatefulWidget {
+  final AppIconData icon;
   final VoidCallback? onPressed;
-  final AliyaIconButtonSize size;
-  final AliyaIconButtonVariant variant;
+  final AppIconButtonSize size;
+  final AppIconButtonVariant variant;
   final bool isActive;
 
-  const AliyaIconButton({
+  const AppIconButton({
     super.key,
     required this.icon,
     this.onPressed,
-    this.size = AliyaIconButtonSize.md,
-    this.variant = AliyaIconButtonVariant.outline,
+    this.size = AppIconButtonSize.md,
+    this.variant = AppIconButtonVariant.outline,
     this.isActive = false,
   });
 
   @override
-  State<AliyaIconButton> createState() => _AliyaIconButtonState();
+  State<AppIconButton> createState() => _AppIconButtonState();
 }
 
-class _AliyaIconButtonState extends State<AliyaIconButton> {
+class _AppIconButtonState extends State<AppIconButton> {
   bool _isPressed = false;
 
   void _handleTapDown(TapDownDetails details) {
@@ -58,22 +58,22 @@ class _AliyaIconButtonState extends State<AliyaIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
     final bool isDisabled = widget.onPressed == null;
 
     double dimension;
     double iconSize;
 
     switch (widget.size) {
-      case AliyaIconButtonSize.sm:
+      case AppIconButtonSize.sm:
         dimension = 38.0;
         iconSize = 20.0;
         break;
-      case AliyaIconButtonSize.md:
+      case AppIconButtonSize.md:
         dimension = 52.0;
         iconSize = 24.0;
         break;
-      case AliyaIconButtonSize.lg:
+      case AppIconButtonSize.lg:
         dimension = 60.0;
         iconSize = 28.0;
         break;
@@ -85,17 +85,17 @@ class _AliyaIconButtonState extends State<AliyaIconButton> {
     bool fillIcon = false;
 
     switch (widget.variant) {
-      case AliyaIconButtonVariant.outline:
+      case AppIconButtonVariant.outline:
         border = Border.all(
           color: isDisabled ? theme.border : theme.borderStrong,
           width: 1.0,
         );
         break;
-      case AliyaIconButtonVariant.soft:
+      case AppIconButtonVariant.soft:
         bg = theme.surfaceQuiet;
         border = null;
         break;
-      case AliyaIconButtonVariant.ghost:
+      case AppIconButtonVariant.ghost:
         bg = Colors.transparent;
         border = null;
         break;
@@ -105,8 +105,8 @@ class _AliyaIconButtonState extends State<AliyaIconButton> {
       bg = theme.accentWash;
       fg = theme.accent;
       border = Border.all(color: theme.accentSoft, width: 1.0);
-      if (widget.icon == AliyaIconData.heart ||
-          widget.icon == AliyaIconData.bookmark) {
+      if (widget.icon == AppIconData.heart ||
+          widget.icon == AppIconData.bookmark) {
         fillIcon = true;
       }
     }
@@ -118,11 +118,11 @@ class _AliyaIconButtonState extends State<AliyaIconButton> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedScale(
         scale: _isPressed ? 0.95 : 1.0,
-        duration: AliyaMotion.durFast,
-        curve: AliyaMotion.easeOut,
+        duration: AppMotion.durFast,
+        curve: AppMotion.easeOut,
         child: AnimatedContainer(
-          duration: AliyaMotion.dur,
-          curve: AliyaMotion.easeOut,
+          duration: AppMotion.dur,
+          curve: AppMotion.easeOut,
           width: dimension,
           height: dimension,
           decoration: BoxDecoration(
@@ -131,7 +131,7 @@ class _AliyaIconButtonState extends State<AliyaIconButton> {
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: AliyaIcon(
+          child: AppIcon(
             widget.icon,
             size: iconSize,
             color: fg,

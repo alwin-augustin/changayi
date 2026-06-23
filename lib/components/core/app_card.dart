@@ -1,66 +1,66 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 
-enum AliyaCardVariant {
+enum AppCardVariant {
   raised,
   quiet,
   outline,
   clay,
 }
 
-class AliyaCard extends StatelessWidget {
+class AppCard extends StatelessWidget {
   final Widget child;
-  final AliyaCardVariant variant;
+  final AppCardVariant variant;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
 
-  const AliyaCard({
+  const AppCard({
     super.key,
     required this.child,
-    this.variant = AliyaCardVariant.raised,
+    this.variant = AppCardVariant.raised,
     this.padding,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
 
     Color bg;
     Border? border;
     List<BoxShadow>? boxShadow;
 
     switch (variant) {
-      case AliyaCardVariant.raised:
+      case AppCardVariant.raised:
         bg = theme.surface;
         border = Border.all(color: theme.hairline, width: 1.0);
-        boxShadow = AliyaShadows.card;
+        boxShadow = AppShadows.card;
         break;
-      case AliyaCardVariant.quiet:
+      case AppCardVariant.quiet:
         bg = theme.surfaceQuiet;
         border = Border.all(color: theme.hairline, width: 1.0);
-        boxShadow = AliyaShadows.none;
+        boxShadow = AppShadows.none;
         break;
-      case AliyaCardVariant.outline:
+      case AppCardVariant.outline:
         bg = Colors.transparent;
         border = Border.all(color: theme.border, width: 1.0);
-        boxShadow = AliyaShadows.none;
+        boxShadow = AppShadows.none;
         break;
-      case AliyaCardVariant.clay:
+      case AppCardVariant.clay:
         bg = theme.surfaceClay;
         border = Border.all(color: theme.hairline, width: 1.0);
-        boxShadow = AliyaShadows.soft;
+        boxShadow = AppShadows.soft;
         break;
     }
 
     Widget content = AnimatedContainer(
-      duration: AliyaMotion.dur,
-      curve: AliyaMotion.easeOut,
-      padding: padding ?? const EdgeInsets.all(AliyaSpacing.gutter),
+      duration: AppMotion.dur,
+      curve: AppMotion.easeOut,
+      padding: padding ?? const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: bg,
         border: border,
-        borderRadius: BorderRadius.circular(AliyaRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         boxShadow: boxShadow,
       ),
       child: child,

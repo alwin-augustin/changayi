@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:aliya/l10n/app_localizations.dart';
+import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../../theme/theme_controller.dart';
-import '../components/core/aliya_card.dart';
-import '../components/core/aliya_hand_icon.dart';
-import '../components/forms/aliya_segmented_control.dart';
+import '../components/core/app_card.dart';
+import '../components/core/app_hand_icon.dart';
+import '../components/forms/app_segmented_control.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/hand_underline.dart';
 
 class SettingsScreen extends StatelessWidget {
-  final AliyaThemeMode themeMode;
-  final ValueChanged<AliyaThemeMode> onThemeChanged;
+  final AppThemeMode themeMode;
+  final ValueChanged<AppThemeMode> onThemeChanged;
 
   const SettingsScreen({
     super.key,
@@ -20,21 +20,21 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AliyaSpacing.gutter,
+        AppSpacing.gutter,
         8.0,
-        AliyaSpacing.gutter,
+        AppSpacing.gutter,
         28.0,
       ),
       children: [
         // Hand-lettered title + wobbly underline.
         Text(
           l.settingsTitle.replaceAll('.', ''),
-          style: AliyaTypography.title.copyWith(color: theme.text),
+          style: AppTypography.title.copyWith(color: theme.text),
         ),
         const SizedBox(height: 3.0),
         Padding(
@@ -44,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 8.0),
         Text(
           l.settingsSubtitle,
-          style: AliyaTypography.label.copyWith(color: theme.textMuted),
+          style: AppTypography.label.copyWith(color: theme.textMuted),
         ),
         const SizedBox(height: 28.0),
 
@@ -53,7 +53,7 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4.0, bottom: 10.0),
           child: Text(
             l.settingsThemeLabel,
-            style: AliyaTypography.micro.copyWith(
+            style: AppTypography.micro.copyWith(
               color: theme.textFaint,
               fontSize: 11.0,
               letterSpacing: 0.8,
@@ -61,20 +61,20 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ),
-        AliyaSegmentedControl<AliyaThemeMode>(
+        AppSegmentedControl<AppThemeMode>(
           value: themeMode,
           segments: const [
-            AliyaThemeMode.paper,
-            AliyaThemeMode.day,
-            AliyaThemeMode.night,
+            AppThemeMode.paper,
+            AppThemeMode.day,
+            AppThemeMode.night,
           ],
           labelBuilder: (mode) {
             switch (mode) {
-              case AliyaThemeMode.paper:
+              case AppThemeMode.paper:
                 return l.themePaper;
-              case AliyaThemeMode.day:
+              case AppThemeMode.day:
                 return l.themeDay;
-              case AliyaThemeMode.night:
+              case AppThemeMode.night:
                 return l.themeNight;
             }
           },
@@ -83,16 +83,16 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 28.0),
 
         // About — clay-washed card. The hand-written line lives here.
-        AliyaCard(
-          variant: AliyaCardVariant.clay,
+        AppCard(
+          variant: AppCardVariant.clay,
           padding: const EdgeInsets.all(20.0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2.0),
-                child: AliyaHandIcon(
-                  AliyaHandIconData.sprout,
+                child: AppHandIcon(
+                  AppHandIconData.sprout,
                   size: 24.0,
                   color: theme.accent,
                   seed: 3,
@@ -105,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     Text(
                       l.aboutAliya,
-                      style: AliyaTypography.body.copyWith(
+                      style: AppTypography.body.copyWith(
                         color: theme.text,
                         fontWeight: FontWeight.w700,
                       ),
@@ -114,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
                     HandwrittenText(
                       text: l.aboutAliyaDesc,
                       seed: 'about',
-                      style: AliyaTypography.handBody.copyWith(
+                      style: AppTypography.handBody.copyWith(
                         color: theme.textSecondary,
                         fontSize: 20.0,
                         height: 1.52,

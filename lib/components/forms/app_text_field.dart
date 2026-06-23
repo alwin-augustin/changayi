@@ -1,32 +1,32 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 
-enum AliyaTextFieldVariant {
+enum AppTextFieldVariant {
   boxed,
   paper,
 }
 
-class AliyaTextField extends StatefulWidget {
+class AppTextField extends StatefulWidget {
   final String? hintText;
   final TextEditingController? controller;
   final int? maxLines;
-  final AliyaTextFieldVariant variant;
+  final AppTextFieldVariant variant;
   final ValueChanged<String>? onChanged;
 
-  const AliyaTextField({
+  const AppTextField({
     super.key,
     this.hintText,
     this.controller,
     this.maxLines = 1,
-    this.variant = AliyaTextFieldVariant.boxed,
+    this.variant = AppTextFieldVariant.boxed,
     this.onChanged,
   });
 
   @override
-  State<AliyaTextField> createState() => _AliyaTextFieldState();
+  State<AppTextField> createState() => _AppTextFieldState();
 }
 
-class _AliyaTextFieldState extends State<AliyaTextField> {
+class _AppTextFieldState extends State<AppTextField> {
   final FocusNode _focusNode = FocusNode();
   bool _isFocused = false;
 
@@ -51,7 +51,7 @@ class _AliyaTextFieldState extends State<AliyaTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
 
     Color bg;
     Border? border;
@@ -59,33 +59,33 @@ class _AliyaTextFieldState extends State<AliyaTextField> {
     TextStyle hintStyle;
     EdgeInsets padding;
 
-    if (widget.variant == AliyaTextFieldVariant.boxed) {
+    if (widget.variant == AppTextFieldVariant.boxed) {
       bg = theme.surface;
       border = Border.all(
         color: _isFocused ? theme.accentSoft : theme.border,
         width: _isFocused ? 1.5 : 1.0,
       );
-      textStyle = AliyaTypography.body.copyWith(color: theme.text);
-      hintStyle = AliyaTypography.body.copyWith(color: theme.textFaint);
+      textStyle = AppTypography.body.copyWith(color: theme.text);
+      hintStyle = AppTypography.body.copyWith(color: theme.textFaint);
       padding = const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0);
     } else {
       bg = Colors.transparent;
       border = null;
-      textStyle = AliyaTypography.handBody.copyWith(color: theme.text);
-      hintStyle = AliyaTypography.handBody.copyWith(color: theme.textFaint);
+      textStyle = AppTypography.handBody.copyWith(color: theme.text);
+      hintStyle = AppTypography.handBody.copyWith(color: theme.textFaint);
       padding = EdgeInsets.zero;
     }
 
     return AnimatedContainer(
-      duration: AliyaMotion.durFast,
-      curve: AliyaMotion.easeOut,
+      duration: AppMotion.durFast,
+      curve: AppMotion.easeOut,
       decoration: BoxDecoration(
         color: bg,
         border: border,
-        borderRadius: widget.variant == AliyaTextFieldVariant.boxed
-            ? BorderRadius.circular(AliyaRadius.sm)
+        borderRadius: widget.variant == AppTextFieldVariant.boxed
+            ? BorderRadius.circular(AppRadius.sm)
             : null,
-        boxShadow: (_isFocused && widget.variant == AliyaTextFieldVariant.boxed)
+        boxShadow: (_isFocused && widget.variant == AppTextFieldVariant.boxed)
             ? [BoxShadow(color: theme.focusRing, blurRadius: 0, spreadRadius: 3)]
             : null,
       ),

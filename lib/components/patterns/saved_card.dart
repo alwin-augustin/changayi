@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 import '../../utils/share_utils.dart';
-import '../core/aliya_card.dart';
-import '../core/aliya_icon.dart';
+import '../core/app_card.dart';
+import '../core/app_icon.dart';
+import 'share_card.dart';
 
 /// A saved stone (കല്ല്) in the Kallukal collection — the observation in
 /// quiet body type with a clay heart and the kept date below. No illustration.
@@ -11,6 +12,12 @@ import '../core/aliya_icon.dart';
 class SavedCard extends StatefulWidget {
   final String text;
   final String date;
+
+  /// Raw kept-date and a stable seed, used to compose the branded 9:16 share
+  /// image. Falls back to [date]/now when not supplied.
+  final DateTime? shareDate;
+  final Object? shareSeed;
+
   final VoidCallback? onDelete;
   final VoidCallback? onTap;
 
@@ -18,6 +25,8 @@ class SavedCard extends StatefulWidget {
     super.key,
     required this.text,
     required this.date,
+    this.shareDate,
+    this.shareSeed,
     this.onDelete,
     this.onTap,
   });
@@ -31,17 +40,28 @@ class _SavedCardState extends State<SavedCard> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).aliya;
+    final theme = Theme.of(context).app;
 
-    return AliyaCard(
-      variant: AliyaCardVariant.raised,
+    return AppCard(
+      variant: AppCardVariant.raised,
       padding: EdgeInsets.zero,
       onTap: widget.onTap,
       child: Stack(
         children: [
-          RepaintBoundary(
-            key: _shareKey,
-            child: Container(
+          // Off-screen branded card captured when sharing — see ShareCard.
+          Positioned(
+            left: -10000.0,
+            top: 0.0,
+            child: RepaintBoundary(
+              key: _shareKey,
+              child: ShareCard(
+                text: widget.text,
+                date: widget.shareDate ?? DateTime.now(),
+                seed: widget.shareSeed ?? widget.text,
+              ),
+            ),
+          ),
+          Container(
               color: theme.surface,
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20.0, 18.0, 64.0, 16.0),
@@ -52,7 +72,7 @@ class _SavedCardState extends State<SavedCard> {
                     widget.text,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: AliyaTypography.body.copyWith(
+                    style: AppTypography.body.copyWith(
                       color: theme.text,
                       height: 1.6,
                     ),
@@ -60,8 +80,8 @@ class _SavedCardState extends State<SavedCard> {
                   const SizedBox(height: 14.0),
                   Row(
                     children: [
-                      AliyaIcon(
-                        AliyaIconData.heart,
+                      AppIcon(
+                        AppIconData.heart,
                         size: 14.0,
                         color: theme.accentSoft,
                         fill: true,
@@ -69,20 +89,19 @@ class _SavedCardState extends State<SavedCard> {
                       const SizedBox(width: 8.0),
                       Text(
                         widget.date,
-                        style: AliyaTypography.caption
+                        style: AppTypography.caption
                             .copyWith(color: theme.textMuted),
                       ),
                       const Spacer(),
                       Text(
-                        '— അളിയാ',
-                        style: AliyaTypography.caption
+                        '— ചങ്ങായി',
+                        style: AppTypography.caption
                             .copyWith(color: theme.textFaint),
                       ),
                     ],
                   ),
                 ],
               ),
-            ),
           ),
           Positioned(
             top: 8.0,
@@ -92,8 +111,8 @@ class _SavedCardState extends State<SavedCard> {
               children: [
                 _GhostTap(
                   onTap: () => ShareUtils.shareWidgetAsImage(_shareKey),
-                  child: AliyaIcon(
-                    AliyaIconData.share,
+                  child: AppIcon(
+                    AppIconData.share,
                     size: 18.0,
                     color: theme.textFaint,
                   ),
@@ -102,8 +121,8 @@ class _SavedCardState extends State<SavedCard> {
                   const SizedBox(width: 2.0),
                   _GhostTap(
                     onTap: widget.onDelete!,
-                    child: AliyaIcon(
-                      AliyaIconData.trash,
+                    child: AppIcon(
+                      AppIconData.trash,
                       size: 18.0,
                       color: theme.textFaint,
                     ),

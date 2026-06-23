@@ -1,6 +1,6 @@
 06_UserFlows.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 User Flows
 
@@ -10,11 +10,11 @@ Version 1.0
 
 Purpose
 
-This document defines how users move through Aliya.
+This document defines how users move through Changayi.
 
 The goal is to keep navigation extremely simple.
 
-Aliya is not a feature-heavy application.
+Changayi is not a feature-heavy application.
 
 Users should never feel lost.
 
@@ -41,7 +41,7 @@ Settings
 
 Information Architecture
 
-Aliya
+Changayi
 ├── Today
 │
 ├── Kallukal
@@ -312,7 +312,7 @@ Read
 ↓
 Optional Tap
 ↓
-Aliya App
+Changayi App
 
 ⸻
 
@@ -328,7 +328,7 @@ First Launch
 
 Goal
 
-Introduce Aliya.
+Introduce Changayi.
 
 ⸻
 

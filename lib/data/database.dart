@@ -27,10 +27,10 @@ const _kLegacyNotesKey = 'notes';
   tables: [Observations, SavedStones, Notes, Preferences],
   daos: [ObservationDao, StoneDao, NoteDao, PreferencesDao],
 )
-class AliyaDatabase extends _$AliyaDatabase {
-  AliyaDatabase() : super(_openConnection());
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
 
-  AliyaDatabase.forTesting(super.executor);
+  AppDatabase.forTesting(super.executor);
 
   @override
   int get schemaVersion => 2;
@@ -84,7 +84,7 @@ class AliyaDatabase extends _$AliyaDatabase {
       raw = await rootBundle.loadString('assets/content.json');
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('AliyaDatabase: could not load assets/content.json: $e');
+        debugPrint('AppDatabase: could not load assets/content.json: $e');
       }
       return;
     }
@@ -94,7 +94,7 @@ class AliyaDatabase extends _$AliyaDatabase {
       entries = jsonDecode(raw) as List<dynamic>;
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('AliyaDatabase: failed to parse content.json: $e');
+        debugPrint('AppDatabase: failed to parse content.json: $e');
       }
       return;
     }
@@ -143,7 +143,7 @@ class AliyaDatabase extends _$AliyaDatabase {
       prefs = await SharedPreferences.getInstance();
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('AliyaDatabase: SharedPreferences unavailable: $e');
+        debugPrint('AppDatabase: SharedPreferences unavailable: $e');
       }
       return;
     }
@@ -170,7 +170,7 @@ class AliyaDatabase extends _$AliyaDatabase {
       await prefs.remove(_kLegacyNotesKey);
     } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('AliyaDatabase: prefs migration failed: $e\n$st');
+        debugPrint('AppDatabase: prefs migration failed: $e\n$st');
       }
     }
   }
@@ -252,7 +252,7 @@ class AliyaDatabase extends _$AliyaDatabase {
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, 'aliya.sqlite'));
+    final file = File(p.join(dir.path, 'app.sqlite'));
     return NativeDatabase.createInBackground(file);
   });
 }

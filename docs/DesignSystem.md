@@ -1,6 +1,6 @@
 05_DesignSystem.md
 
-Aliya (അളിയാ)
+Changayi (ചങ്ങായി)
 
 Design System
 
@@ -10,13 +10,13 @@ Version 1.0
 
 Purpose
 
-This document defines the visual language of Aliya.
+This document defines the visual language of Changayi.
 
 The design system exists to ensure every screen, widget, share card, and future feature feels like it belongs to the same product.
 
-Aliya is not a feature-driven product.
+Changayi is not a feature-driven product.
 
-Aliya is a feeling-driven product.
+Changayi is a feeling-driven product.
 
 The design system should reinforce:
 
@@ -34,7 +34,7 @@ Typography Is The Product
 
 Most apps use typography to support the interface.
 
-Aliya uses the interface to support typography.
+Changayi uses the interface to support typography.
 
 Words are the primary visual element.
 
