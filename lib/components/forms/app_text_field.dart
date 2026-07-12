@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
+import '../motion/motion_scope.dart';
 
-enum AppTextFieldVariant {
-  boxed,
-  paper,
-}
+enum AppTextFieldVariant { boxed, paper }
 
 class AppTextField extends StatefulWidget {
   final String? hintText;
@@ -77,8 +75,8 @@ class _AppTextFieldState extends State<AppTextField> {
     }
 
     return AnimatedContainer(
-      duration: AppMotion.durFast,
-      curve: AppMotion.easeOut,
+      duration: context.motion(AppMotion.normal),
+      curve: AppMotion.standard,
       decoration: BoxDecoration(
         color: bg,
         border: border,
@@ -86,7 +84,13 @@ class _AppTextFieldState extends State<AppTextField> {
             ? BorderRadius.circular(AppRadius.sm)
             : null,
         boxShadow: (_isFocused && widget.variant == AppTextFieldVariant.boxed)
-            ? [BoxShadow(color: theme.focusRing, blurRadius: 0, spreadRadius: 3)]
+            ? [
+                BoxShadow(
+                  color: theme.focusRing,
+                  blurRadius: 0,
+                  spreadRadius: 3,
+                ),
+              ]
             : null,
       ),
       padding: padding,
@@ -96,6 +100,12 @@ class _AppTextFieldState extends State<AppTextField> {
         maxLines: widget.maxLines,
         style: textStyle,
         cursorColor: theme.accent,
+        // A pen resting on paper: the cursor fades in and out instead of
+        // hard-blinking. (Flutter hardcodes the 500ms blink half-period in
+        // EditableText; the spec's slower 850ms interval isn't reachable
+        // without forking it — the soft fade is the paper reading of it.)
+        cursorOpacityAnimates: true,
+        cursorWidth: 1.5,
         onChanged: widget.onChanged,
         decoration: InputDecoration(
           hintText: widget.hintText,

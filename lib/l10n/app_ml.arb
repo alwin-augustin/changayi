@@ -11,8 +11,6 @@
   "actionSaveStone": "സൂക്ഷിക്കൂ",
   "actionSavedStone": "സൂക്ഷിച്ചു",
   "actionShareStone": "പങ്കിടുക",
-  "todayShelfSaved": "ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.",
-  "todayShelfUnsaved": "അപ്പൊ നാളെ രാവിലെ കാണാം.",
 
   "stonesTitle": "കല്ലുകൾ.",
   "stonesSubtitle": "നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.",
@@ -20,8 +18,11 @@
   "stonesCountSuffix": "വഴി രൂപപ്പെടുന്നു.",
   "stonesEmptyState": "ഇതുവരെ കല്ലുകളൊന്നുമില്ല.\nഇഷ്ടപ്പെട്ടത് സൂക്ഷിച്ചുവെക്കൂ.",
   "stonesFooterText": "ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.",
-  "stoneDateToday": "ഇന്ന്",
   "stoneRemovedSnack": "കല്ല് നീക്കം ചെയ്തു",
+  "stoneAddedNote": "കല്ലുകളിൽ ചേർത്തു.",
+  "@stoneAddedNote": {
+    "description": "Margin note shown after saving today's observation as a stone."
+  },
 
   "notesTitle": "കുറിപ്പുകൾ.",
   "notesSubtitle": "നിന്റെ ചിന്തകൾ, നിന്റെ വാക്കുകളിൽ.",
@@ -38,12 +39,16 @@
   "settingsSubtitle": "നിനക്കിഷ്ടമുള്ള പോലെ",
   "settingsThemeLabel": "നിറവും വെളിച്ചവും",
   "themePaper": "കടലാസ്",
-  "themeDay": "പകൽ",
-  "themeNight": "രാത്രി",
+  "themeClay": "കളിമണ്ണ്",
+  "themeCotton": "പരുത്തി",
+  "themeCharcoal": "കരി",
 
-  "aboutAliya": "ചങ്ങായി",
   "aboutAliyaDesc": "ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ",
 
+  "aboutAppVersion": "പതിപ്പ് 1.1.0",
+  "aboutMenuAbout": "ചങ്ങായിയെക്കുറിച്ച്",
+  "aboutMenuPrivacy": "സ്വകാര്യതാ നയം",
+
   "notificationTitle": "ചങ്ങായി",
-  "notificationBody": "ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്."
+  "notificationBody": "ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ."
 }

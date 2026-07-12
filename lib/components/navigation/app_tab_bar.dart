@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 import '../core/app_hand_icon.dart';
+import '../motion/motion_scope.dart';
 
 class AppTabBarItem {
   final String label;
@@ -15,6 +17,9 @@ class AppTabBarItem {
 /// HandTabBar — four crude destinations with a raised center sprout.
 /// The active tab inks in clay; the center oval is the "grow" action that
 /// returns to today's observation. Drawn, not engineered.
+///
+/// Motion: icons never animate individually — they switch instantly. Only
+/// the label eases: ink darkens on the selected tab, the others rest muted.
 class AppTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -23,13 +28,37 @@ class AppTabBar extends StatelessWidget {
   /// The raised center action. Defaults to selecting the first (Today) tab.
   final VoidCallback? onCenter;
 
+  /// The tab whose icon can be pulsed and targeted by the save-a-stone
+  /// drift. [pulseItemKey] is attached to that tab's icon so overlays can
+  /// find its position; when [pulse] fires true the icon inks to accent
+  /// ([AppMotion.quick]) and releases ([AppMotion.normal]).
+  final int? pulseIndex;
+  final GlobalKey? pulseItemKey;
+  final ValueListenable<bool>? pulse;
+
   const AppTabBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
     required this.items,
     this.onCenter,
+    this.pulseIndex,
+    this.pulseItemKey,
+    this.pulse,
   });
+
+  Widget _tab(int i) {
+    final pulsed = i == pulseIndex;
+    return Expanded(
+      child: _Tab(
+        item: items[i],
+        selected: currentIndex == i,
+        onTap: () => onTap(i),
+        iconKey: pulsed ? pulseItemKey : null,
+        pulse: pulsed ? pulse : null,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,24 +66,22 @@ class AppTabBar extends StatelessWidget {
 
     // Two tabs left of the center oval, the rest to the right.
     final int half = (items.length / 2).floor();
-    final List<Widget> left = [
-      for (int i = 0; i < half; i++)
-        Expanded(child: _Tab(item: items[i], selected: currentIndex == i, onTap: () => onTap(i))),
-    ];
+    final List<Widget> left = [for (int i = 0; i < half; i++) _tab(i)];
     final List<Widget> right = [
-      for (int i = half; i < items.length; i++)
-        Expanded(child: _Tab(item: items[i], selected: currentIndex == i, onTap: () => onTap(i))),
+      for (int i = half; i < items.length; i++) _tab(i),
     ];
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.surfaceQuiet,
+        // Same material as the page body — the bar is part of the sheet,
+        // separated only by a hairline crease, never a colour change.
+        color: theme.bg,
         border: Border(top: BorderSide(color: theme.border, width: 1.0)),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64.0,
+          height: AppSpacing.tabBarHeight,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -80,14 +107,52 @@ class _Tab extends StatelessWidget {
   final AppTabBarItem item;
   final bool selected;
   final VoidCallback onTap;
+  final GlobalKey? iconKey;
+  final ValueListenable<bool>? pulse;
 
-  const _Tab({required this.item, required this.selected, required this.onTap});
+  const _Tab({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+    this.iconKey,
+    this.pulse,
+  });
+
+  Widget _icon(BuildContext context, {required double accentBlend}) {
+    final theme = Theme.of(context).app;
+    final restColor = selected ? theme.accent : theme.textMuted;
+    return AppHandIcon(
+      item.icon,
+      size: 24.0,
+      color: Color.lerp(restColor, theme.accent, accentBlend),
+      strokeWidth: selected ? 1.9 : 1.5,
+      // The wobble seed is held constant — changing it would redraw the
+      // glyph as a different hand-drawn shape, a visible pop.
+      seed: 5,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
-    final selectedColor = theme.accent;
-    final unselectedColor = theme.textMuted;
+
+    // Icons switch instantly with selection; only the pulse (a stone
+    // landing in the cairn) briefly inks the glyph and lets it rest back.
+    Widget icon = pulse == null
+        ? _icon(context, accentBlend: 0)
+        : ValueListenableBuilder<bool>(
+            valueListenable: pulse!,
+            builder: (context, pulsing, _) => TweenAnimationBuilder<double>(
+              tween: Tween(end: pulsing ? 1.0 : 0.0),
+              duration: context
+                  .motion(pulsing ? AppMotion.quick : AppMotion.normal),
+              curve: AppMotion.standard,
+              builder: (context, t, _) => _icon(context, accentBlend: t),
+            ),
+          );
+    if (iconKey != null) {
+      icon = KeyedSubtree(key: iconKey, child: icon);
+    }
 
     return GestureDetector(
       onTap: onTap,
@@ -98,28 +163,15 @@ class _Tab extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            // Ease colour and stroke between states so selection flows with the
-            // screen transition instead of snapping. The wobble [seed] is held
-            // constant — changing it would redraw the glyph as a different
-            // hand-drawn shape, a visible pop.
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: selected ? 1.0 : 0.0),
-              duration: AppMotion.durFast,
-              curve: AppMotion.easeOut,
-              builder: (context, t, _) => AppHandIcon(
-                item.icon,
-                size: 24.0,
-                color: Color.lerp(unselectedColor, selectedColor, t),
-                strokeWidth: 1.5 + 0.4 * t,
-                seed: 5,
-              ),
-            ),
+            icon,
             const SizedBox(height: 5.0),
+            // Only the label animates: ink darkens into the page's text
+            // colour on the selected tab.
             AnimatedDefaultTextStyle(
-              duration: AppMotion.durFast,
-              curve: AppMotion.easeOut,
+              duration: context.motion(AppMotion.normal),
+              curve: AppMotion.standard,
               style: AppTypography.micro.copyWith(
-                color: selected ? selectedColor : unselectedColor,
+                color: selected ? theme.text : theme.textMuted,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
               ),
               child: Text(

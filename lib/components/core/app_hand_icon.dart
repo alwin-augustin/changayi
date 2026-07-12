@@ -13,22 +13,7 @@ import 'package:flutter/material.dart';
 /// The wobble is deterministic per (icon, seed) and **baked once into a cached
 /// `Path`** (see [_wobbledPaths]); painting then just replays the cached path,
 /// so there is no per-frame cost. Same [seed] → same wobble, always.
-enum AppHandIconData {
-  menu,
-  pebble,
-  cairn,
-  sprout,
-  book,
-  person,
-  dot,
-  send,
-  bookmark,
-  heart,
-  gear,
-  plus,
-  sun,
-  pencil,
-}
+enum AppHandIconData { pebble, cairn, sprout, book, person, send, bookmark }
 
 class AppHandIcon extends StatelessWidget {
   final AppHandIconData icon;
@@ -127,21 +112,6 @@ class _AppHandIconPainter extends CustomPainter {
   /// `HandIcon.jsx` GLYPHS. Each entry is one `<path d="…">`.
   List<Path> _glyph(AppHandIconData g) {
     switch (g) {
-      case AppHandIconData.menu:
-        return [
-          _p((p) {
-            p.moveTo(4, 7.5);
-            p.cubicTo(9, 6.9, 15, 8.1, 20, 7.3);
-          }),
-          _p((p) {
-            p.moveTo(4, 12.2);
-            p.cubicTo(10, 11.6, 14, 12.8, 20, 12);
-          }),
-          _p((p) {
-            p.moveTo(4, 16.8);
-            p.cubicTo(8, 16.2, 16, 17.2, 20, 16.5);
-          }),
-        ];
       case AppHandIconData.pebble:
         return [
           _p((p) {
@@ -231,17 +201,6 @@ class _AppHandIconPainter extends CustomPainter {
             p.cubicTo(15.7, 13.4, 18.4, 15.7, 18.6, 19.4);
           }),
         ];
-      case AppHandIconData.dot:
-        return [
-          _p((p) {
-            p.moveTo(12, 6);
-            p.cubicTo(15.6, 6, 18, 8.4, 18, 12);
-            p.cubicTo(18, 15.6, 15.6, 18, 12, 18);
-            p.cubicTo(8.4, 18, 6, 15.6, 6, 12);
-            p.cubicTo(6, 8.4, 8.4, 6, 12, 6);
-            p.close();
-          }),
-        ];
       case AppHandIconData.send:
         return [
           _p((p) {
@@ -273,94 +232,12 @@ class _AppHandIconPainter extends CustomPainter {
             p.close();
           }),
         ];
-      case AppHandIconData.heart:
-        return [
-          _p((p) {
-            p.moveTo(12, 19.2);
-            p.cubicTo(7, 16, 4.2, 12.8, 4.4, 9.2);
-            p.cubicTo(4.6, 6.6, 6.6, 5, 8.8, 5.2);
-            p.cubicTo(10.4, 5.4, 11.4, 6.6, 12, 8);
-            p.cubicTo(12.6, 6.6, 13.7, 5.4, 15.2, 5.2);
-            p.cubicTo(17.4, 5, 19.4, 6.6, 19.6, 9.2);
-            p.cubicTo(19.9, 12.8, 17, 16, 12, 19.2);
-            p.close();
-          }),
-        ];
-      case AppHandIconData.gear:
-        return [
-          _p((p) {
-            p.moveTo(12, 8.6);
-            p.cubicTo(13.9, 8.5, 15.5, 10, 15.4, 12);
-            p.cubicTo(15.3, 13.9, 13.8, 15.4, 12, 15.4);
-            p.cubicTo(10.1, 15.4, 8.6, 13.8, 8.6, 12);
-            p.cubicTo(8.6, 10.1, 10.1, 8.7, 12, 8.6);
-            p.close();
-          }),
-          _line(12, 3.4, 12, 5.6),
-          _line(12, 18.4, 12, 20.6),
-          _line(4.4, 12, 6.6, 12),
-          _line(17.4, 12, 19.6, 12),
-          _line(6.5, 6.5, 8, 8),
-          _line(16, 16, 17.5, 17.5),
-          _line(17.5, 6.5, 16, 8),
-          _line(8, 16, 6.5, 17.5),
-        ];
-      case AppHandIconData.plus:
-        return [
-          _p((p) {
-            p.moveTo(12, 5.2);
-            p.cubicTo(11.9, 8, 12.1, 16, 12, 18.8);
-          }),
-          _p((p) {
-            p.moveTo(5.2, 12);
-            p.cubicTo(8, 11.9, 16, 12.1, 18.8, 12);
-          }),
-        ];
-      case AppHandIconData.sun:
-        return [
-          _p((p) {
-            p.moveTo(12, 8.2);
-            p.cubicTo(14.2, 8.1, 15.9, 9.8, 15.8, 12);
-            p.cubicTo(15.7, 14.1, 14.1, 15.8, 12, 15.8);
-            p.cubicTo(9.8, 15.8, 8.2, 14.1, 8.2, 12);
-            p.cubicTo(8.2, 9.8, 9.8, 8.3, 12, 8.2);
-            p.close();
-          }),
-          _line(12, 2.6, 12, 4.8),
-          _line(12, 19.2, 12, 21.4),
-          _line(2.6, 12, 4.8, 12),
-          _line(19.2, 12, 21.4, 12),
-          _line(5.6, 5.6, 7.2, 7.2),
-          _line(16.8, 16.8, 18.4, 18.4),
-          _line(18.4, 5.6, 16.8, 7.2),
-          _line(7.2, 16.8, 5.6, 18.4),
-        ];
-      case AppHandIconData.pencil:
-        return [
-          _p((p) {
-            p.moveTo(5, 19);
-            p.lineTo(6.6, 14.4);
-            p.lineTo(16.3, 4.7);
-            p.cubicTo(17, 4, 18.2, 4, 19, 4.8);
-            p.cubicTo(19.8, 5.6, 19.8, 6.8, 19.1, 7.5);
-            p.lineTo(9.4, 17.2);
-            p.close();
-          }),
-          _line(14.6, 6.4, 17.4, 9.2),
-        ];
     }
   }
 
   static Path _p(void Function(Path) build) {
     final Path path = Path();
     build(path);
-    return path;
-  }
-
-  static Path _line(double x1, double y1, double x2, double y2) {
-    final Path path = Path();
-    path.moveTo(x1, y1);
-    path.lineTo(x2, y2);
     return path;
   }
 

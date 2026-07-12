@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../../theme/theme_controller.dart';
-import '../components/core/app_card.dart';
 import '../components/core/app_hand_icon.dart';
 import '../components/forms/app_segmented_control.dart';
-import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/hand_underline.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -65,68 +64,117 @@ class SettingsScreen extends StatelessWidget {
           value: themeMode,
           segments: const [
             AppThemeMode.paper,
-            AppThemeMode.day,
-            AppThemeMode.night,
+            AppThemeMode.clay,
+            AppThemeMode.cotton,
+            AppThemeMode.charcoal,
           ],
           labelBuilder: (mode) {
             switch (mode) {
               case AppThemeMode.paper:
                 return l.themePaper;
-              case AppThemeMode.day:
-                return l.themeDay;
-              case AppThemeMode.night:
-                return l.themeNight;
+              case AppThemeMode.clay:
+                return l.themeClay;
+              case AppThemeMode.cotton:
+                return l.themeCotton;
+              case AppThemeMode.charcoal:
+                return l.themeCharcoal;
             }
           },
           onChanged: onThemeChanged,
         ),
-        const SizedBox(height: 28.0),
+        const SizedBox(height: 48.0),
 
-        // About — clay-washed card. The hand-written line lives here.
-        AppCard(
-          variant: AppCardVariant.clay,
-          padding: const EdgeInsets.all(20.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2.0),
-                child: AppHandIcon(
-                  AppHandIconData.sprout,
-                  size: 24.0,
-                  color: theme.accent,
-                  seed: 3,
-                ),
+        // About section
+        Column(
+          children: [
+            AppHandIcon(
+              AppHandIconData.sprout,
+              size: 36.0,
+              color: theme.textSecondary,
+              seed: 5,
+            ),
+            const SizedBox(height: 16.0),
+            Text(
+              l.appWordmark,
+              style: AppTypography.title.copyWith(
+                color: theme.text,
+                fontSize: 32.0,
               ),
-              const SizedBox(width: 14.0),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.aboutAliya,
-                      style: AppTypography.body.copyWith(
-                        color: theme.text,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6.0),
-                    HandwrittenText(
-                      text: l.aboutAliyaDesc,
-                      seed: 'about',
-                      style: AppTypography.handBody.copyWith(
-                        color: theme.textSecondary,
-                        fontSize: 20.0,
-                        height: 1.52,
-                      ),
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(height: 4.0),
+            Text(
+              l.aboutAppVersion,
+              style: AppTypography.label.copyWith(color: theme.textMuted),
+            ),
+            const SizedBox(height: 32.0),
+            Text(
+              l.aboutAliyaDesc,
+              textAlign: TextAlign.center,
+              style: AppTypography.body.copyWith(
+                color: theme.textSecondary,
+                height: 1.6,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+        const SizedBox(height: 48.0),
+        
+        // Menu links
+        _SettingsMenuTile(
+          title: l.aboutMenuAbout,
+          url: 'https://changayi.vercel.app/about.html',
+        ),
+        _SettingsMenuTile(
+          title: l.aboutMenuPrivacy,
+          url: 'https://changayi.vercel.app/privacy',
+        ),
+        const SizedBox(height: 64.0),
       ],
+    );
+  }
+}
+
+class _SettingsMenuTile extends StatelessWidget {
+  final String title;
+  final String url;
+
+  const _SettingsMenuTile({
+    required this.title,
+    required this.url,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).app;
+    return InkWell(
+      onTap: () async {
+        // No canLaunchUrl gate: on Android 11+ it needs a <queries> entry
+        // and silently reports false for plain https otherwise.
+        await launchUrl(
+          Uri.parse(url),
+          mode: LaunchMode.externalApplication,
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: AppTypography.body.copyWith(
+                color: theme.textSecondary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: theme.textMuted,
+              size: 20.0,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

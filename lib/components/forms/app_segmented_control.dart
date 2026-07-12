@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
+import '../motion/motion_scope.dart';
 
 class AppSegmentedControl<T> extends StatelessWidget {
   final T value;
@@ -35,8 +36,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
           return Stack(
             children: [
               AnimatedPositioned(
-                duration: AppMotion.durFast,
-                curve: AppMotion.easeOut,
+                duration: context.motion(AppMotion.normal),
+                curve: AppMotion.standard,
                 left: selectedIndex * segmentWidth,
                 top: 0,
                 bottom: 0,
@@ -59,11 +60,15 @@ class AppSegmentedControl<T> extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       child: Center(
                         child: AnimatedDefaultTextStyle(
-                          duration: AppMotion.durFast,
-                          curve: AppMotion.easeOut,
+                          duration: context.motion(AppMotion.normal),
+                          curve: AppMotion.standard,
                           style: AppTypography.label.copyWith(
-                            color: isSelected ? theme.text : theme.textSecondary,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                            color: isSelected
+                                ? theme.text
+                                : theme.textSecondary,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
                           child: Text(labelBuilder(segment)),
                         ),

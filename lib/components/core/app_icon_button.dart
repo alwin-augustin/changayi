@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
+import '../motion/motion_scope.dart';
 import 'app_icon.dart';
 
 enum AppIconButtonSize {
@@ -8,11 +9,7 @@ enum AppIconButtonSize {
   lg, // 60
 }
 
-enum AppIconButtonVariant {
-  outline,
-  soft,
-  ghost,
-}
+enum AppIconButtonVariant { outline, soft, ghost }
 
 class AppIconButton extends StatefulWidget {
   final AppIconData icon;
@@ -116,13 +113,15 @@ class _AppIconButtonState extends State<AppIconButton> {
       onTapUp: _handleTapUp,
       onTapCancel: _handleTapCancel,
       behavior: HitTestBehavior.opaque,
+      // Press scale is a tactile direct-manipulation exemption to the
+      // fade-over-scale rule — a fingertip pressing ink into paper.
       child: AnimatedScale(
         scale: _isPressed ? 0.95 : 1.0,
-        duration: AppMotion.durFast,
-        curve: AppMotion.easeOut,
+        duration: context.motion(AppMotion.quick),
+        curve: AppMotion.linear,
         child: AnimatedContainer(
-          duration: AppMotion.dur,
-          curve: AppMotion.easeOut,
+          duration: context.motion(AppMotion.normal),
+          curve: AppMotion.standard,
           width: dimension,
           height: dimension,
           decoration: BoxDecoration(

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
-import '../components/core/app_hand_icon.dart';
-import '../components/patterns/handwritten_text.dart';
+import '../components/motion/motion_scope.dart';
+import '../components/motion/pencil_stroke_loading.dart';
+import '../components/motion/reveal.dart';
+import '../components/motion/margin_note.dart';
+import '../components/motion/stone_drift.dart';
+import '../components/patterns/typewriter_handwritten_text.dart';
 import '../components/patterns/hand_underline.dart';
-import '../components/patterns/torn_divider.dart';
 import '../components/patterns/action_bar.dart';
 import '../components/patterns/share_card.dart';
 import '../state/app_state.dart';
@@ -22,9 +24,38 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   final GlobalKey _shareKey = GlobalKey();
+  final GlobalKey _bookmarkKey = GlobalKey();
+
+  /// Pause principle — actions stay hidden until the observation is fully
+  /// written, so reading is never followed immediately by interaction.
+  final ValueNotifier<bool> _readingDone = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _readingDone.dispose();
+    super.dispose();
+  }
 
   DateTime _observationDate(String publishDate) {
     return DateTime.tryParse(publishDate) ?? DateTime.now();
+  }
+
+  /// The signature moment: saving sends a stone drifting into the cairn.
+  /// Un-saving is silent — the label settling back is the acknowledgment.
+  void _toggleSave() {
+    final appState = AppStateProvider.of(context);
+    final wasSaved = appState.isCurrentSaved;
+    appState.toggleSave();
+    if (wasSaved) return;
+
+    final l = AppLocalizations.of(context)!;
+    driftStoneToCairn(
+      context,
+      from: _bookmarkKey,
+      onLanded: () {
+        if (mounted) showMarginNote(context, text: l.stoneAddedNote);
+      },
+    );
   }
 
   @override
@@ -34,29 +65,25 @@ class _TodayScreenState extends State<TodayScreen> {
     final appState = AppStateProvider.of(context);
 
     if (appState.errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
-          child: Text(
-            appState.errorMessage!,
-            textAlign: TextAlign.center,
-            style: AppTypography.body.copyWith(color: theme.textSecondary),
+      // Empty/error states fade in slowly with no movement — never "Ta-da!".
+      return Reveal(
+        shift: 0,
+        duration: AppMotion.slow,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
+            child: Text(
+              appState.errorMessage!,
+              textAlign: TextAlign.center,
+              style: AppTypography.body.copyWith(color: theme.textSecondary),
+            ),
           ),
         ),
       );
     }
 
     if (appState.isLoading) {
-      return Center(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-            color: theme.accent,
-            strokeWidth: 1.75,
-          ),
-        ),
-      );
+      return const Center(child: PencilStrokeLoading());
     }
 
     final observation = appState.currentObservation;
@@ -64,6 +91,7 @@ class _TodayScreenState extends State<TodayScreen> {
 
     final date = _observationDate(observation.publishDate);
     final saved = appState.isCurrentSaved;
+    final viewportHeight = MediaQuery.sizeOf(context).height;
 
     return Stack(
       children: [
@@ -95,167 +123,103 @@ class _TodayScreenState extends State<TodayScreen> {
                   AppSpacing.gutter,
                   0,
                 ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Hand-lettered head: wordmark + wobbly underline.
-                Text(
-                  l.appWordmark,
-                  style: AppTypography.wordmark.copyWith(
-                    color: theme.text,
-                    fontSize: 30.0,
-                  ),
-                ),
-                const SizedBox(height: 2.0),
-                Padding(
-                  padding: const EdgeInsets.only(left: 2.0),
-                  child: HandUnderline(width: 86.0, color: theme.text),
-                ),
-                const SizedBox(height: 22.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Hand-lettered head: wordmark + wobbly underline.
+                    Text(
+                      l.appWordmark,
+                      style: AppTypography.wordmark.copyWith(
+                        color: theme.text,
+                        fontSize: 30.0,
+                      ),
+                    ),
+                    const SizedBox(height: 2.0),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2.0),
+                      child: HandUnderline(width: 86.0, color: theme.text),
+                    ),
+                    const SizedBox(height: 22.0),
 
-                // Editorial date column.
-                _DateColumn(date: date),
-                const SizedBox(height: 30.0),
-
-                // The observation — Chilanka, generous. Shrinks to fit the
-                // available height so longer observations are never clipped.
-                Expanded(
-                  child: Container(
-                    alignment: Alignment.centerLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: AppSpacing.readable,
-                        ),
-                        child: HandwrittenText(
-                          text: observation.content,
-                          seed: observation.date,
-                          style: AppTypography.hero.copyWith(
-                            color: theme.text,
-                            fontSize: 32.0,
-                            height: 1.5,
+                    // The observation — Chilanka, generous. Memory principle:
+                    // it holds 25–35% of the viewport; longer observations
+                    // scale down to fit rather than clip. Reading principle:
+                    // the measure never exceeds ~45 characters.
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight:
+                                viewportHeight * AppPrinciples.observationVhMin,
+                            maxHeight:
+                                viewportHeight * AppPrinciples.observationVhMax,
+                          ),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: AppPrinciples.readingMeasure,
+                                ),
+                                child: TypewriterHandwrittenText(
+                                  text: observation.content,
+                                  seed: observation.date,
+                                  onComplete: () {
+                                    if (!_readingDone.value) {
+                                      _readingDone.value = true;
+                                    }
+                                  },
+                                  style: AppTypography.hero.copyWith(
+                                    color: theme.text,
+                                    fontSize: 32.0,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
 
-                const SizedBox(height: 12.0),
-                ActionBar(
-                  onShare: () => ShareUtils.shareWidgetAsImage(_shareKey),
-                  onBookmark: appState.toggleSave,
-                  isBookmarked: saved,
-                ),
-                    const SizedBox(height: 18.0),
+                    // Silence principle — nothing crowds an observation. The
+                    // primary action sits a full pause below (72dp rhythm).
+                    const SizedBox(height: AppPrinciples.silence),
+                    // Pause principle — actions arrive only after reading ends.
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _readingDone,
+                      builder: (context, isDone, child) {
+                        return AnimatedOpacity(
+                          opacity: isDone ? 1.0 : 0.0,
+                          duration: context.motion(AppMotion.slow),
+                          curve: AppMotion.standard,
+                          child: IgnorePointer(
+                            ignoring: !isDone,
+                            child: ExcludeSemantics(
+                              excluding: !isDone,
+                              child: ActionBar(
+                                onShare: () =>
+                                    ShareUtils.shareWidgetAsImage(_shareKey),
+                                onBookmark: _toggleSave,
+                                isBookmarked: saved,
+                                bookmarkKey: _bookmarkKey,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 28.0),
                   ],
                 ),
               ),
             ),
-
-            // Torn-paper shelf holding today's stone.
-            TornDivider(height: 26.0, band: theme.surfaceQuiet),
-            Container(
-              color: theme.surfaceQuiet,
-              padding: const EdgeInsets.fromLTRB(22.0, 6.0, 22.0, 22.0),
-              child: _StoneShelf(saved: saved),
-            ),
           ],
         ),
       ],
-    );
-  }
-}
-
-class _DateColumn extends StatelessWidget {
-  final DateTime date;
-  const _DateColumn({required this.date});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).app;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          DateFormat('MMM').format(date).toUpperCase(),
-          style: AppTypography.caption.copyWith(
-            color: theme.textMuted,
-            letterSpacing: 0.6,
-          ),
-        ),
-        const SizedBox(height: 2.0),
-        Text(
-          DateFormat('d').format(date),
-          style: AppTypography.display.copyWith(
-            color: theme.text,
-            fontSize: 40.0,
-            height: 1.0,
-          ),
-        ),
-        const SizedBox(height: 2.0),
-        Text(
-          DateFormat('EEE').format(date),
-          style: AppTypography.caption.copyWith(
-            color: theme.textMuted,
-            letterSpacing: 0.6,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StoneShelf extends StatelessWidget {
-  final bool saved;
-  const _StoneShelf({required this.saved});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).app;
-    final l = AppLocalizations.of(context)!;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.surface,
-        border: Border.all(color: theme.border, width: 1.0),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: AppShadows.soft,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
-      child: Row(
-        children: [
-          AppHandIcon(
-            AppHandIconData.cairn,
-            size: 34.0,
-            color: theme.textSecondary,
-            seed: saved ? 12 : 40,
-          ),
-          const SizedBox(width: 14.0),
-          Expanded(
-            child: Text(
-              saved ? l.todayShelfSaved : l.todayShelfUnsaved,
-              style: AppTypography.label.copyWith(
-                color: theme.textSecondary,
-                height: 1.4,
-              ),
-            ),
-          ),
-          if (saved) ...[
-            const SizedBox(width: 12.0),
-            AppHandIcon(
-              AppHandIconData.dot,
-              size: 12.0,
-              color: theme.accent,
-              fill: true,
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

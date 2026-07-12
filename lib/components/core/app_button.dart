@@ -1,19 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
+import '../motion/motion_scope.dart';
 
-enum AppButtonVariant {
-  outline,
-  ink,
-  soft,
-  ghost,
-  text,
-}
+enum AppButtonVariant { outline, ink, soft, ghost, text }
 
-enum AppButtonSize {
-  sm,
-  md,
-  lg,
-}
+enum AppButtonSize { sm, md, lg }
 
 class AppButton extends StatefulWidget {
   final String label;
@@ -117,17 +108,17 @@ class _AppButtonState extends State<AppButton> {
         break;
     }
 
-    Widget content = Text(
-      widget.label,
-      style: textStyle.copyWith(color: fg),
-    );
+    Widget content = Text(widget.label, style: textStyle.copyWith(color: fg));
 
     if (widget.icon != null) {
       content = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconTheme(
-            data: IconThemeData(color: fg, size: widget.size == AppButtonSize.sm ? 16 : 20),
+            data: IconThemeData(
+              color: fg,
+              size: widget.size == AppButtonSize.sm ? 16 : 20,
+            ),
             child: widget.icon!,
           ),
           const SizedBox(width: 8),
@@ -141,15 +132,19 @@ class _AppButtonState extends State<AppButton> {
       onTapUp: _handleTapUp,
       onTapCancel: _handleTapCancel,
       behavior: HitTestBehavior.opaque,
+      // Press scale is a tactile direct-manipulation exemption to the
+      // fade-over-scale rule — a fingertip pressing ink into paper.
       child: AnimatedScale(
         scale: _isPressed ? 0.97 : 1.0,
-        duration: AppMotion.durFast,
-        curve: AppMotion.easeOut,
+        duration: context.motion(AppMotion.quick),
+        curve: AppMotion.linear,
         child: AnimatedContainer(
-          duration: AppMotion.dur,
-          curve: AppMotion.easeOut,
+          duration: context.motion(AppMotion.normal),
+          curve: AppMotion.standard,
           height: height,
-          padding: widget.variant == AppButtonVariant.text ? EdgeInsets.zero : padding,
+          padding: widget.variant == AppButtonVariant.text
+              ? EdgeInsets.zero
+              : padding,
           decoration: BoxDecoration(
             color: bg,
             border: border,
