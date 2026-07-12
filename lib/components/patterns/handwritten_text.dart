@@ -25,6 +25,11 @@ class HandwrittenText extends StatelessWidget {
   /// tight grid layouts where rotation could collide with neighbours.
   final bool rotate;
 
+  /// Number of grapheme clusters to paint with ink; the rest lay out as
+  /// normal but are painted transparent, so the text block never reflows
+  /// while a typewriter reveal is running. Null paints everything.
+  final int? visibleCharacters;
+
   const HandwrittenText({
     super.key,
     required this.text,
@@ -34,6 +39,7 @@ class HandwrittenText extends StatelessWidget {
     this.maxLines,
     this.overflow,
     this.rotate = true,
+    this.visibleCharacters,
   });
 
   // Bounds — see plan. Keep these private so callers can't widen.
@@ -67,14 +73,38 @@ class HandwrittenText extends StatelessWidget {
       color: tunedColor,
     );
 
-    Widget body = Text(
-      text,
-      style: tunedStyle,
-      textAlign: textAlign,
-      maxLines: maxLines,
-      overflow: overflow,
-      semanticsLabel: text,
-    );
+    Widget body;
+    final reveal = visibleCharacters;
+    if (reveal != null) {
+      final clusters = text.characters;
+      final shown = clusters.take(reveal).toString();
+      final hidden = clusters.skip(reveal).toString();
+      body = Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: shown),
+            TextSpan(
+              text: hidden,
+              style: const TextStyle(color: Color(0x00000000)),
+            ),
+          ],
+        ),
+        style: tunedStyle,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+        semanticsLabel: text,
+      );
+    } else {
+      body = Text(
+        text,
+        style: tunedStyle,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+        semanticsLabel: text,
+      );
+    }
 
     if (rotate && rotation != 0.0) {
       body = Transform.rotate(

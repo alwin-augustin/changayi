@@ -5,7 +5,12 @@ import 'package:app/l10n/app_localizations.dart';
 import 'theme/theme_controller.dart';
 import 'theme/tokens.dart';
 import 'components/core/app_hand_icon.dart';
+import 'components/motion/motion_coordinator.dart';
+import 'components/motion/motion_scope.dart';
+import 'components/motion/paper_page_turn.dart';
+import 'components/motion/paper_scroll_behavior.dart';
 import 'components/navigation/app_tab_bar.dart';
+import 'components/patterns/surface_texture.dart';
 import 'screens/today_screen.dart';
 import 'screens/kallukal_screen.dart';
 import 'screens/notes_screen.dart';
@@ -17,8 +22,10 @@ import 'utils/notification_service.dart';
 
 /// Set to true via --dart-define=APP_DEVICE_FRAME=true to wrap the app in
 /// a fake iPhone frame on web/desktop. Off by default so layouts stay native.
-const bool _kDeviceFrameEnabled =
-    bool.fromEnvironment('APP_DEVICE_FRAME', defaultValue: false);
+const bool _kDeviceFrameEnabled = bool.fromEnvironment(
+  'APP_DEVICE_FRAME',
+  defaultValue: false,
+);
 
 bool get _isDesktopOrWebHost =>
     kIsWeb ||
@@ -47,8 +54,9 @@ class _AppAppState extends State<AppApp> {
   void initState() {
     super.initState();
     _database = AppDatabase();
-    _appStateController =
-        AppStateController(repository: DriftAppRepository(_database));
+    _appStateController = AppStateController(
+      repository: DriftAppRepository(_database),
+    );
   }
 
   @override
@@ -69,11 +77,36 @@ class _AppAppState extends State<AppApp> {
           Widget app = MaterialApp(
             title: 'ചങ്ങായി',
             theme: _themeController.themeData,
+            // Theme change is a cross-dissolve — one sheet of paper
+            // becoming another, never a flash.
+            themeAnimationDuration: AppMotion.slow,
+            themeAnimationCurve: AppMotion.standard,
+            scrollBehavior: const PaperScrollBehavior(),
             debugShowCheckedModeBanner: false,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: const Locale('ml'),
             home: MainScreen(themeController: _themeController),
+            // The grain of the writing surface, over every screen and
+            // sheet — what makes a theme feel like its material.
+            builder: (context, child) {
+              final app = _themeController.themeData.app;
+              return Stack(
+                textDirection: TextDirection.ltr,
+                children: [
+                  ?child,
+                  SurfaceTextureOverlay(
+                    mode: _themeController.themeMode,
+                    ink: app.text,
+                    // On charcoal the "light" is chalk (pale ink); on the
+                    // light surfaces it's the brighter sheet colour.
+                    light: _themeController.themeMode == AppThemeMode.charcoal
+                        ? app.text
+                        : app.bgElevated,
+                  ),
+                ],
+              );
+            },
           );
           if (_kDeviceFrameEnabled && _isDesktopOrWebHost) {
             app = DeviceFrame(child: app);
@@ -96,14 +129,12 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _tabIndex = 0;
+  bool _tabTurnedBack = false;
   bool _scheduledNotifications = false;
 
-  void _onTabChanged(int index) {
-    if (index == _tabIndex) return;
-    setState(() => _tabIndex = index);
-  }
-
-  void _goToSettings() => _onTabChanged(3);
+  /// Anchors for the signature save-a-stone drift (see stone_drift.dart).
+  final GlobalKey _stonesTabIconKey = GlobalKey();
+  final ValueNotifier<bool> _stonesPulse = ValueNotifier<bool>(false);
 
   Future<void> _ensureNotifications() async {
     if (_scheduledNotifications) return;
@@ -115,7 +146,10 @@ class _MainScreenState extends State<MainScreen> {
     final svc = NotificationService();
     final granted = await svc.requestPermissions();
     if (!granted) return;
-    await svc.scheduleDaily7AM(title: l.notificationTitle, body: l.notificationBody);
+    await svc.scheduleDaily7AM(
+      title: l.notificationTitle,
+      body: l.notificationBody,
+    );
   }
 
   @override
@@ -125,6 +159,23 @@ class _MainScreenState extends State<MainScreen> {
     // failures are logged inside NotificationService.
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureNotifications());
   }
+
+  @override
+  void dispose() {
+    _stonesPulse.dispose();
+    super.dispose();
+  }
+
+  void _onTabChanged(int index) {
+    if (index == _tabIndex) return;
+    setState(() {
+      // Track direction so the page turns the way the hand moved.
+      _tabTurnedBack = index < _tabIndex;
+      _tabIndex = index;
+    });
+  }
+
+  void _goToSettings() => _onTabChanged(3);
 
   @override
   Widget build(BuildContext context) {
@@ -140,40 +191,39 @@ class _MainScreenState extends State<MainScreen> {
       ),
     ];
 
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-
-    // Bottom-nav destinations have no spatial order, so they cross-fade
-    // (fade-through) rather than slide — Material's canonical, subtle
-    // transition for top-level tabs. Fading *through* the shared surface colour
-    // avoids the washed-out flash of an overlapping opacity cross-fade. Only
-    // the active screen is mounted; an unsaved, in-progress note draft is not
-    // expected to survive leaving the tab.
+    // Turn — switching tabs slides one sheet of paper over another (10dp,
+    // fade), reversing direction when moving back through the tabs. Only
+    // the active screen is mounted; an unsaved, in-progress note draft is
+    // not expected to survive leaving the tab.
     final body = PageTransitionSwitcher(
-      duration: reduceMotion ? Duration.zero : AppMotion.dur,
-      transitionBuilder: (child, primaryAnimation, secondaryAnimation) =>
-          FadeThroughTransition(
-        animation: primaryAnimation,
-        secondaryAnimation: secondaryAnimation,
-        child: child,
-      ),
+      duration: context.motion(AppMotion.reading),
+      reverse: _tabTurnedBack,
+      transitionBuilder: paperPageTurn,
       child: KeyedSubtree(
         key: ValueKey<int>(_tabIndex),
         child: tabs[_tabIndex],
       ),
     );
 
-    return Scaffold(
-      body: SafeArea(bottom: false, child: body),
-      bottomNavigationBar: AppTabBar(
-        currentIndex: _tabIndex,
-        onTap: _onTabChanged,
-        onCenter: () => _onTabChanged(0),
-        items: [
-          AppTabBarItem(label: l.tabToday, icon: AppHandIconData.sprout),
-          AppTabBarItem(label: l.tabStones, icon: AppHandIconData.cairn),
-          AppTabBarItem(label: l.tabNotes, icon: AppHandIconData.book),
-          AppTabBarItem(label: l.tabSettings, icon: AppHandIconData.person),
-        ],
+    return MotionCoordinatorScope(
+      stonesTabIconKey: _stonesTabIconKey,
+      stonesPulse: _stonesPulse,
+      child: Scaffold(
+        body: SafeArea(bottom: false, child: body),
+        bottomNavigationBar: AppTabBar(
+          currentIndex: _tabIndex,
+          onTap: _onTabChanged,
+          onCenter: () => _onTabChanged(0),
+          pulseIndex: 1,
+          pulseItemKey: _stonesTabIconKey,
+          pulse: _stonesPulse,
+          items: [
+            AppTabBarItem(label: l.tabToday, icon: AppHandIconData.sprout),
+            AppTabBarItem(label: l.tabStones, icon: AppHandIconData.cairn),
+            AppTabBarItem(label: l.tabNotes, icon: AppHandIconData.book),
+            AppTabBarItem(label: l.tabSettings, icon: AppHandIconData.person),
+          ],
+        ),
       ),
     );
   }
@@ -197,9 +247,10 @@ class DeviceFrame extends StatelessWidget {
           borderRadius: BorderRadius.circular(46.0),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                offset: const Offset(0, 16),
-                blurRadius: 48),
+              color: Colors.black.withValues(alpha: 0.12),
+              offset: const Offset(0, 16),
+              blurRadius: 48,
+            ),
             const BoxShadow(color: Color(0xFF16130F), spreadRadius: 11),
             const BoxShadow(color: Color(0xFF2C2620), spreadRadius: 12),
           ],

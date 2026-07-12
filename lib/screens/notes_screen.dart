@@ -7,12 +7,13 @@ import '../components/core/app_card.dart';
 import '../components/core/app_icon.dart';
 import '../components/core/app_icon_button.dart';
 import '../components/forms/app_text_field.dart';
+import '../components/motion/margin_note.dart';
+import '../components/motion/reveal.dart';
 import '../components/patterns/hand_underline.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/reading_sheet.dart';
 import '../models/note.dart';
 import '../state/app_state.dart';
-import '../utils/text.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -64,19 +65,13 @@ class _NotesScreenState extends State<NotesScreen> {
   void _deleteNote(Note note) {
     final l = AppLocalizations.of(context)!;
     final appState = AppStateProvider.of(context);
-    final messenger = ScaffoldMessenger.of(context);
 
     appState.removeNote(note.id);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l.noteRemovedSnack),
-        action: SnackBarAction(
-          label: l.actionUndo,
-          onPressed: () => appState.addNote(note),
-        ),
-        duration: const Duration(seconds: 4),
-      ),
+    showMarginNote(
+      context,
+      text: l.noteRemovedSnack,
+      actionLabel: l.actionUndo,
+      onAction: () => appState.addNote(note),
     );
   }
 
@@ -119,8 +114,7 @@ class _NotesScreenState extends State<NotesScreen> {
                   const SizedBox(height: 8.0),
                   Text(
                     l.notesSubtitle,
-                    style: AppTypography.label
-                        .copyWith(color: theme.textMuted),
+                    style: AppTypography.label.copyWith(color: theme.textMuted),
                   ),
                 ],
               ),
@@ -135,62 +129,67 @@ class _NotesScreenState extends State<NotesScreen> {
         ),
         const SizedBox(height: 22.0),
 
-        // Composer — only when invited. Paper-style text field, calm CTAs.
-        AnimatedSize(
-          duration: AppMotion.dur,
-          curve: AppMotion.easeOut,
-          alignment: Alignment.topCenter,
-          child: _composing
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: 18.0),
-                  child: AppCard(
-                    variant: AppCardVariant.raised,
-                    padding: const EdgeInsets.all(18.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+        // Composer — only when invited. One animation per interaction:
+        // the card arrives with a single Reveal; the space it needs opens
+        // as a clean cut.
+        if (_composing)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 18.0),
+            child: Reveal(
+              child: AppCard(
+                variant: AppCardVariant.raised,
+                padding: const EdgeInsets.all(18.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppTextField(
+                      controller: _draftCtrl,
+                      variant: AppTextFieldVariant.paper,
+                      hintText: l.notesComposeHint,
+                      maxLines: 5,
+                    ),
+                    const SizedBox(height: 14.0),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        AppTextField(
-                          controller: _draftCtrl,
-                          variant: AppTextFieldVariant.paper,
-                          hintText: l.notesComposeHint,
-                          maxLines: 5,
+                        AppButton(
+                          label: l.actionCancel,
+                          variant: AppButtonVariant.ghost,
+                          size: AppButtonSize.sm,
+                          onPressed: _cancel,
                         ),
-                        const SizedBox(height: 14.0),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            AppButton(
-                              label: l.actionCancel,
-                              variant: AppButtonVariant.ghost,
-                              size: AppButtonSize.sm,
-                              onPressed: _cancel,
-                            ),
-                            const SizedBox(width: 10.0),
-                            AppButton(
-                              label: l.actionSave,
-                              variant: AppButtonVariant.ink,
-                              size: AppButtonSize.sm,
-                              onPressed: _keep,
-                            ),
-                          ],
+                        const SizedBox(width: 10.0),
+                        AppButton(
+                          label: l.actionSave,
+                          variant: AppButtonVariant.ink,
+                          size: AppButtonSize.sm,
+                          onPressed: _keep,
                         ),
                       ],
                     ),
-                  ),
-                )
-              : const SizedBox(height: 0),
-        ),
+                  ],
+                ),
+              ),
+            ),
+          ),
 
         if (notes.isEmpty && !_composing)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-                vertical: 48.0, horizontal: 20.0),
-            child: Text(
-              l.notesEmptyState,
-              textAlign: TextAlign.center,
-              style: AppTypography.body.copyWith(
-                color: theme.textMuted,
-                height: 1.7,
+          // Empty states fade in slowly with no movement — never "Ta-da!".
+          Reveal(
+            shift: 0,
+            duration: AppMotion.slow,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 48.0,
+                horizontal: 20.0,
+              ),
+              child: Text(
+                l.notesEmptyState,
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(
+                  color: theme.textMuted,
+                  height: 1.7,
+                ),
               ),
             ),
           )
@@ -232,8 +231,6 @@ class _NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
-    final firstLine = note.content.split('\n').first.trim();
-    final preview = truncateGraphemes(firstLine, 28);
 
     return AppCard(
       variant: AppCardVariant.raised,
@@ -242,43 +239,23 @@ class _NoteCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (preview.isNotEmpty) ...[
-            Text(
-              preview,
-              style: AppTypography.bodyLg.copyWith(
-                color: theme.text,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8.0),
-          ],
           if (note.content.isNotEmpty)
             HandwrittenText(
               text: note.content,
               seed: note.id,
               rotate: false,
-              maxLines: 3,
+              maxLines: 4,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.handBody.copyWith(
-                color: theme.textSecondary,
-                fontSize: 20.0,
-                height: 1.52,
+                color: theme.text,
+                fontSize: 16.0,
+                height: 1.5,
               ),
             ),
-          const SizedBox(height: 14.0),
-          Row(
-            children: [
-              AppIcon(
-                AppIconData.pencil,
-                size: 14.0,
-                color: theme.textMuted,
-              ),
-              const SizedBox(width: 8.0),
-              Text(
-                DateFormat('MMM d, y').format(note.date),
-                style: AppTypography.caption.copyWith(color: theme.textMuted),
-              ),
-            ],
+          const SizedBox(height: 12.0),
+          Text(
+            DateFormat('d MMM yyyy').format(note.createdAt),
+            style: AppTypography.caption.copyWith(color: theme.textFaint),
           ),
         ],
       ),
@@ -316,21 +293,6 @@ class _NoteSheetContent extends StatelessWidget {
               height: 1.6,
             ),
           ),
-        const SizedBox(height: 24.0),
-        Row(
-          children: [
-            AppIcon(
-              AppIconData.pencil,
-              size: 14.0,
-              color: theme.textMuted,
-            ),
-            const SizedBox(width: 8.0),
-            Text(
-              DateFormat('MMM d, y • h:mm a').format(note.date),
-              style: AppTypography.caption.copyWith(color: theme.textMuted),
-            ),
-          ],
-        ),
       ],
     );
   }

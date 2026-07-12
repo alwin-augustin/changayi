@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../theme/tokens.dart';
 import '../../utils/share_utils.dart';
 import '../core/app_card.dart';
@@ -6,15 +7,14 @@ import '../core/app_icon.dart';
 import 'share_card.dart';
 
 /// A saved stone (കല്ല്) in the Kallukal collection — the observation in
-/// quiet body type with a clay heart and the kept date below. No illustration.
+/// quiet body type with a clay heart below. No illustration.
 /// Tap the body to read the full observation in a sheet; the small trash glyph
-/// removes the stone with an undo snackbar.
+/// removes the stone with an undo margin note.
 class SavedCard extends StatefulWidget {
   final String text;
-  final String date;
 
   /// Raw kept-date and a stable seed, used to compose the branded 9:16 share
-  /// image. Falls back to [date]/now when not supplied.
+  /// image. Falls back to now/[text] when not supplied.
   final DateTime? shareDate;
   final Object? shareSeed;
 
@@ -24,7 +24,6 @@ class SavedCard extends StatefulWidget {
   const SavedCard({
     super.key,
     required this.text,
-    required this.date,
     this.shareDate,
     this.shareSeed,
     this.onDelete,
@@ -86,12 +85,14 @@ class _SavedCardState extends State<SavedCard> {
                         color: theme.accentSoft,
                         fill: true,
                       ),
-                      const SizedBox(width: 8.0),
-                      Text(
-                        widget.date,
-                        style: AppTypography.caption
-                            .copyWith(color: theme.textMuted),
-                      ),
+                      if (widget.shareDate != null) ...[
+                        const SizedBox(width: 10.0),
+                        Text(
+                          DateFormat('d MMM yyyy').format(widget.shareDate!),
+                          style: AppTypography.caption
+                              .copyWith(color: theme.textFaint),
+                        ),
+                      ],
                       const Spacer(),
                       Text(
                         '— ചങ്ങായി',

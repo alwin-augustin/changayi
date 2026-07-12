@@ -3,10 +3,14 @@ import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../core/app_icon.dart';
 import '../core/app_icon_button.dart';
+import '../motion/paper_sheet.dart';
 
 /// A full-bleed modal sheet for reading something at hero scale — a saved
-/// stone or a kept note. Calm chrome: a drag handle, a top action row (close
-/// + secondary actions like share/delete), then the content. No illustrations.
+/// stone or a kept note. Calm chrome: a top action row (close + secondary
+/// actions like share/delete), then the content. No illustrations.
+///
+/// Opens with the Lift verb — the page rises 8dp and fades in; barrier tap
+/// or the close action puts it down. Not draggable.
 ///
 /// Use [showReadingSheet] to open. Returns when the sheet is dismissed.
 Future<void> showReadingSheet({
@@ -15,12 +19,8 @@ Future<void> showReadingSheet({
   VoidCallback? onShare,
   VoidCallback? onDelete,
 }) {
-  return showModalBottomSheet<void>(
+  return showPaperSheet<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Theme.of(context).app.scrim,
-    useSafeArea: true,
     builder: (sheetContext) => _ReadingSheet(
       onShare: onShare,
       onDelete: onDelete,
@@ -49,6 +49,7 @@ class _ReadingSheet extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: size.height * 0.9),
       child: Container(
+        width: double.infinity,
         decoration: BoxDecoration(
           color: theme.bg,
           borderRadius: const BorderRadius.vertical(
@@ -59,23 +60,12 @@ class _ReadingSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Drag handle
-            Padding(
-              padding: const EdgeInsets.only(top: 10.0, bottom: 6.0),
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            // Action row
+            // Action row. No drag handle — the sheet lifts and settles;
+            // it is not draggable.
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.gutterTight,
-                4.0,
+                12.0,
                 AppSpacing.gutterTight,
                 4.0,
               ),

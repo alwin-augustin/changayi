@@ -33,12 +33,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionShareStone => 'പങ്കിടുക';
 
   @override
-  String get todayShelfSaved => 'ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.';
-
-  @override
-  String get todayShelfUnsaved => 'അപ്പൊ നാളെ രാവിലെ കാണാം.';
-
-  @override
   String get stonesTitle => 'കല്ലുകൾ.';
 
   @override
@@ -58,10 +52,10 @@ class AppLocalizationsMl extends AppLocalizations {
   String get stonesFooterText => 'ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.';
 
   @override
-  String get stoneDateToday => 'ഇന്ന്';
+  String get stoneRemovedSnack => 'കല്ല് നീക്കം ചെയ്തു';
 
   @override
-  String get stoneRemovedSnack => 'കല്ല് നീക്കം ചെയ്തു';
+  String get stoneAddedNote => 'കല്ലുകളിൽ ചേർത്തു.';
 
   @override
   String get notesTitle => 'കുറിപ്പുകൾ.';
@@ -103,20 +97,29 @@ class AppLocalizationsMl extends AppLocalizations {
   String get themePaper => 'കടലാസ്';
 
   @override
-  String get themeDay => 'പകൽ';
+  String get themeClay => 'കളിമണ്ണ്';
 
   @override
-  String get themeNight => 'രാത്രി';
+  String get themeCotton => 'പരുത്തി';
 
   @override
-  String get aboutAliya => 'ചങ്ങായി';
+  String get themeCharcoal => 'കരി';
 
   @override
   String get aboutAliyaDesc => 'ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ';
 
   @override
+  String get aboutAppVersion => 'പതിപ്പ് 1.1.0';
+
+  @override
+  String get aboutMenuAbout => 'ചങ്ങായിയെക്കുറിച്ച്';
+
+  @override
+  String get aboutMenuPrivacy => 'സ്വകാര്യതാ നയം';
+
+  @override
   String get notificationTitle => 'ചങ്ങായി';
 
   @override
-  String get notificationBody => 'ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്.';
+  String get notificationBody => 'ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ.';
 }

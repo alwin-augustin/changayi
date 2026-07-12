@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'tokens.dart';
 
-enum AppThemeMode { paper, day, night }
+/// Themes are physical writing surfaces, not colour palettes.
+enum AppThemeMode { paper, clay, cotton, charcoal }
 
 class ThemeController extends ChangeNotifier {
   AppThemeMode _themeMode = AppThemeMode.paper;
@@ -24,12 +25,16 @@ class ThemeController extends ChangeNotifier {
         extension = AppThemeExtension.paper;
         brightness = Brightness.light;
         break;
-      case AppThemeMode.day:
-        extension = AppThemeExtension.day;
+      case AppThemeMode.clay:
+        extension = AppThemeExtension.clay;
         brightness = Brightness.light;
         break;
-      case AppThemeMode.night:
-        extension = AppThemeExtension.night;
+      case AppThemeMode.cotton:
+        extension = AppThemeExtension.cotton;
+        brightness = Brightness.light;
+        break;
+      case AppThemeMode.charcoal:
+        extension = AppThemeExtension.charcoal;
         brightness = Brightness.dark;
         break;
     }
@@ -44,24 +49,8 @@ class ThemeController extends ChangeNotifier {
         surface: extension.bg,
       ),
       extensions: [extension],
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: extension.inkFill,
-        contentTextStyle: TextStyle(
-          color: extension.textOnInk,
-          fontFamily: 'Manjari',
-          fontSize: 15,
-          fontWeight: FontWeight.w400,
-        ),
-        actionTextColor: extension.accentSoft,
-        showCloseIcon: true,
-        closeIconColor: extension.textOnInk.withValues(alpha: 0.6),
-        elevation: 0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12.0)),
-        ),
-        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      ),
+      // No SnackBar theme: Material SnackBars are out of vocabulary.
+      // Transient confirmations are margin notes (showMarginNote).
     );
   }
 }

@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
+import '../motion/motion_scope.dart';
 
-enum AppCardVariant {
-  raised,
-  quiet,
-  outline,
-  clay,
-}
+enum AppCardVariant { raised, quiet, outline, clay }
 
 class AppCard extends StatelessWidget {
   final Widget child;
@@ -54,8 +50,8 @@ class AppCard extends StatelessWidget {
     }
 
     Widget content = AnimatedContainer(
-      duration: AppMotion.dur,
-      curve: AppMotion.easeOut,
+      duration: context.motion(AppMotion.normal),
+      curve: AppMotion.standard,
       padding: padding ?? const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: bg,

@@ -142,18 +142,6 @@ abstract class AppLocalizations {
   /// **'പങ്കിടുക'**
   String get actionShareStone;
 
-  /// No description provided for @todayShelfSaved.
-  ///
-  /// In ml, this message translates to:
-  /// **'ഇന്നത്തെ ഓർമ്മക്കല്ല് സൂക്ഷിച്ചിരിക്കുന്നു.'**
-  String get todayShelfSaved;
-
-  /// No description provided for @todayShelfUnsaved.
-  ///
-  /// In ml, this message translates to:
-  /// **'അപ്പൊ നാളെ രാവിലെ കാണാം.'**
-  String get todayShelfUnsaved;
-
   /// No description provided for @stonesTitle.
   ///
   /// In ml, this message translates to:
@@ -190,17 +178,17 @@ abstract class AppLocalizations {
   /// **'ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.'**
   String get stonesFooterText;
 
-  /// No description provided for @stoneDateToday.
-  ///
-  /// In ml, this message translates to:
-  /// **'ഇന്ന്'**
-  String get stoneDateToday;
-
   /// No description provided for @stoneRemovedSnack.
   ///
   /// In ml, this message translates to:
   /// **'കല്ല് നീക്കം ചെയ്തു'**
   String get stoneRemovedSnack;
+
+  /// Margin note shown after saving today's observation as a stone.
+  ///
+  /// In ml, this message translates to:
+  /// **'കല്ലുകളിൽ ചേർത്തു.'**
+  String get stoneAddedNote;
 
   /// No description provided for @notesTitle.
   ///
@@ -280,29 +268,47 @@ abstract class AppLocalizations {
   /// **'കടലാസ്'**
   String get themePaper;
 
-  /// No description provided for @themeDay.
+  /// No description provided for @themeClay.
   ///
   /// In ml, this message translates to:
-  /// **'പകൽ'**
-  String get themeDay;
+  /// **'കളിമണ്ണ്'**
+  String get themeClay;
 
-  /// No description provided for @themeNight.
+  /// No description provided for @themeCotton.
   ///
   /// In ml, this message translates to:
-  /// **'രാത്രി'**
-  String get themeNight;
+  /// **'പരുത്തി'**
+  String get themeCotton;
 
-  /// No description provided for @aboutAliya.
+  /// No description provided for @themeCharcoal.
   ///
   /// In ml, this message translates to:
-  /// **'ചങ്ങായി'**
-  String get aboutAliya;
+  /// **'കരി'**
+  String get themeCharcoal;
 
   /// No description provided for @aboutAliyaDesc.
   ///
   /// In ml, this message translates to:
   /// **'ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ'**
   String get aboutAliyaDesc;
+
+  /// No description provided for @aboutAppVersion.
+  ///
+  /// In ml, this message translates to:
+  /// **'പതിപ്പ് 1.1.0'**
+  String get aboutAppVersion;
+
+  /// No description provided for @aboutMenuAbout.
+  ///
+  /// In ml, this message translates to:
+  /// **'ചങ്ങായിയെക്കുറിച്ച്'**
+  String get aboutMenuAbout;
+
+  /// No description provided for @aboutMenuPrivacy.
+  ///
+  /// In ml, this message translates to:
+  /// **'സ്വകാര്യതാ നയം'**
+  String get aboutMenuPrivacy;
 
   /// No description provided for @notificationTitle.
   ///
@@ -313,7 +319,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationBody.
   ///
   /// In ml, this message translates to:
-  /// **'ഇന്നത്തെ കാഴ്‌ച വന്നിട്ടുണ്ട്.'**
+  /// **'ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ.'**
   String get notificationBody;
 }
 

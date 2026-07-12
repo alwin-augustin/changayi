@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:app/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../components/core/app_card.dart';
 import '../components/core/app_icon.dart';
 import '../components/core/app_hand_icon.dart';
+import '../components/motion/margin_note.dart';
+import '../components/motion/reveal.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/hand_underline.dart';
 import '../components/patterns/reading_sheet.dart';
@@ -15,37 +16,21 @@ import '../state/app_state.dart';
 class KallukalScreen extends StatelessWidget {
   const KallukalScreen({super.key});
 
-  String _formatStoneDate(BuildContext context, DateTime saved) {
-    final l = AppLocalizations.of(context)!;
-    final now = DateTime.now();
-    final isToday = saved.year == now.year &&
-        saved.month == now.month &&
-        saved.day == now.day;
-    if (isToday) return l.stoneDateToday;
-    return DateFormat('MMM d, y').format(saved);
-  }
-
   void _remove(BuildContext context, SavedStoneWithObservation stone) {
     final l = AppLocalizations.of(context)!;
     final appState = AppStateProvider.of(context);
-    final messenger = ScaffoldMessenger.of(context);
 
     final originalIndex =
         appState.savedStones.indexWhere((s) => s.id == stone.id);
     appState.removeSavedStone(stone.id);
 
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l.stoneRemovedSnack),
-        action: SnackBarAction(
-          label: l.actionUndo,
-          onPressed: () => appState.restoreSavedStone(
-            stone,
-            at: originalIndex < 0 ? 0 : originalIndex,
-          ),
-        ),
-        duration: const Duration(seconds: 4),
+    showMarginNote(
+      context,
+      text: l.stoneRemovedSnack,
+      actionLabel: l.actionUndo,
+      onAction: () => appState.restoreSavedStone(
+        stone,
+        at: originalIndex < 0 ? 0 : originalIndex,
       ),
     );
   }
@@ -56,7 +41,6 @@ class KallukalScreen extends StatelessWidget {
       onDelete: () => _remove(context, stone),
       child: _StoneSheetContent(
         text: stone.text,
-        date: _formatStoneDate(context, stone.savedAt),
         seed: stone.id,
       ),
     );
@@ -144,7 +128,6 @@ class KallukalScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 14.0),
             child: SavedCard(
               text: s.text,
-              date: _formatStoneDate(context, s.savedAt),
               shareDate: s.savedAt,
               shareSeed: s.id,
               onTap: () => _open(context, s),
@@ -154,15 +137,20 @@ class KallukalScreen extends StatelessWidget {
         }),
 
         if (saved.isEmpty)
-          Padding(
-            padding:
-                const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
-            child: Text(
-              l.stonesEmptyState,
-              textAlign: TextAlign.center,
-              style: AppTypography.body.copyWith(
-                color: theme.textMuted,
-                height: 1.7,
+          // Empty states fade in slowly with no movement — never "Ta-da!".
+          Reveal(
+            shift: 0,
+            duration: AppMotion.slow,
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+              child: Text(
+                l.stonesEmptyState,
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(
+                  color: theme.textMuted,
+                  height: 1.7,
+                ),
               ),
             ),
           ),
@@ -191,11 +179,9 @@ class KallukalScreen extends StatelessWidget {
 
 class _StoneSheetContent extends StatelessWidget {
   final String text;
-  final String date;
   final Object seed;
   const _StoneSheetContent({
     required this.text,
-    required this.date,
     required this.seed,
   });
 
@@ -215,16 +201,21 @@ class _StoneSheetContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20.0),
-        HandwrittenText(
-          text: text,
-          seed: seed,
-          style: AppTypography.hero.copyWith(
-            color: theme.text,
-            fontSize: 30.0,
-            height: 1.52,
+        ConstrainedBox(
+          constraints:
+              const BoxConstraints(maxWidth: AppPrinciples.readingMeasure),
+          child: HandwrittenText(
+            text: text,
+            seed: seed,
+            style: AppTypography.hero.copyWith(
+              color: theme.text,
+              fontSize: 30.0,
+              height: 1.52,
+            ),
           ),
         ),
-        const SizedBox(height: 24.0),
+        // Silence principle — minimum breathing room after an observation.
+        const SizedBox(height: AppPrinciples.silenceMin),
         Row(
           children: [
             AppIcon(
@@ -232,11 +223,6 @@ class _StoneSheetContent extends StatelessWidget {
               size: 14.0,
               color: theme.accentSoft,
               fill: true,
-            ),
-            const SizedBox(width: 8.0),
-            Text(
-              date,
-              style: AppTypography.caption.copyWith(color: theme.textMuted),
             ),
             const Spacer(),
             Text(
