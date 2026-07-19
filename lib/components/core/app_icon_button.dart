@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 import '../motion/motion_scope.dart';
+import 'app_hand_icon.dart';
 import 'app_icon.dart';
 
 enum AppIconButtonSize {
@@ -12,7 +13,10 @@ enum AppIconButtonSize {
 enum AppIconButtonVariant { outline, soft, ghost }
 
 class AppIconButton extends StatefulWidget {
-  final AppIconData icon;
+  /// Exactly one of [icon] (the geometric set) or [handIcon] (the hand-drawn
+  /// pencil set) is given; the glyph inherits the button's colour either way.
+  final AppIconData? icon;
+  final AppHandIconData? handIcon;
   final VoidCallback? onPressed;
   final AppIconButtonSize size;
   final AppIconButtonVariant variant;
@@ -20,12 +24,16 @@ class AppIconButton extends StatefulWidget {
 
   const AppIconButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.handIcon,
     this.onPressed,
     this.size = AppIconButtonSize.md,
     this.variant = AppIconButtonVariant.outline,
     this.isActive = false,
-  });
+  }) : assert(
+         (icon == null) != (handIcon == null),
+         'Provide exactly one of icon or handIcon',
+       );
 
   @override
   State<AppIconButton> createState() => _AppIconButtonState();
@@ -130,12 +138,18 @@ class _AppIconButtonState extends State<AppIconButton> {
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: AppIcon(
-            widget.icon,
-            size: iconSize,
-            color: fg,
-            fill: fillIcon,
-          ),
+          // Hand glyphs get a gentler wobble than their default: at button
+          // sizes the full roughness turns open strokes into scribble.
+          child: widget.handIcon != null
+              ? AppHandIcon(
+                  widget.handIcon!,
+                  size: iconSize,
+                  color: fg,
+                  strokeWidth: 1.75,
+                  rough: 1.1,
+                  seed: 57,
+                )
+              : AppIcon(widget.icon!, size: iconSize, color: fg, fill: fillIcon),
         ),
       ),
     );

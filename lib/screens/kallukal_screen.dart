@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../components/core/app_card.dart';
 import '../components/core/app_icon.dart';
 import '../components/core/app_hand_icon.dart';
 import '../components/motion/margin_note.dart';
 import '../components/motion/reveal.dart';
-import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/hand_underline.dart';
+import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/reading_sheet.dart';
 import '../components/patterns/saved_card.dart';
 import '../models/saved_stone.dart';
@@ -33,6 +33,23 @@ class KallukalScreen extends StatelessWidget {
         at: originalIndex < 0 ? 0 : originalIndex,
       ),
     );
+  }
+
+  /// The line under the count grows with the shelf — from an invitation at
+  /// zero stones to a year's worth of quiet visits. Thresholds are the
+  /// tiers' lower bounds.
+  static String _shelfMessage(AppLocalizations l, int count) {
+    if (count >= 365) return l.stonesShelf365;
+    if (count >= 250) return l.stonesShelf250;
+    if (count >= 150) return l.stonesShelf150;
+    if (count >= 75) return l.stonesShelf75;
+    if (count >= 40) return l.stonesShelf40;
+    if (count >= 20) return l.stonesShelf20;
+    if (count >= 10) return l.stonesShelf10;
+    if (count >= 5) return l.stonesShelf5;
+    if (count >= 2) return l.stonesShelf2;
+    if (count == 1) return l.stonesShelf1;
+    return l.stonesShelf0;
   }
 
   void _open(BuildContext context, SavedStoneWithObservation stone) {
@@ -94,13 +111,12 @@ class KallukalScreen extends StatelessWidget {
                     seed: 12,
                   ),
                   const SizedBox(width: 12.0),
+                  // The count is written in the same hand as the rest of the
+                  // page — a pencilled tally beside the cairn, not a stat.
                   Text(
                     '${saved.length}',
-                    style: AppTypography.display.copyWith(
-                      color: theme.text,
-                      fontSize: 36.0,
-                      height: 1.0,
-                    ),
+                    style: AppTypography.hand(fontSize: 24.0, height: 1.0)
+                        .copyWith(color: theme.text),
                   ),
                   const SizedBox(width: 8.0),
                   Padding(
@@ -115,7 +131,7 @@ class KallukalScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10.0),
               Text(
-                l.stonesCountSuffix,
+                _shelfMessage(l, saved.length),
                 style: AppTypography.caption.copyWith(color: theme.textMuted),
               ),
             ],
@@ -147,10 +163,7 @@ class KallukalScreen extends StatelessWidget {
               child: Text(
                 l.stonesEmptyState,
                 textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(
-                  color: theme.textMuted,
-                  height: 1.7,
-                ),
+                style: AppTypography.body.copyWith(color: theme.textMuted),
               ),
             ),
           ),
@@ -165,10 +178,10 @@ class KallukalScreen extends StatelessWidget {
             Text(
               l.stonesFooterText,
               textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(
-                color: theme.textMuted,
+              style: AppTypography.hand(
+                fontSize: 14.0,
                 height: 1.7,
-              ),
+              ).copyWith(color: theme.textMuted),
             ),
           ],
         ),
@@ -207,11 +220,10 @@ class _StoneSheetContent extends StatelessWidget {
           child: HandwrittenText(
             text: text,
             seed: seed,
-            style: AppTypography.hero.copyWith(
-              color: theme.text,
-              fontSize: 30.0,
-              height: 1.52,
-            ),
+            style: AppTypography.hand(
+              fontSize: 22.0,
+              height: 1.6,
+            ).copyWith(color: theme.text),
           ),
         ),
         // Silence principle — minimum breathing room after an observation.

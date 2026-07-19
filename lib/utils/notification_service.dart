@@ -13,7 +13,7 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
-  bool _permissionRequested = false;
+  Future<bool>? _permissionRequest;
 
   bool get isSupportedPlatform =>
       !kIsWeb && (Platform.isIOS || Platform.isAndroid);
@@ -49,9 +49,10 @@ class NotificationService {
   /// Request OS permission. Safe to call multiple times; only fires once.
   Future<bool> requestPermissions() async {
     if (!isSupportedPlatform) return false;
-    if (_permissionRequested) return true;
-    _permissionRequested = true;
+    return _permissionRequest ??= _requestPermissions();
+  }
 
+  Future<bool> _requestPermissions() async {
     try {
       if (Platform.isIOS) {
         final granted = await _plugin

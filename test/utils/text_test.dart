@@ -1,7 +1,7 @@
 import 'package:characters/characters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/utils/text.dart';
+import 'package:changayi/utils/text.dart';
 
 void main() {
   group('truncateGraphemes', () {

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../components/core/app_button.dart';
 import '../components/core/app_card.dart';
-import '../components/core/app_icon.dart';
+import '../components/core/app_hand_icon.dart';
 import '../components/core/app_icon_button.dart';
 import '../components/forms/app_text_field.dart';
 import '../components/motion/margin_note.dart';
@@ -13,6 +12,7 @@ import '../components/patterns/hand_underline.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/reading_sheet.dart';
 import '../models/note.dart';
+import '../utils/ml_date.dart';
 import '../state/app_state.dart';
 
 class NotesScreen extends StatefulWidget {
@@ -50,7 +50,7 @@ class _NotesScreenState extends State<NotesScreen> {
     final now = DateTime.now();
     AppStateProvider.of(context).addNote(
       Note(
-        id: now.millisecondsSinceEpoch.toString(),
+        id: now.microsecondsSinceEpoch.toString(),
         content: raw,
         createdAt: now,
         updatedAt: now,
@@ -66,12 +66,17 @@ class _NotesScreenState extends State<NotesScreen> {
     final l = AppLocalizations.of(context)!;
     final appState = AppStateProvider.of(context);
 
+    final originalIndex =
+        appState.notes.indexWhere((item) => item.id == note.id);
     appState.removeNote(note.id);
     showMarginNote(
       context,
       text: l.noteRemovedSnack,
       actionLabel: l.actionUndo,
-      onAction: () => appState.addNote(note),
+      onAction: () => appState.restoreNote(
+        note,
+        at: originalIndex < 0 ? 0 : originalIndex,
+      ),
     );
   }
 
@@ -121,8 +126,9 @@ class _NotesScreenState extends State<NotesScreen> {
             ),
             if (!_composing)
               AppIconButton(
-                icon: AppIconData.plus,
+                handIcon: AppHandIconData.plus,
                 size: AppIconButtonSize.md,
+                variant: AppIconButtonVariant.ghost,
                 onPressed: _open,
               ),
           ],
@@ -186,10 +192,7 @@ class _NotesScreenState extends State<NotesScreen> {
               child: Text(
                 l.notesEmptyState,
                 textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(
-                  color: theme.textMuted,
-                  height: 1.7,
-                ),
+                style: AppTypography.body.copyWith(color: theme.textMuted),
               ),
             ),
           )
@@ -207,10 +210,12 @@ class _NotesScreenState extends State<NotesScreen> {
                     color: theme.accentWash,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
-                  child: AppIcon(
-                    AppIconData.trash,
+                  child: AppHandIcon(
+                    AppHandIconData.trash,
                     size: 20,
                     color: theme.accent,
+                    rough: 1.1,
+                    seed: 57,
                   ),
                 ),
                 onDismissed: (_) => _deleteNote(note),
@@ -246,15 +251,14 @@ class _NoteCard extends StatelessWidget {
               rotate: false,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.handBody.copyWith(
-                color: theme.text,
+              style: AppTypography.hand(
                 fontSize: 16.0,
                 height: 1.5,
-              ),
+              ).copyWith(color: theme.text),
             ),
           const SizedBox(height: 12.0),
           Text(
-            DateFormat('d MMM yyyy').format(note.createdAt),
+            formatMlDate(note.createdAt),
             style: AppTypography.caption.copyWith(color: theme.textFaint),
           ),
         ],
@@ -287,11 +291,10 @@ class _NoteSheetContent extends StatelessWidget {
           HandwrittenText(
             text: note.content,
             seed: note.id,
-            style: AppTypography.handBody.copyWith(
-              color: theme.text,
+            style: AppTypography.hand(
               fontSize: 22.0,
               height: 1.6,
-            ),
+            ).copyWith(color: theme.text),
           ),
       ],
     );

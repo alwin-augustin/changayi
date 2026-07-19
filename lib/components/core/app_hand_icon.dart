@@ -13,7 +13,19 @@ import 'package:flutter/material.dart';
 /// The wobble is deterministic per (icon, seed) and **baked once into a cached
 /// `Path`** (see [_wobbledPaths]); painting then just replays the cached path,
 /// so there is no per-frame cost. Same [seed] → same wobble, always.
-enum AppHandIconData { pebble, cairn, sprout, book, person, send, bookmark }
+enum AppHandIconData {
+  pebble,
+  cairn,
+  sprout,
+  book,
+  person,
+  send,
+  bookmark,
+  plus,
+  x,
+  trash,
+  share,
+}
 
 class AppHandIcon extends StatelessWidget {
   final AppHandIconData icon;
@@ -103,7 +115,7 @@ class _AppHandIconPainter extends CustomPainter {
   List<Path> _wobbledPaths(AppHandIconData g, int seed, double rough) {
     final key = '${g.name}|$seed|$rough';
     return _cache.putIfAbsent(key, () {
-      final wobble = _Wobble(seed, rough);
+      final wobble = HandWobble(seed, rough);
       return [for (final p in _glyph(g)) wobble.apply(p)];
     });
   }
@@ -232,6 +244,69 @@ class _AppHandIconPainter extends CustomPainter {
             p.close();
           }),
         ];
+      case AppHandIconData.plus:
+        // Two nearly-straight pencil strokes; the shared wobble supplies the
+        // hand, so the glyph still reads unmistakably as a plus.
+        return [
+          _p((p) {
+            p.moveTo(12.1, 5.0);
+            p.cubicTo(12.0, 9.6, 12.0, 14.4, 11.9, 19.0);
+          }),
+          _p((p) {
+            p.moveTo(5.0, 12.1);
+            p.cubicTo(9.6, 12.0, 14.4, 12.0, 19.0, 11.9);
+          }),
+        ];
+      case AppHandIconData.x:
+        // Two crossing pencil strokes, each with the faintest drift.
+        return [
+          _p((p) {
+            p.moveTo(6.2, 6.0);
+            p.cubicTo(10.1, 10.1, 14.0, 14.2, 17.9, 18.1);
+          }),
+          _p((p) {
+            p.moveTo(17.8, 6.2);
+            p.cubicTo(13.9, 10.2, 10.0, 14.1, 6.1, 18.0);
+          }),
+        ];
+      case AppHandIconData.trash:
+        // A minimal bin: lid line, a small handle hoop, and an open body
+        // whose sides taper toward a softly sagging base.
+        return [
+          _p((p) {
+            p.moveTo(5.2, 6.6);
+            p.cubicTo(9.7, 6.3, 14.3, 6.3, 18.8, 6.5);
+          }),
+          _p((p) {
+            p.moveTo(9.9, 6.2);
+            p.cubicTo(10.1, 4.5, 13.9, 4.5, 14.1, 6.2);
+          }),
+          _p((p) {
+            p.moveTo(6.9, 7.0);
+            p.cubicTo(7.2, 11.0, 7.4, 15.2, 7.8, 18.9);
+            p.cubicTo(10.6, 19.5, 13.4, 19.5, 16.2, 18.9);
+            p.cubicTo(16.6, 15.2, 16.8, 11.0, 17.1, 7.0);
+          }),
+        ];
+      case AppHandIconData.share:
+        // An open tray with an arrow lifting out of it — three loose strokes.
+        return [
+          _p((p) {
+            p.moveTo(4.9, 12.3);
+            p.cubicTo(4.7, 14.7, 4.7, 17.1, 5.0, 19.4);
+            p.cubicTo(9.7, 19.9, 14.3, 19.9, 19.0, 19.4);
+            p.cubicTo(19.3, 17.1, 19.3, 14.7, 19.1, 12.3);
+          }),
+          _p((p) {
+            p.moveTo(12.1, 14.8);
+            p.cubicTo(12.0, 11.4, 12.0, 7.9, 11.9, 4.5);
+          }),
+          _p((p) {
+            p.moveTo(8.7, 7.7);
+            p.cubicTo(9.8, 6.5, 10.9, 5.3, 12.0, 4.2);
+            p.cubicTo(13.1, 5.3, 14.2, 6.4, 15.3, 7.5);
+          }),
+        ];
     }
   }
 
@@ -255,14 +330,18 @@ class _AppHandIconPainter extends CustomPainter {
 /// Resamples a path and displaces each point by smooth, seeded noise — the Dart
 /// stand-in for the SVG turbulence + displacement filter. Run once per glyph and
 /// cached by [_AppHandIconPainter]; never on the paint hot path per frame.
-class _Wobble {
+///
+/// Public because it is the app's shared source of seeded "hand": icons and
+/// card borders both draw their wobble from here, so their strokes shake the
+/// same way. (HandUnderline predates it and keeps its authored beziers.)
+class HandWobble {
   final double scale;
   late final double _ax;
   late final double _ay;
   late final double _fx;
   late final double _fy;
 
-  _Wobble(int seed, this.scale) {
+  HandWobble(int seed, this.scale) {
     final rand = math.Random(seed);
     _ax = rand.nextDouble() * math.pi * 2;
     _ay = rand.nextDouble() * math.pi * 2;

@@ -184,19 +184,22 @@ class AppTypography {
 
   /// Today's hand. Seeded by the date, so it holds still all day and
   /// changes overnight. Spacing drifts ±0.25, line height ±0.03.
-  static double get _spacingDrift {
-    final now = DateTime.now();
-    final seed = now.year * 1000 + now.month * 50 + now.day;
-    return ((seed * 2654435761) % 1000) / 1000.0 * 0.5 - 0.25;
-  }
+  ///
+  /// The seed is days-since-epoch, so the hand never repeats on a calendar:
+  /// the same date next year writes differently.
+  static int get _daySeed =>
+      DateTime.now().difference(DateTime(2000, 1, 1)).inDays;
 
-  static double get _heightDrift {
-    final now = DateTime.now();
-    final seed = now.year * 1000 + now.month * 50 + now.day;
-    return ((seed * 40503) % 1000) / 1000.0 * 0.06 - 0.03;
-  }
+  static double get _spacingDrift =>
+      ((_daySeed * 2654435761) % 1000) / 1000.0 * 0.5 - 0.25;
 
-  static TextStyle _hand({
+  static double get _heightDrift =>
+      ((_daySeed * 40503) % 1000) / 1000.0 * 0.06 - 0.03;
+
+  /// A hand style at an explicit size/height with today's drift applied.
+  /// Use this instead of `copyWith(height: …)` on a role style — copyWith
+  /// would overwrite the drifted height and freeze the daily hand.
+  static TextStyle hand({
     required double fontSize,
     required double height,
     FontWeight fontWeight = FontWeight.w400,
@@ -213,27 +216,28 @@ class AppTypography {
   // Base text styles mapping to roles. Chilanka is taller than a text
   // face, so the small roles carry a touch more line height than they
   // did under Manjari.
-  static TextStyle get micro => _hand(fontSize: 12.0, height: 1.45);
+  static TextStyle get micro => hand(fontSize: 12.0, height: 1.45);
 
-  static TextStyle get caption => _hand(fontSize: 14.0, height: 1.45);
+  static TextStyle get caption => hand(fontSize: 14.0, height: 1.45);
 
-  static TextStyle get label => _hand(fontSize: 15.0, height: 1.45);
+  static TextStyle get label => hand(fontSize: 15.0, height: 1.45);
 
-  static TextStyle get body => _hand(fontSize: 18.0, height: 1.7);
+  static TextStyle get body => hand(fontSize: 18.0, height: 1.7);
 
-  static TextStyle get title =>
-      _hand(fontSize: 28.0, height: 1.3, fontWeight: FontWeight.w700);
+  // Chilanka ships a single weight — asking for w700 makes the engine smear
+  // the outline into a synthetic bold, exactly the machine artifact the hand
+  // aesthetic forbids. Headings stay at the pen's true weight and carry
+  // hierarchy through size alone.
+  static TextStyle get title => hand(fontSize: 28.0, height: 1.3);
 
-  static TextStyle get display =>
-      _hand(fontSize: 32.0, height: 1.3, fontWeight: FontWeight.w700);
+  static TextStyle get display => hand(fontSize: 32.0, height: 1.3);
 
-  static TextStyle get wordmark =>
-      _hand(fontSize: 32.0, height: 1.3, fontWeight: FontWeight.w700);
+  static TextStyle get wordmark => hand(fontSize: 32.0, height: 1.3);
 
-  static TextStyle get hero => _hand(fontSize: 34.0, height: 1.52);
+  static TextStyle get hero => hand(fontSize: 34.0, height: 1.52);
 
   // Additional roles
-  static TextStyle get handBody => _hand(fontSize: 18.0, height: 1.7);
+  static TextStyle get handBody => hand(fontSize: 18.0, height: 1.7);
 }
 
 class AppThemeExtension extends ThemeExtension<AppThemeExtension> {

@@ -14,9 +14,8 @@ class AppTabBarItem {
   });
 }
 
-/// HandTabBar — four crude destinations with a raised center sprout.
-/// The active tab inks in clay; the center oval is the "grow" action that
-/// returns to today's observation. Drawn, not engineered.
+/// HandTabBar — four crude destinations. The active tab inks in clay.
+/// Drawn, not engineered.
 ///
 /// Motion: icons never animate individually — they switch instantly. Only
 /// the label eases: ink darkens on the selected tab, the others rest muted.
@@ -24,9 +23,6 @@ class AppTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final List<AppTabBarItem> items;
-
-  /// The raised center action. Defaults to selecting the first (Today) tab.
-  final VoidCallback? onCenter;
 
   /// The tab whose icon can be pulsed and targeted by the save-a-stone
   /// drift. [pulseItemKey] is attached to that tab's icon so overlays can
@@ -41,7 +37,6 @@ class AppTabBar extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.items,
-    this.onCenter,
     this.pulseIndex,
     this.pulseItemKey,
     this.pulse,
@@ -64,13 +59,6 @@ class AppTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
 
-    // Two tabs left of the center oval, the rest to the right.
-    final int half = (items.length / 2).floor();
-    final List<Widget> left = [for (int i = 0; i < half; i++) _tab(i)];
-    final List<Widget> right = [
-      for (int i = half; i < items.length; i++) _tab(i),
-    ];
-
     return Container(
       decoration: BoxDecoration(
         // Same material as the page body — the bar is part of the sheet,
@@ -84,18 +72,7 @@ class AppTabBar extends StatelessWidget {
           height: AppSpacing.tabBarHeight,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              ...left,
-              SizedBox(
-                width: 64.0,
-                child: Center(
-                  child: _CenterGrow(
-                    onTap: onCenter ?? () => onTap(0),
-                  ),
-                ),
-              ),
-              ...right,
-            ],
+            children: [for (int i = 0; i < items.length; i++) _tab(i)],
           ),
         ),
       ),
@@ -166,13 +143,13 @@ class _Tab extends StatelessWidget {
             icon,
             const SizedBox(height: 5.0),
             // Only the label animates: ink darkens into the page's text
-            // colour on the selected tab.
+            // colour on the selected tab. Colour alone marks selection —
+            // Chilanka has no bold, and a synthetic one would smear.
             AnimatedDefaultTextStyle(
               duration: context.motion(AppMotion.normal),
               curve: AppMotion.standard,
               style: AppTypography.micro.copyWith(
                 color: selected ? theme.text : theme.textMuted,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
               ),
               child: Text(
                 item.label,
@@ -187,66 +164,3 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// Raised wobbly oval with a clay sprout — the "grow" / return-to-today action.
-class _CenterGrow extends StatelessWidget {
-  final VoidCallback onTap;
-  const _CenterGrow({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).app;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Transform.translate(
-        offset: const Offset(0, -12.0),
-        child: SizedBox(
-          width: 52.0,
-          height: 64.0,
-          child: CustomPaint(
-            painter: _OvalPainter(
-              fill: theme.bg,
-              stroke: theme.textSecondary,
-            ),
-            child: Center(
-              child: AppHandIcon(
-                AppHandIconData.sprout,
-                size: 26.0,
-                color: theme.accent,
-                seed: 3,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OvalPainter extends CustomPainter {
-  final Color fill;
-  final Color stroke;
-
-  _OvalPainter({required this.fill, required this.stroke});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height / 2),
-      width: 42.0,
-      height: 58.0,
-    );
-    canvas.drawOval(rect, Paint()..color = fill);
-    canvas.drawOval(
-      rect,
-      Paint()
-        ..color = stroke
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _OvalPainter old) =>
-      old.fill != fill || old.stroke != stroke;
-}

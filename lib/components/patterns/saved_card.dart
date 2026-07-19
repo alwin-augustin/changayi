@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../theme/tokens.dart';
+import '../../utils/ml_date.dart';
 import '../../utils/share_utils.dart';
 import '../core/app_card.dart';
+import '../core/app_hand_icon.dart';
 import '../core/app_icon.dart';
+import 'handwritten_text.dart';
 import 'share_card.dart';
 
 /// A saved stone (കല്ല്) in the Kallukal collection — the observation in
 /// quiet body type with a clay heart below. No illustration.
 /// Tap the body to read the full observation in a sheet; the small trash glyph
 /// removes the stone with an undo margin note.
-class SavedCard extends StatefulWidget {
+class SavedCard extends StatelessWidget {
   final String text;
 
-  /// Raw kept-date and a stable seed, used to compose the branded 9:16 share
-  /// image. Falls back to now/[text] when not supplied.
+  /// Raw kept-date and a stable seed, used to compose the branded torn-slip
+  /// share image. Falls back to now/[text] when not supplied.
   final DateTime? shareDate;
   final Object? shareSeed;
 
@@ -30,12 +32,19 @@ class SavedCard extends StatefulWidget {
     this.onTap,
   });
 
-  @override
-  State<SavedCard> createState() => _SavedCardState();
-}
-
-class _SavedCardState extends State<SavedCard> {
-  final GlobalKey _shareKey = GlobalKey();
+  /// The branded ShareCard is built off-screen only for the moment of
+  /// capture — mounting one per list card would rasterise thousands of
+  /// grain speckles for images nobody is looking at.
+  void _share(BuildContext context) {
+    ShareUtils.shareBuiltWidget(
+      context,
+      ShareCard(
+        text: text,
+        date: shareDate ?? DateTime.now(),
+        seed: shareSeed ?? text,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,37 +53,32 @@ class _SavedCardState extends State<SavedCard> {
     return AppCard(
       variant: AppCardVariant.raised,
       padding: EdgeInsets.zero,
-      onTap: widget.onTap,
+      onTap: onTap,
+      // Same seed as the handwriting, so this card's border is its own.
+      seed: shareSeed ?? text,
       child: Stack(
         children: [
-          // Off-screen branded card captured when sharing — see ShareCard.
-          Positioned(
-            left: -10000.0,
-            top: 0.0,
-            child: RepaintBoundary(
-              key: _shareKey,
-              child: ShareCard(
-                text: widget.text,
-                date: widget.shareDate ?? DateTime.now(),
-                seed: widget.shareSeed ?? widget.text,
-              ),
-            ),
-          ),
+          // No fill of its own — the AppCard's hand-drawn shape is the paper;
+          // a square colour here would poke past the wobbled corners.
           Container(
-              color: theme.surface,
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(20.0, 18.0, 64.0, 16.0),
+              // Right inset clears the share/delete glyphs overlaid top-right.
+              padding: const EdgeInsets.fromLTRB(20.0, 18.0, 92.0, 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    widget.text,
+                  // Same hand as the expanded reading sheet
+                  // (_StoneSheetContent) — the card is a preview of that page.
+                  HandwrittenText(
+                    text: text,
+                    seed: shareSeed ?? text,
+                    rotate: false,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.body.copyWith(
-                      color: theme.text,
+                    style: AppTypography.hand(
+                      fontSize: 17.0,
                       height: 1.6,
-                    ),
+                    ).copyWith(color: theme.text),
                   ),
                   const SizedBox(height: 14.0),
                   Row(
@@ -85,10 +89,10 @@ class _SavedCardState extends State<SavedCard> {
                         color: theme.accentSoft,
                         fill: true,
                       ),
-                      if (widget.shareDate != null) ...[
+                      if (shareDate != null) ...[
                         const SizedBox(width: 10.0),
                         Text(
-                          DateFormat('d MMM yyyy').format(widget.shareDate!),
+                          formatMlDate(shareDate!),
                           style: AppTypography.caption
                               .copyWith(color: theme.textFaint),
                         ),
@@ -111,21 +115,25 @@ class _SavedCardState extends State<SavedCard> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _GhostTap(
-                  onTap: () => ShareUtils.shareWidgetAsImage(_shareKey),
-                  child: AppIcon(
-                    AppIconData.share,
+                  onTap: () => _share(context),
+                  child: AppHandIcon(
+                    AppHandIconData.share,
                     size: 18.0,
                     color: theme.textFaint,
+                    rough: 1.1,
+                    seed: 57,
                   ),
                 ),
-                if (widget.onDelete != null) ...[
+                if (onDelete != null) ...[
                   const SizedBox(width: 2.0),
                   _GhostTap(
-                    onTap: widget.onDelete!,
-                    child: AppIcon(
-                      AppIconData.trash,
+                    onTap: onDelete!,
+                    child: AppHandIcon(
+                      AppHandIconData.trash,
                       size: 18.0,
                       color: theme.textFaint,
+                      rough: 1.1,
+                      seed: 57,
                     ),
                   ),
                 ],

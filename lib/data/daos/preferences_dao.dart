@@ -2,12 +2,18 @@ import 'package:drift/drift.dart';
 
 import '../database.dart';
 import '../tables.dart';
+import '../../theme/theme_controller.dart';
+import '../../utils/notification_primer.dart';
 
 part 'preferences_dao.g.dart';
 
 @DriftAccessor(tables: [Preferences])
 class PreferencesDao extends DatabaseAccessor<AppDatabase>
-    with _$PreferencesDaoMixin {
+    with _$PreferencesDaoMixin
+    implements ThemePreferenceStore, NotificationPromptStore {
+  static const _themeModeKey = 'theme_mode';
+  static const _notificationPromptKey = 'notification_prompt';
+
   PreferencesDao(super.db);
 
   Future<String?> get(String key) async {
@@ -21,4 +27,17 @@ class PreferencesDao extends DatabaseAccessor<AppDatabase>
       PreferencesCompanion.insert(key: key, value: value),
     );
   }
+
+  @override
+  Future<String?> getThemeMode() => get(_themeModeKey);
+
+  @override
+  Future<void> setThemeMode(String mode) => set(_themeModeKey, mode);
+
+  @override
+  Future<String?> getNotificationPrompt() => get(_notificationPromptKey);
+
+  @override
+  Future<void> setNotificationPrompt(String value) =>
+      set(_notificationPromptKey, value);
 }

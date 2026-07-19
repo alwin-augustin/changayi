@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../../theme/theme_controller.dart';
 import '../components/core/app_hand_icon.dart';
 import '../components/forms/app_segmented_control.dart';
 import '../components/patterns/hand_underline.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   final AppThemeMode themeMode;
   final ValueChanged<AppThemeMode> onThemeChanged;
 
@@ -16,6 +17,26 @@ class SettingsScreen extends StatelessWidget {
     required this.themeMode,
     required this.onThemeChanged,
   });
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  String _version = '1.1.0+2';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    if (mounted) {
+      setState(() => _version = '${info.version}+${info.buildNumber}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +82,7 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         AppSegmentedControl<AppThemeMode>(
-          value: themeMode,
+          value: widget.themeMode,
           segments: const [
             AppThemeMode.paper,
             AppThemeMode.clay,
@@ -80,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
                 return l.themeCharcoal;
             }
           },
-          onChanged: onThemeChanged,
+          onChanged: widget.onThemeChanged,
         ),
         const SizedBox(height: 48.0),
 
@@ -103,26 +124,26 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4.0),
             Text(
-              l.aboutAppVersion,
+              '${l.aboutAppVersion} $_version',
               style: AppTypography.label.copyWith(color: theme.textMuted),
             ),
             const SizedBox(height: 32.0),
             Text(
               l.aboutAliyaDesc,
               textAlign: TextAlign.center,
-              style: AppTypography.body.copyWith(
-                color: theme.textSecondary,
+              style: AppTypography.hand(
+                fontSize: 18.0,
                 height: 1.6,
-              ),
+              ).copyWith(color: theme.textSecondary),
             ),
           ],
         ),
         const SizedBox(height: 48.0),
-        
+
         // Menu links
         _SettingsMenuTile(
           title: l.aboutMenuAbout,
-          url: 'https://changayi.vercel.app/about.html',
+          url: 'https://changayi.vercel.app/about',
         ),
         _SettingsMenuTile(
           title: l.aboutMenuPrivacy,

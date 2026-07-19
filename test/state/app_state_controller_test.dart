@@ -1,18 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/models/note.dart';
-import 'package:app/models/observation.dart';
-import 'package:app/models/saved_stone.dart';
-import 'package:app/repositories/app_repository.dart';
-import 'package:app/state/app_state.dart';
+import 'package:changayi/models/note.dart';
+import 'package:changayi/models/observation.dart';
+import 'package:changayi/models/saved_stone.dart';
+import 'package:changayi/repositories/app_repository.dart';
+import 'package:changayi/state/app_state.dart';
 
 class _FakeRepo implements AppRepository {
   final List<Observation> obs;
   final List<SavedStoneWithObservation> _stones = [];
   final List<Note> _notes = [];
   bool failInit;
+  bool failNoteWrites;
 
-  _FakeRepo(this.obs, {this.failInit = false});
+  _FakeRepo(this.obs, {this.failInit = false, this.failNoteWrites = false});
 
   Observation? _find(String id) {
     for (final o in obs) {
@@ -68,7 +69,10 @@ class _FakeRepo implements AppRepository {
   Future<List<Note>> getNotes() async => List.of(_notes);
 
   @override
-  Future<void> addNote(Note n) async => _notes.insert(0, n);
+  Future<void> addNote(Note n) async {
+    if (failNoteWrites) throw Exception('note write failed');
+    _notes.insert(0, n);
+  }
 
   @override
   Future<void> removeNote(String id) async =>
@@ -104,6 +108,58 @@ void main() {
     expect(c.notes.single.id, 'n1');
 
     await c.removeNote('n1');
+    expect(c.notes, isEmpty);
+    c.dispose();
+  });
+
+  test('restoreNote returns an undone note to its original position',
+      () async {
+    final c = AppStateController(repository: _FakeRepo(const []));
+    await Future<void>.delayed(Duration.zero);
+    final now = DateTime.now();
+    final first = Note(
+      id: 'first',
+      content: 'first',
+      createdAt: now,
+      updatedAt: now,
+    );
+    final second = Note(
+      id: 'second',
+      content: 'second',
+      createdAt: now,
+      updatedAt: now,
+    );
+    final third = Note(
+      id: 'third',
+      content: 'third',
+      createdAt: now,
+      updatedAt: now,
+    );
+    await c.addNote(first);
+    await c.addNote(second);
+    await c.addNote(third);
+
+    await c.removeNote(second.id);
+    await c.restoreNote(second, at: 1);
+
+    expect(c.notes.map((note) => note.id), ['third', 'second', 'first']);
+    c.dispose();
+  });
+
+  test('rolls back a note when its local write fails', () async {
+    final c = AppStateController(
+      repository: _FakeRepo(const [], failNoteWrites: true),
+    );
+    await Future<void>.delayed(Duration.zero);
+    final now = DateTime.now();
+
+    await c.addNote(Note(
+      id: 'failed',
+      content: 'will not persist',
+      createdAt: now,
+      updatedAt: now,
+    ));
+
     expect(c.notes, isEmpty);
     c.dispose();
   });
@@ -152,6 +208,24 @@ void main() {
     // Should pick one of the bundled entries deterministically — never null.
     expect(c.currentObservation, isNotNull);
     expect(['a', 'b', 'c'].contains(c.currentObservation!.content), isTrue);
+    c.dispose();
+  });
+
+  test('refreshes today after the app resumes on a new day', () async {
+    var now = DateTime(2026, 6, 15);
+    final c = AppStateController(
+      repository: _FakeRepo([
+        _obs('2026-06-15', content: 'yesterday'),
+        _obs('2026-06-16', content: 'today'),
+      ]),
+      clock: () => now,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(c.currentObservation!.content, 'yesterday');
+    now = DateTime(2026, 6, 16);
+    expect(c.refreshForCurrentDay(), isTrue);
+    expect(c.currentObservation!.content, 'today');
     c.dispose();
   });
 

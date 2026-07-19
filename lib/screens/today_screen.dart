@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../components/motion/motion_scope.dart';
 import '../components/motion/pencil_stroke_loading.dart';
@@ -23,7 +23,6 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
-  final GlobalKey _shareKey = GlobalKey();
   final GlobalKey _bookmarkKey = GlobalKey();
 
   /// Pause principle — actions stay hidden until the observation is fully
@@ -95,23 +94,6 @@ class _TodayScreenState extends State<TodayScreen> {
 
     return Stack(
       children: [
-        // The share card lives in the tree (so it inherits Theme, Localizations
-        // and Directionality) but is parked far off-screen. Capturing its
-        // RepaintBoundary yields a branded 9:16 image regardless of what is
-        // currently visible. Off-screen — not Offstage — so it still paints and
-        // toImage() is never blank.
-        Positioned(
-          left: -10000.0,
-          top: 0.0,
-          child: RepaintBoundary(
-            key: _shareKey,
-            child: ShareCard(
-              text: observation.content,
-              date: date,
-              seed: observation.date,
-            ),
-          ),
-        ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -172,11 +154,10 @@ class _TodayScreenState extends State<TodayScreen> {
                                       _readingDone.value = true;
                                     }
                                   },
-                                  style: AppTypography.hero.copyWith(
-                                    color: theme.text,
+                                  style: AppTypography.hand(
                                     fontSize: 32.0,
                                     height: 1.5,
-                                  ),
+                                  ).copyWith(color: theme.text),
                                 ),
                               ),
                             ),
@@ -201,8 +182,14 @@ class _TodayScreenState extends State<TodayScreen> {
                             child: ExcludeSemantics(
                               excluding: !isDone,
                               child: ActionBar(
-                                onShare: () =>
-                                    ShareUtils.shareWidgetAsImage(_shareKey),
+                                onShare: () => ShareUtils.shareBuiltWidget(
+                                  context,
+                                  ShareCard(
+                                    text: observation.content,
+                                    date: date,
+                                    seed: observation.date,
+                                  ),
+                                ),
                                 onBookmark: _toggleSave,
                                 isBookmarked: saved,
                                 bookmarkKey: _bookmarkKey,

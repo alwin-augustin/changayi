@@ -1,7 +1,7 @@
-name: app
+name: changayi
 description: "Changayi — a Malayalam-first daily observation app."
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+4
 
 environment:
   sdk: ^3.11.1
@@ -23,6 +23,7 @@ dependencies:
   characters: ^1.4.0
   animations: ^2.2.0
   url_launcher: ^6.3.2
+  package_info_plus: ^10.2.1
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +46,11 @@ flutter:
     - family: Chilanka
       fonts:
         - asset: assets/fonts/Chilanka-Regular.ttf
+    - family: Manjari
+      fonts:
+        - asset: assets/fonts/Manjari-Regular.ttf
+        - asset: assets/fonts/Manjari-Bold.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: "launcher_icon"

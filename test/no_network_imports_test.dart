@@ -15,6 +15,20 @@ import 'package:flutter_test/flutter_test.dart';
 /// on Android — `timezone` only imports http from its web entry point, which
 /// we never use.
 void main() {
+  test('release Android manifest declares no INTERNET permission', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml');
+    expect(
+      manifest.existsSync(),
+      isTrue,
+      reason: 'Release manifest must exist',
+    );
+    expect(
+      manifest.readAsStringSync(),
+      isNot(contains('android.permission.INTERNET')),
+      reason: 'The release app must remain unable to make network requests.',
+    );
+  });
+
   test('no banned network imports under lib/', () {
     const banned = <String>[
       "package:http/",

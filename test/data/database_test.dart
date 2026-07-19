@@ -4,7 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/data/database.dart';
+import 'package:changayi/data/database.dart';
 
 const _sampleContent = '''
 [

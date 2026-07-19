@@ -42,7 +42,39 @@ class AppLocalizationsMl extends AppLocalizations {
   String get stonesCountLabel => 'കല്ലുകൾ';
 
   @override
-  String get stonesCountSuffix => 'വഴി രൂപപ്പെടുന്നു.';
+  String get stonesShelf0 => 'ഇഷ്ടപ്പെട്ടത് കണ്ടുമുട്ടുമ്പോൾ, ഇവിടെ വെക്കാം.';
+
+  @override
+  String get stonesShelf1 => 'ഒരു ചെറിയ തുടക്കം.';
+
+  @override
+  String get stonesShelf2 => 'ചിലത് വിട്ടുകളയാൻ തോന്നില്ലല്ലോ.';
+
+  @override
+  String get stonesShelf5 => 'ഇടയ്ക്കൊക്കെ തിരികെ വരാൻ തോന്നുന്നവ.';
+
+  @override
+  String get stonesShelf10 => 'ചില ദിവസങ്ങൾ ഇങ്ങനെ കൂടെയുണ്ടാകും.';
+
+  @override
+  String get stonesShelf20 => 'ഇഷ്ടപ്പെട്ട വരികൾക്ക് വഴി മറക്കാറില്ല.';
+
+  @override
+  String get stonesShelf40 =>
+      'വീണ്ടും വായിച്ചാലും പുതിയത് പോലെ തോന്നുന്ന ചിലത്.';
+
+  @override
+  String get stonesShelf75 => 'കുറെ ദിവസങ്ങൾ ഇവിടെ വന്ന് ഇരുന്നിട്ടുണ്ട്.';
+
+  @override
+  String get stonesShelf150 =>
+      'ഓർമ്മയിലുണ്ടായിരുന്നതിനെക്കാൾ കൂടുതൽ ചിലപ്പോൾ ഇവിടെ കാണും.';
+
+  @override
+  String get stonesShelf250 => 'ഒരു ദിവസത്തിൽ തുടങ്ങിയ കാര്യമല്ല ഇത്.';
+
+  @override
+  String get stonesShelf365 => 'ഒരു വർഷം പതുക്കെ ഇവിടെ വന്നിരുന്നു.';
 
   @override
   String get stonesEmptyState =>
@@ -109,7 +141,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get aboutAliyaDesc => 'ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ';
 
   @override
-  String get aboutAppVersion => 'പതിപ്പ് 1.1.0';
+  String get aboutAppVersion => 'പതിപ്പ്';
 
   @override
   String get aboutMenuAbout => 'ചങ്ങായിയെക്കുറിച്ച്';
@@ -122,4 +154,17 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get notificationBody => 'ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ.';
+
+  @override
+  String get notifPrimeTitle => 'നാളെയും കാണാം?';
+
+  @override
+  String get notifPrimeBody =>
+      'നാളത്തെ കുറിപ്പ് രാവിലെ 7 മണിക്ക് അറിയിക്കട്ടെ? ദിവസം തുടങ്ങാൻ ഒരു ചെറിയ വരി.';
+
+  @override
+  String get notifPrimeAccept => 'വേണം';
+
+  @override
+  String get notifPrimeDecline => 'ഇപ്പോൾ വേണ്ട';
 }

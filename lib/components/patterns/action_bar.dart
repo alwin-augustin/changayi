@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../core/app_hand_icon.dart';
 import '../motion/settle.dart';

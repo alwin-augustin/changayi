@@ -160,11 +160,71 @@ abstract class AppLocalizations {
   /// **'കല്ലുകൾ'**
   String get stonesCountLabel;
 
-  /// No description provided for @stonesCountSuffix.
+  /// Line under the stone count. One message per shelf size; the key's number is the tier's lower bound in stones.
   ///
   /// In ml, this message translates to:
-  /// **'വഴി രൂപപ്പെടുന്നു.'**
-  String get stonesCountSuffix;
+  /// **'ഇഷ്ടപ്പെട്ടത് കണ്ടുമുട്ടുമ്പോൾ, ഇവിടെ വെക്കാം.'**
+  String get stonesShelf0;
+
+  /// No description provided for @stonesShelf1.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഒരു ചെറിയ തുടക്കം.'**
+  String get stonesShelf1;
+
+  /// No description provided for @stonesShelf2.
+  ///
+  /// In ml, this message translates to:
+  /// **'ചിലത് വിട്ടുകളയാൻ തോന്നില്ലല്ലോ.'**
+  String get stonesShelf2;
+
+  /// No description provided for @stonesShelf5.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇടയ്ക്കൊക്കെ തിരികെ വരാൻ തോന്നുന്നവ.'**
+  String get stonesShelf5;
+
+  /// No description provided for @stonesShelf10.
+  ///
+  /// In ml, this message translates to:
+  /// **'ചില ദിവസങ്ങൾ ഇങ്ങനെ കൂടെയുണ്ടാകും.'**
+  String get stonesShelf10;
+
+  /// No description provided for @stonesShelf20.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇഷ്ടപ്പെട്ട വരികൾക്ക് വഴി മറക്കാറില്ല.'**
+  String get stonesShelf20;
+
+  /// No description provided for @stonesShelf40.
+  ///
+  /// In ml, this message translates to:
+  /// **'വീണ്ടും വായിച്ചാലും പുതിയത് പോലെ തോന്നുന്ന ചിലത്.'**
+  String get stonesShelf40;
+
+  /// No description provided for @stonesShelf75.
+  ///
+  /// In ml, this message translates to:
+  /// **'കുറെ ദിവസങ്ങൾ ഇവിടെ വന്ന് ഇരുന്നിട്ടുണ്ട്.'**
+  String get stonesShelf75;
+
+  /// No description provided for @stonesShelf150.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഓർമ്മയിലുണ്ടായിരുന്നതിനെക്കാൾ കൂടുതൽ ചിലപ്പോൾ ഇവിടെ കാണും.'**
+  String get stonesShelf150;
+
+  /// No description provided for @stonesShelf250.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഒരു ദിവസത്തിൽ തുടങ്ങിയ കാര്യമല്ല ഇത്.'**
+  String get stonesShelf250;
+
+  /// No description provided for @stonesShelf365.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഒരു വർഷം പതുക്കെ ഇവിടെ വന്നിരുന്നു.'**
+  String get stonesShelf365;
 
   /// No description provided for @stonesEmptyState.
   ///
@@ -295,7 +355,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppVersion.
   ///
   /// In ml, this message translates to:
-  /// **'പതിപ്പ് 1.1.0'**
+  /// **'പതിപ്പ്'**
   String get aboutAppVersion;
 
   /// No description provided for @aboutMenuAbout.
@@ -321,6 +381,30 @@ abstract class AppLocalizations {
   /// In ml, this message translates to:
   /// **'ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ.'**
   String get notificationBody;
+
+  /// Title of the in-app sheet shown before the OS notification permission dialog.
+  ///
+  /// In ml, this message translates to:
+  /// **'നാളെയും കാണാം?'**
+  String get notifPrimeTitle;
+
+  /// No description provided for @notifPrimeBody.
+  ///
+  /// In ml, this message translates to:
+  /// **'നാളത്തെ കുറിപ്പ് രാവിലെ 7 മണിക്ക് അറിയിക്കട്ടെ? ദിവസം തുടങ്ങാൻ ഒരു ചെറിയ വരി.'**
+  String get notifPrimeBody;
+
+  /// Accept button — this is what triggers the one-shot OS permission dialog.
+  ///
+  /// In ml, this message translates to:
+  /// **'വേണം'**
+  String get notifPrimeAccept;
+
+  /// Soft decline — no OS dialog fires; the offer returns after a cooldown.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇപ്പോൾ വേണ്ട'**
+  String get notifPrimeDecline;
 }
 
 class _AppLocalizationsDelegate

@@ -4,16 +4,45 @@ import 'tokens.dart';
 /// Themes are physical writing surfaces, not colour palettes.
 enum AppThemeMode { paper, clay, cotton, charcoal }
 
+/// The small persistence seam the theme needs. Keeping it here lets the
+/// controller remain independent of Drift while production uses PreferencesDao.
+abstract interface class ThemePreferenceStore {
+  Future<String?> getThemeMode();
+  Future<void> setThemeMode(String mode);
+}
+
 class ThemeController extends ChangeNotifier {
+  final ThemePreferenceStore? _preferences;
   AppThemeMode _themeMode = AppThemeMode.paper;
+  bool _disposed = false;
+
+  ThemeController({ThemePreferenceStore? preferences})
+      : _preferences = preferences;
 
   AppThemeMode get themeMode => _themeMode;
 
-  void setThemeMode(AppThemeMode mode) {
+  /// Restores the previously selected writing surface before the app appears.
+  Future<void> load() async {
+    final stored = await _preferences?.getThemeMode();
+    final restored = AppThemeMode.values.where((mode) => mode.name == stored);
+    if (restored.isEmpty || _themeMode == restored.first) return;
+
+    _themeMode = restored.first;
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> setThemeMode(AppThemeMode mode) async {
     if (_themeMode != mode) {
       _themeMode = mode;
       notifyListeners();
+      await _preferences?.setThemeMode(mode.name);
     }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   ThemeData get themeData {

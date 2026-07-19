@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
+import '../core/app_hand_icon.dart';
 import '../core/app_icon.dart';
 import '../core/app_icon_button.dart';
 import '../motion/paper_sheet.dart';
@@ -72,7 +73,7 @@ class _ReadingSheet extends StatelessWidget {
               child: Row(
                 children: [
                   AppIconButton(
-                    icon: AppIconData.x,
+                    handIcon: AppHandIconData.x,
                     size: AppIconButtonSize.sm,
                     variant: AppIconButtonVariant.ghost,
                     onPressed: () => Navigator.of(context).maybePop(),
@@ -92,7 +93,7 @@ class _ReadingSheet extends StatelessWidget {
                     const SizedBox(width: 4.0),
                   if (onDelete != null)
                     AppIconButton(
-                      icon: AppIconData.trash,
+                      handIcon: AppHandIconData.trash,
                       size: AppIconButtonSize.sm,
                       variant: AppIconButtonVariant.ghost,
                       onPressed: () {

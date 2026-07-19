@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:app/components/patterns/handwritten_text.dart';
-import 'package:app/l10n/app_localizations.dart';
-import 'package:app/main.dart';
-import 'package:app/models/note.dart';
-import 'package:app/models/observation.dart';
-import 'package:app/models/saved_stone.dart';
-import 'package:app/repositories/app_repository.dart';
-import 'package:app/state/app_state.dart';
-import 'package:app/theme/theme_controller.dart';
+import 'package:changayi/components/patterns/handwritten_text.dart';
+import 'package:changayi/l10n/app_localizations.dart';
+import 'package:changayi/main.dart';
+import 'package:changayi/models/note.dart';
+import 'package:changayi/models/observation.dart';
+import 'package:changayi/models/saved_stone.dart';
+import 'package:changayi/repositories/app_repository.dart';
+import 'package:changayi/state/app_state.dart';
+import 'package:changayi/theme/theme_controller.dart';
 
 class _FakeRepository implements AppRepository {
   final List<Observation> _obs;
@@ -199,12 +199,13 @@ void main() {
         final m = rotate.transform.storage;
         final angle = math.atan2(m[1], m[0]);
 
-        // height is base 1.52 ± 0.03
+        // height is base 1.52, plus the date-seeded "today's hand" drift
+        // (±0.03, AppTypography._heightDrift) and the per-seed drift (±0.03)
         expect(renderedText.style!.height,
-            inInclusiveRange(1.52 - 0.03 - 1e-9, 1.52 + 0.03 + 1e-9));
-        // letter-spacing is 0 ± 0.3
+            inInclusiveRange(1.52 - 0.06 - 1e-9, 1.52 + 0.06 + 1e-9));
+        // letter-spacing is 0, plus date drift (±0.25) and per-seed (±0.3)
         expect(renderedText.style!.letterSpacing,
-            inInclusiveRange(-0.3 - 1e-9, 0.3 + 1e-9));
+            inInclusiveRange(-0.55 - 1e-9, 0.55 + 1e-9));
         // rotation is 0 ± 0.4°
         const maxRad = 0.4 * math.pi / 180.0;
         expect(angle, inInclusiveRange(-maxRad - 1e-9, maxRad + 1e-9));

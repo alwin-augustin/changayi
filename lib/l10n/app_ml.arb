@@ -15,7 +15,21 @@
   "stonesTitle": "കല്ലുകൾ.",
   "stonesSubtitle": "നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.",
   "stonesCountLabel": "കല്ലുകൾ",
-  "stonesCountSuffix": "വഴി രൂപപ്പെടുന്നു.",
+
+  "stonesShelf0": "ഇഷ്ടപ്പെട്ടത് കണ്ടുമുട്ടുമ്പോൾ, ഇവിടെ വെക്കാം.",
+  "@stonesShelf0": {
+    "description": "Line under the stone count. One message per shelf size; the key's number is the tier's lower bound in stones."
+  },
+  "stonesShelf1": "ഒരു ചെറിയ തുടക്കം.",
+  "stonesShelf2": "ചിലത് വിട്ടുകളയാൻ തോന്നില്ലല്ലോ.",
+  "stonesShelf5": "ഇടയ്ക്കൊക്കെ തിരികെ വരാൻ തോന്നുന്നവ.",
+  "stonesShelf10": "ചില ദിവസങ്ങൾ ഇങ്ങനെ കൂടെയുണ്ടാകും.",
+  "stonesShelf20": "ഇഷ്ടപ്പെട്ട വരികൾക്ക് വഴി മറക്കാറില്ല.",
+  "stonesShelf40": "വീണ്ടും വായിച്ചാലും പുതിയത് പോലെ തോന്നുന്ന ചിലത്.",
+  "stonesShelf75": "കുറെ ദിവസങ്ങൾ ഇവിടെ വന്ന് ഇരുന്നിട്ടുണ്ട്.",
+  "stonesShelf150": "ഓർമ്മയിലുണ്ടായിരുന്നതിനെക്കാൾ കൂടുതൽ ചിലപ്പോൾ ഇവിടെ കാണും.",
+  "stonesShelf250": "ഒരു ദിവസത്തിൽ തുടങ്ങിയ കാര്യമല്ല ഇത്.",
+  "stonesShelf365": "ഒരു വർഷം പതുക്കെ ഇവിടെ വന്നിരുന്നു.",
   "stonesEmptyState": "ഇതുവരെ കല്ലുകളൊന്നുമില്ല.\nഇഷ്ടപ്പെട്ടത് സൂക്ഷിച്ചുവെക്കൂ.",
   "stonesFooterText": "ഓരോ കല്ലും ഒരു ഓർമ്മ.\nഓരോ ഓർമ്മയും ഒരു വഴി.",
   "stoneRemovedSnack": "കല്ല് നീക്കം ചെയ്തു",
@@ -45,10 +59,24 @@
 
   "aboutAliyaDesc": "ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ",
 
-  "aboutAppVersion": "പതിപ്പ് 1.1.0",
+  "aboutAppVersion": "പതിപ്പ്",
   "aboutMenuAbout": "ചങ്ങായിയെക്കുറിച്ച്",
   "aboutMenuPrivacy": "സ്വകാര്യതാ നയം",
 
   "notificationTitle": "ചങ്ങായി",
-  "notificationBody": "ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ."
+  "notificationBody": "ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ.",
+
+  "notifPrimeTitle": "നാളെയും കാണാം?",
+  "@notifPrimeTitle": {
+    "description": "Title of the in-app sheet shown before the OS notification permission dialog."
+  },
+  "notifPrimeBody": "നാളത്തെ കുറിപ്പ് രാവിലെ 7 മണിക്ക് അറിയിക്കട്ടെ? ദിവസം തുടങ്ങാൻ ഒരു ചെറിയ വരി.",
+  "notifPrimeAccept": "വേണം",
+  "@notifPrimeAccept": {
+    "description": "Accept button — this is what triggers the one-shot OS permission dialog."
+  },
+  "notifPrimeDecline": "ഇപ്പോൾ വേണ്ട",
+  "@notifPrimeDecline": {
+    "description": "Soft decline — no OS dialog fires; the offer returns after a cooldown."
+  }
 }
