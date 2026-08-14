@@ -6,6 +6,15 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// The plain-text form of a shared observation — what survives when the image
+/// does not. Twitter, a notes app, a plain SMS and every "copy" target get
+/// this; on WhatsApp and Telegram it rides along as the image's caption.
+///
+/// No link: the site is on a long temporary domain, so nothing points at it
+/// from a shared card yet. When a short domain lands, adding it is one line
+/// here.
+String buildShareText(String observation) => '${observation.trim()}\n\n— ചങ്ങായി';
+
 class ShareUtils {
   static File? _previousShareFile;
 
@@ -15,10 +24,14 @@ class ShareUtils {
   /// removed — nothing stays resident in the tree between shares. This keeps
   /// heavyweight compositions (the grainy ShareCard) from being laid out and
   /// rasterised on every list build.
+  ///
+  /// [text] rides along as the share's text payload, so targets that cannot
+  /// take an image still receive the observation.
   static Future<void> shareBuiltWidget(
     BuildContext context,
-    Widget widget,
-  ) async {
+    Widget widget, {
+    String? text,
+  }) async {
     final overlay = Overlay.of(context, rootOverlay: true);
     final key = GlobalKey();
     final entry = OverlayEntry(
@@ -34,7 +47,7 @@ class ShareUtils {
       // definitely clean before toImage().
       await WidgetsBinding.instance.endOfFrame;
       await WidgetsBinding.instance.endOfFrame;
-      await shareWidgetAsImage(key);
+      await shareWidgetAsImage(key, text: text);
     } finally {
       entry.remove();
     }
@@ -49,6 +62,7 @@ class ShareUtils {
   static Future<void> shareWidgetAsImage(
     GlobalKey key, {
     double pixelRatio = 1.0,
+    String? text,
   }) async {
     try {
       await _removePreviousShareFile();
@@ -73,7 +87,9 @@ class ShareUtils {
       _previousShareFile = file;
 
       // Invoke native share sheet
-      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: text),
+      );
     } catch (e) {
       if (kDebugMode) {
         debugPrint('Error sharing image: $e');

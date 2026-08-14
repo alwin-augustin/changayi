@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -21,6 +22,12 @@ class NotificationService {
   Future<void> init() async {
     if (_initialized || !isSupportedPlatform) return;
     tz.initializeTimeZones();
+    try {
+      final String timeZoneName = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to set local timezone location: $e');
+    }
 
     const androidSettings =
         AndroidInitializationSettings('ic_notification');
@@ -75,7 +82,7 @@ class NotificationService {
     return false;
   }
 
-  Future<void> scheduleDaily7AM({
+  Future<void> scheduleDaily9AM({
     required String title,
     required String body,
   }) async {
@@ -87,7 +94,7 @@ class NotificationService {
         id: notificationId,
         title: title,
         body: body,
-        scheduledDate: _nextInstanceOf7AM(),
+        scheduledDate: _nextInstanceOf9AM(),
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'daily_quote_channel_id',
@@ -108,12 +115,19 @@ class NotificationService {
     }
   }
 
-  tz.TZDateTime _nextInstanceOf7AM() {
+  @Deprecated('Use scheduleDaily9AM instead')
+  Future<void> scheduleDaily7AM({
+    required String title,
+    required String body,
+  }) => scheduleDaily9AM(title: title, body: body);
+
+  tz.TZDateTime _nextInstanceOf9AM() {
     final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, 7);
+    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, 9);
     if (!scheduled.isAfter(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
     return scheduled;
   }
 }
+

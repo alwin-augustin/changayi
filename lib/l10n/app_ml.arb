@@ -12,6 +12,27 @@
   "actionSavedStone": "സൂക്ഷിച്ചു",
   "actionShareStone": "പങ്കിടുക",
 
+  "shareSheetHint": "എങ്ങനെ പങ്കിടണം?",
+  "@shareSheetHint": {
+    "description": "Quiet line above the share preview, before the paper/charcoal choice."
+  },
+  "shareMoodPaper": "കടലാസ്",
+  "@shareMoodPaper": {
+    "description": "The warm paper slip — the default sheet a shared observation is written on."
+  },
+  "shareMoodCharcoal": "കരി",
+  "@shareMoodCharcoal": {
+    "description": "The charcoal-shaded sheet, for night readers and dark feeds."
+  },
+  "actionCopyText": "പകർത്തുക",
+  "@actionCopyText": {
+    "description": "Copies the observation as plain text instead of sharing the image."
+  },
+  "shareCopiedNote": "പകർത്തി.",
+  "@shareCopiedNote": {
+    "description": "Margin note shown after the observation is copied to the clipboard."
+  },
+
   "stonesTitle": "കല്ലുകൾ.",
   "stonesSubtitle": "നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.",
   "stonesCountLabel": "കല്ലുകൾ",

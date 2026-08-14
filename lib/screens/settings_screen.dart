@@ -23,7 +23,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  String _version = '1.1.0+2';
+  String _version = '1.3.0+6';
 
   @override
   void initState() {
@@ -42,33 +42,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
+    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.gutter,
-        8.0,
-        AppSpacing.gutter,
-        28.0,
-      ),
+    final themeSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Hand-lettered title + wobbly underline.
-        Text(
-          l.settingsTitle.replaceAll('.', ''),
-          style: AppTypography.title.copyWith(color: theme.text),
-        ),
-        const SizedBox(height: 3.0),
-        Padding(
-          padding: const EdgeInsets.only(left: 2.0),
-          child: HandUnderline(width: 92.0, color: theme.text),
-        ),
-        const SizedBox(height: 8.0),
-        Text(
-          l.settingsSubtitle,
-          style: AppTypography.label.copyWith(color: theme.textMuted),
-        ),
-        const SizedBox(height: 28.0),
-
-        // Theme section — uppercase letter-spaced 11px micro label, then segments.
         Padding(
           padding: const EdgeInsets.only(left: 4.0, bottom: 10.0),
           child: Text(
@@ -103,44 +81,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
           },
           onChanged: widget.onThemeChanged,
         ),
-        const SizedBox(height: 48.0),
+      ],
+    );
 
-        // About section
-        Column(
-          children: [
-            AppHandIcon(
-              AppHandIconData.sprout,
-              size: 36.0,
-              color: theme.textSecondary,
-              seed: 5,
-            ),
-            const SizedBox(height: 16.0),
-            Text(
-              l.appWordmark,
-              style: AppTypography.title.copyWith(
-                color: theme.text,
-                fontSize: 32.0,
-              ),
-            ),
-            const SizedBox(height: 4.0),
-            Text(
-              '${l.aboutAppVersion} $_version',
-              style: AppTypography.label.copyWith(color: theme.textMuted),
-            ),
-            const SizedBox(height: 32.0),
-            Text(
-              l.aboutAliyaDesc,
-              textAlign: TextAlign.center,
-              style: AppTypography.hand(
-                fontSize: 18.0,
-                height: 1.6,
-              ).copyWith(color: theme.textSecondary),
-            ),
-          ],
+    final aboutSection = Column(
+      children: [
+        AppHandIcon(
+          AppHandIconData.sprout,
+          size: isTablet ? 42.0 : 36.0,
+          color: theme.textSecondary,
+          seed: 5,
         ),
-        const SizedBox(height: 48.0),
-
-        // Menu links
+        const SizedBox(height: 16.0),
+        Text(
+          l.appWordmark,
+          style: AppTypography.title.copyWith(
+            color: theme.text,
+            fontSize: isTablet ? 36.0 : 32.0,
+          ),
+        ),
+        const SizedBox(height: 4.0),
+        Text(
+          '${l.aboutAppVersion} $_version',
+          style: AppTypography.label.copyWith(
+            color: theme.textMuted,
+            fontSize: isTablet ? 16.0 : 15.0,
+          ),
+        ),
+        const SizedBox(height: 24.0),
+        Text(
+          l.aboutAliyaDesc,
+          textAlign: TextAlign.center,
+          style: AppTypography.hand(
+            fontSize: isTablet ? 19.0 : 18.0,
+            height: 1.6,
+          ).copyWith(color: theme.textSecondary),
+        ),
+        const SizedBox(height: 32.0),
         _SettingsMenuTile(
           title: l.aboutMenuAbout,
           url: 'https://changayi.vercel.app/about',
@@ -149,7 +126,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: l.aboutMenuPrivacy,
           url: 'https://changayi.vercel.app/privacy',
         ),
-        const SizedBox(height: 64.0),
+      ],
+    );
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        isTablet ? 48.0 : AppSpacing.gutter,
+        isTablet ? 18.0 : 8.0,
+        isTablet ? 48.0 : AppSpacing.gutter,
+        36.0,
+      ),
+      children: [
+        // Hand-lettered title + wobbly underline.
+        Text(
+          l.settingsTitle.replaceAll('.', ''),
+          style: AppTypography.title.copyWith(
+            color: theme.text,
+            fontSize: isTablet ? 36.0 : 28.0,
+          ),
+        ),
+        const SizedBox(height: 3.0),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 2.0),
+            child: HandUnderline(
+              width: isTablet ? 108.0 : 92.0,
+              color: theme.text,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8.0),
+        Text(
+          l.settingsSubtitle,
+          style: AppTypography.label.copyWith(
+            color: theme.textMuted,
+            fontSize: isTablet ? 16.0 : 15.0,
+          ),
+        ),
+        SizedBox(height: isTablet ? 36.0 : 28.0),
+
+        if (!isTablet) ...[
+          themeSection,
+          const SizedBox(height: 48.0),
+          aboutSection,
+          const SizedBox(height: 64.0),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
+                child: themeSection,
+              ),
+              const SizedBox(width: 48.0),
+              Expanded(
+                flex: 6,
+                child: Container(
+                  padding: const EdgeInsets.all(28.0),
+                  decoration: BoxDecoration(
+                    color: theme.surface,
+                    border: Border.all(color: theme.border, width: 1.0),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                  ),
+                  child: aboutSection,
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }

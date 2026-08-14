@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "832771484208",
+    "project_id": "changayiapp",
+    "storage_bucket": "changayiapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:832771484208:android:6ff5c70bc1aeeb8c77dbf5",
+        "android_client_info": {
+          "package_name": "com.alchamentry.changayi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDl7FXJIfaQG-s4zRvsI516Q0LXSbBamQ8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

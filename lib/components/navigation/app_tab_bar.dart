@@ -131,33 +131,38 @@ class _Tab extends StatelessWidget {
       icon = KeyedSubtree(key: iconKey, child: icon);
     }
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(2.0, 9.0, 2.0, 4.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            icon,
-            const SizedBox(height: 5.0),
-            // Only the label animates: ink darkens into the page's text
-            // colour on the selected tab. Colour alone marks selection —
-            // Chilanka has no bold, and a synthetic one would smear.
-            AnimatedDefaultTextStyle(
-              duration: context.motion(AppMotion.normal),
-              curve: AppMotion.standard,
-              style: AppTypography.micro.copyWith(
-                color: selected ? theme.text : theme.textMuted,
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(2.0, 9.0, 2.0, 4.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              icon,
+              const SizedBox(height: 5.0),
+              // Only the label animates: ink darkens into the page's text
+              // colour on the selected tab. Colour alone marks selection —
+              // Chilanka has no bold, and a synthetic one would smear.
+              AnimatedDefaultTextStyle(
+                duration: context.motion(AppMotion.normal),
+                curve: AppMotion.standard,
+                style: AppTypography.micro.copyWith(
+                  color: selected ? theme.text : theme.textMuted,
+                ),
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.visible,
+                ),
               ),
-              child: Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.visible,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

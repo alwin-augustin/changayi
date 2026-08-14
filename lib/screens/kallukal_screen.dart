@@ -69,34 +69,50 @@ class KallukalScreen extends StatelessWidget {
     final appState = AppStateProvider.of(context);
     final saved = appState.savedStones;
     final l = AppLocalizations.of(context)!;
+    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.gutter,
-        8.0,
-        AppSpacing.gutter,
-        28.0,
+      padding: EdgeInsets.fromLTRB(
+        isTablet ? 48.0 : AppSpacing.gutter,
+        isTablet ? 18.0 : 8.0,
+        isTablet ? 48.0 : AppSpacing.gutter,
+        36.0,
       ),
       children: [
         Text(
           l.stonesTitle.replaceAll('.', ''),
-          style: AppTypography.title.copyWith(color: theme.text),
+          style: AppTypography.title.copyWith(
+            color: theme.text,
+            fontSize: isTablet ? 36.0 : 28.0,
+          ),
         ),
         const SizedBox(height: 3.0),
-        Padding(
-          padding: const EdgeInsets.only(left: 2.0),
-          child: HandUnderline(width: 100.0, color: theme.text),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 2.0),
+            child: HandUnderline(
+              width: isTablet ? 112.0 : 100.0,
+              color: theme.text,
+            ),
+          ),
         ),
         const SizedBox(height: 8.0),
         Text(
           l.stonesSubtitle,
-          style: AppTypography.label.copyWith(color: theme.textMuted),
+          style: AppTypography.label.copyWith(
+            color: theme.textMuted,
+            fontSize: isTablet ? 16.0 : 15.0,
+          ),
         ),
-        const SizedBox(height: 22.0),
+        SizedBox(height: isTablet ? 28.0 : 22.0),
 
         AppCard(
           variant: AppCardVariant.quiet,
-          padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 18.0),
+          padding: EdgeInsets.symmetric(
+            vertical: isTablet ? 22.0 : 20.0,
+            horizontal: isTablet ? 24.0 : 18.0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -106,7 +122,7 @@ class KallukalScreen extends StatelessWidget {
                 children: [
                   AppHandIcon(
                     AppHandIconData.cairn,
-                    size: 28.0,
+                    size: isTablet ? 32.0 : 28.0,
                     color: theme.accent,
                     seed: 12,
                   ),
@@ -115,16 +131,20 @@ class KallukalScreen extends StatelessWidget {
                   // page — a pencilled tally beside the cairn, not a stat.
                   Text(
                     '${saved.length}',
-                    style: AppTypography.hand(fontSize: 24.0, height: 1.0)
-                        .copyWith(color: theme.text),
+                    style: AppTypography.hand(
+                      fontSize: isTablet ? 28.0 : 24.0,
+                      height: 1.0,
+                    ).copyWith(color: theme.text),
                   ),
                   const SizedBox(width: 8.0),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 2.0),
                     child: Text(
                       l.stonesCountLabel,
-                      style: AppTypography.body
-                          .copyWith(color: theme.textSecondary),
+                      style: AppTypography.body.copyWith(
+                        color: theme.textSecondary,
+                        fontSize: isTablet ? 19.0 : 18.0,
+                      ),
                     ),
                   ),
                 ],
@@ -132,25 +152,60 @@ class KallukalScreen extends StatelessWidget {
               const SizedBox(height: 10.0),
               Text(
                 _shelfMessage(l, saved.length),
-                style: AppTypography.caption.copyWith(color: theme.textMuted),
+                style: AppTypography.caption.copyWith(
+                  color: theme.textMuted,
+                  fontSize: isTablet ? 15.0 : 14.0,
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 18.0),
+        SizedBox(height: isTablet ? 24.0 : 18.0),
 
-        ...saved.map((s) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 14.0),
-            child: SavedCard(
-              text: s.text,
-              shareDate: s.savedAt,
-              shareSeed: s.id,
-              onTap: () => _open(context, s),
-              onDelete: () => _remove(context, s),
+        if (!isTablet)
+          ...saved.map((s) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14.0),
+              child: SavedCard(
+                text: s.text,
+                shareDate: s.savedAt,
+                shareSeed: s.id,
+                onTap: () => _open(context, s),
+                onDelete: () => _remove(context, s),
+              ),
+            );
+          })
+        else
+          for (int i = 0; i < saved.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: SavedCard(
+                      text: saved[i].text,
+                      shareDate: saved[i].savedAt,
+                      shareSeed: saved[i].id,
+                      onTap: () => _open(context, saved[i]),
+                      onDelete: () => _remove(context, saved[i]),
+                    ),
+                  ),
+                  const SizedBox(width: 18.0),
+                  Expanded(
+                    child: (i + 1 < saved.length)
+                        ? SavedCard(
+                            text: saved[i + 1].text,
+                            shareDate: saved[i + 1].savedAt,
+                            shareSeed: saved[i + 1].id,
+                            onTap: () => _open(context, saved[i + 1]),
+                            onDelete: () => _remove(context, saved[i + 1]),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
-          );
-        }),
 
         if (saved.isEmpty)
           // Empty states fade in slowly with no movement — never "Ta-da!".

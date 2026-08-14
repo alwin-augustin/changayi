@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../theme/tokens.dart';
 import '../motion/motion_scope.dart';
 import 'handwritten_text.dart';
@@ -50,12 +51,23 @@ class _TypewriterHandwrittenTextState extends State<TypewriterHandwrittenText>
 
   late AnimationController _controller;
   late int _clusterCount;
+  int _lastVisible = 0;
   bool _started = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this);
+    _controller.addListener(() {
+      final visible = (_controller.value * _clusterCount).round();
+      if (visible > _lastVisible) {
+        final newChars = widget.text.characters.skip(_lastVisible).take(visible - _lastVisible).toString();
+        _lastVisible = visible;
+        if (newChars.trim().isNotEmpty) {
+          HapticFeedback.lightImpact();
+        }
+      }
+    });
   }
 
   @override
@@ -76,6 +88,7 @@ class _TypewriterHandwrittenTextState extends State<TypewriterHandwrittenText>
   }
 
   void _start() {
+    _lastVisible = 0;
     _clusterCount = widget.text.characters.length;
     // Under reduce-motion the text is simply there, fully written.
     if (context.reduceMotion || !_playedThisSession.add(widget.text)) {

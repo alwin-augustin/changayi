@@ -142,6 +142,36 @@ abstract class AppLocalizations {
   /// **'പങ്കിടുക'**
   String get actionShareStone;
 
+  /// Quiet line above the share preview, before the paper/charcoal choice.
+  ///
+  /// In ml, this message translates to:
+  /// **'എങ്ങനെ പങ്കിടണം?'**
+  String get shareSheetHint;
+
+  /// The warm paper slip — the default sheet a shared observation is written on.
+  ///
+  /// In ml, this message translates to:
+  /// **'കടലാസ്'**
+  String get shareMoodPaper;
+
+  /// The charcoal-shaded sheet, for night readers and dark feeds.
+  ///
+  /// In ml, this message translates to:
+  /// **'കരി'**
+  String get shareMoodCharcoal;
+
+  /// Copies the observation as plain text instead of sharing the image.
+  ///
+  /// In ml, this message translates to:
+  /// **'പകർത്തുക'**
+  String get actionCopyText;
+
+  /// Margin note shown after the observation is copied to the clipboard.
+  ///
+  /// In ml, this message translates to:
+  /// **'പകർത്തി.'**
+  String get shareCopiedNote;
+
   /// No description provided for @stonesTitle.
   ///
   /// In ml, this message translates to:

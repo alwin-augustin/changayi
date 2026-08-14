@@ -47,16 +47,24 @@ class _ReadingSheet extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final size = MediaQuery.of(context).size;
 
+    final isTablet = size.width >= 600.0;
+
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: size.height * 0.9),
+      constraints: BoxConstraints(
+        maxHeight: size.height * (isTablet ? 0.85 : 0.9),
+        maxWidth: isTablet ? 580.0 : double.infinity,
+      ),
       child: Container(
-        width: double.infinity,
+        width: isTablet ? 580.0 : double.infinity,
         decoration: BoxDecoration(
           color: theme.bg,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppRadius.xl),
-          ),
+          borderRadius: isTablet
+              ? BorderRadius.circular(AppRadius.xl)
+              : const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.xl),
+                ),
           border: Border.all(color: theme.hairline, width: 1.0),
+          boxShadow: isTablet ? AppShadows.card : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -8,6 +8,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Applied only once google-services.json exists (downloaded from the
+// Firebase console), so builds keep working before the file is added.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) load(FileInputStream(f))
@@ -30,6 +36,7 @@ android {
 
     defaultConfig {
         applicationId = "com.alchamentry.changayi"
+        // Firebase SDKs require 23+; plain floor otherwise stays at flutter.minSdkVersion.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

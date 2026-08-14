@@ -210,13 +210,22 @@ Generated locally.
 
 Observation
 ↓
-Flutter Canvas
+Share sheet (preview + paper/charcoal choice)
 ↓
-PNG
+Flutter Canvas → PNG   ·   plain text
 ↓
-Share Sheet
+OS share sheet / clipboard
 
 No server rendering.
+
+The card carries no date — the observations are timeless, and a stone kept in
+March and shared in August had no honest date to print. It carries one
+attribution (cairn + wordmark) and no link. The PNG always goes out with the
+observation as share text, so targets that drop the image still get the words.
+
+Card shape: 992px wide, height intrinsic but never below ~990px, so a short
+observation shares as a square rather than a letterbox. Long observations grow
+the slip into portrait and are never cut.
 
 ⸻
 
@@ -233,23 +242,19 @@ Device backup handled by:
 
 ⸻
 
-Future Sync (Optional)
-
-If needed later:
+Current Sync
 
 Flutter
 ↓
 SQLite
 ↓
-Sync Layer
+Sync Service (ContentSyncService)
 ↓
-Supabase
+Firebase Hosting
 
-SQLite remains source of truth.
-
-Supabase becomes sync only.
-
-Not required for MVP.
+SQLite remains the source of truth.
+Firebase Hosting provides content updates on launch/resume.
+Firebase Analytics provides anonymous usage stats.
 
 ⸻
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/analytics_service.dart';
 import 'tokens.dart';
 
 /// Themes are physical writing surfaces, not colour palettes.
@@ -13,11 +14,15 @@ abstract interface class ThemePreferenceStore {
 
 class ThemeController extends ChangeNotifier {
   final ThemePreferenceStore? _preferences;
+  final AnalyticsService _analytics;
   AppThemeMode _themeMode = AppThemeMode.paper;
   bool _disposed = false;
 
-  ThemeController({ThemePreferenceStore? preferences})
-      : _preferences = preferences;
+  ThemeController({
+    ThemePreferenceStore? preferences,
+    AnalyticsService analytics = const NoOpAnalyticsService(),
+  })  : _preferences = preferences,
+        _analytics = analytics;
 
   AppThemeMode get themeMode => _themeMode;
 
@@ -35,6 +40,7 @@ class ThemeController extends ChangeNotifier {
     if (_themeMode != mode) {
       _themeMode = mode;
       notifyListeners();
+      _analytics.themeChanged(theme: mode.name);
       await _preferences?.setThemeMode(mode.name);
     }
   }

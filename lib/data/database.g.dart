@@ -485,9 +485,7 @@ class $SavedStonesTable extends SavedStones
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES observations (id)',
-    ),
+    $customConstraints: 'NOT NULL REFERENCES observations(id)',
   );
   static const VerificationMeta _savedAtMeta = const VerificationMeta(
     'savedAt',
@@ -719,9 +717,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES observations (id)',
-    ),
+    $customConstraints: 'REFERENCES observations(id)',
   );
   static const VerificationMeta _contentMeta = const VerificationMeta(
     'content',

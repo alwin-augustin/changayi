@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:changayi/components/navigation/app_navigation_rail.dart';
+import 'package:changayi/components/navigation/app_tab_bar.dart';
 import 'package:changayi/components/patterns/handwritten_text.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import 'package:changayi/main.dart';
@@ -96,8 +98,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
 
-  testWidgets('MainScreen renders tab bar with localized labels',
+  testWidgets('MainScreen renders bottom tab bar on mobile screens',
       (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final controller =
         AppStateController(repository: _FakeRepository(const []));
     final theme = ThemeController();
@@ -110,6 +117,38 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byType(AppTabBar), findsOneWidget);
+    expect(find.byType(AppNavigationRail), findsNothing);
+    expect(find.text('ഇന്ന്'), findsWidgets);
+    expect(find.text('കല്ലുകൾ'), findsWidgets);
+    expect(find.text('കുറിപ്പുകൾ'), findsWidgets);
+    expect(find.text('ഞാൻ'), findsWidgets);
+
+    controller.dispose();
+    theme.dispose();
+  });
+
+  testWidgets('MainScreen renders navigation rail on tablet screens',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller =
+        AppStateController(repository: _FakeRepository(const []));
+    final theme = ThemeController();
+
+    await tester.pumpWidget(
+      AppStateProvider(
+        controller: controller,
+        child: _wrap(MainScreen(themeController: theme)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppNavigationRail), findsOneWidget);
+    expect(find.byType(AppTabBar), findsNothing);
     expect(find.text('ഇന്ന്'), findsWidgets);
     expect(find.text('കല്ലുകൾ'), findsWidgets);
     expect(find.text('കുറിപ്പുകൾ'), findsWidgets);
@@ -147,6 +186,64 @@ void main() {
       await controller.toggleSave();
       expect(controller.savedStones, isEmpty);
       expect(controller.isCurrentSaved, isFalse);
+      controller.dispose();
+    });
+
+    testWidgets('AppStateProvider.read accesses controller without subscribing to rebuilds',
+        (tester) async {
+      final repo = _FakeRepository([
+        Observation(
+          id: '2026-06-15',
+          publishDate: '2026-06-15',
+          content: 'ആദ്യത്തെ നിരീക്ഷണം',
+          category: 'notice',
+          tags: const [],
+          createdAt: DateTime.utc(2026, 6, 15),
+          updatedAt: DateTime.utc(2026, 6, 15),
+        ),
+      ]);
+      final controller = AppStateController(
+        repository: repo,
+        clock: () => DateTime.utc(2026, 6, 15, 10, 0, 0),
+      );
+
+      int readBuildCount = 0;
+      int ofBuildCount = 0;
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: AppStateProvider(
+            controller: controller,
+            child: Column(
+              children: [
+                Builder(builder: (context) {
+                  readBuildCount++;
+                  AppStateProvider.read(context);
+                  return const Text('read');
+                }),
+                Builder(builder: (context) {
+                  ofBuildCount++;
+                  AppStateProvider.of(context);
+                  return const Text('of');
+                }),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final initialRead = readBuildCount;
+      final initialOf = ofBuildCount;
+
+      // Trigger a state change
+      await controller.toggleSave();
+      await tester.pumpAndSettle();
+
+      // read widget was not subscribed to rebuilds, of widget was subscribed and rebuilt
+      expect(readBuildCount, initialRead);
+      expect(ofBuildCount, initialOf + 1);
       controller.dispose();
     });
   });

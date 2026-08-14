@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:changayi/data/database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _sampleContent = '''
 [
@@ -18,6 +19,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     // Stub the assets/content.json bundle for onCreate.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMessageHandler('flutter/assets', (message) async {
@@ -36,7 +38,11 @@ void main() {
   });
 
   AppDatabase createDb() =>
-      AppDatabase.forTesting(NativeDatabase.memory());
+      AppDatabase.forTesting(NativeDatabase.memory(
+        setup: (db) {
+          db.execute('PRAGMA foreign_keys = ON');
+        },
+      ));
 
   test('importer creates one observation row per asset entry', () async {
     final db = createDb();

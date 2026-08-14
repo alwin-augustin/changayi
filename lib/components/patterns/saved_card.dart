@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../state/app_state.dart';
 import '../../theme/tokens.dart';
 import '../../utils/ml_date.dart';
-import '../../utils/share_utils.dart';
 import '../core/app_card.dart';
 import '../core/app_hand_icon.dart';
 import '../core/app_icon.dart';
 import 'handwritten_text.dart';
-import 'share_card.dart';
+import 'share_sheet.dart';
 
 /// A saved stone (കല്ല്) in the Kallukal collection — the observation in
 /// quiet body type with a clay heart below. No illustration.
@@ -15,9 +15,13 @@ import 'share_card.dart';
 class SavedCard extends StatelessWidget {
   final String text;
 
-  /// Raw kept-date and a stable seed, used to compose the branded torn-slip
-  /// share image. Falls back to now/[text] when not supplied.
+  /// The date the stone was kept, shown on this card only. It is deliberately
+  /// not carried onto the shared slip: a stone saved in March, shared in
+  /// August, would print whichever date happened to be at hand.
   final DateTime? shareDate;
+
+  /// Stable seed for this card's hand — its border, its writing and the grain
+  /// of its shared slip. Falls back to [text].
   final Object? shareSeed;
 
   final VoidCallback? onDelete;
@@ -32,17 +36,15 @@ class SavedCard extends StatelessWidget {
     this.onTap,
   });
 
-  /// The branded ShareCard is built off-screen only for the moment of
-  /// capture — mounting one per list card would rasterise thousands of
-  /// grain speckles for images nobody is looking at.
+  /// The share sheet previews the slip and captures it only when the reader
+  /// commits — mounting a ShareCard per list card would rasterise thousands
+  /// of grain speckles for images nobody is looking at.
   void _share(BuildContext context) {
-    ShareUtils.shareBuiltWidget(
-      context,
-      ShareCard(
-        text: text,
-        date: shareDate ?? DateTime.now(),
-        seed: shareSeed ?? text,
-      ),
+    showShareSheet(
+      context: context,
+      text: text,
+      seed: shareSeed ?? text,
+      analytics: AppStateProvider.of(context).analytics,
     );
   }
 

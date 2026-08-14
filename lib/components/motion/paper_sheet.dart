@@ -17,15 +17,18 @@ Future<T?> showPaperSheet<T>({
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: scrim,
     transitionDuration: context.motion(AppMotion.page),
-    pageBuilder: (dialogContext, _, _) => SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Material(
-          type: MaterialType.transparency,
-          child: builder(dialogContext),
+    pageBuilder: (dialogContext, _, _) {
+      final isTablet = MediaQuery.sizeOf(dialogContext).width >= 600.0;
+      return SafeArea(
+        child: Align(
+          alignment: isTablet ? Alignment.center : Alignment.bottomCenter,
+          child: Material(
+            type: MaterialType.transparency,
+            child: builder(dialogContext),
+          ),
         ),
-      ),
-    ),
+      );
+    },
     transitionBuilder: (dialogContext, animation, _, child) {
       final eased =
           CurvedAnimation(parent: animation, curve: AppMotion.standard);

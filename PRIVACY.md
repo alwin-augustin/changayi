@@ -31,18 +31,15 @@ transferred to a new device by the system.
 
 ## Network
 
-Changayi does not make any network requests. The Android release build does not
-even declare the `INTERNET` permission, so the operating system itself will
-block any accidental outbound call — this is enforced structurally, not just
-by the app's code.
+Changayi makes network requests only for two specific features:
+- **Content Sync**: Fetching the latest daily observations from Firebase Hosting.
+- **Analytics**: Anonymous usage statistics via Firebase Analytics.
 
-A test in the repository (`test/no_network_imports_test.dart`) fails the build
-if any future change introduces a network-capable import in `lib/`.
+A test in the repository (`test/network_allowlist_test.dart`) enforces that only the specific sync and analytics files can touch the network.
 
 ## Third-party services
 
-None. Changayi does not use analytics, crash reporting, advertising, or any
-third-party SDK that processes user data.
+We use Firebase Analytics for anonymous usage statistics. No personal data, accounts, or PII are collected. The content of your notes and saved stones remains entirely on your device and is never sent to our servers. We do not use ads or any third-party SDK that processes user data.
 
 ## Children
 

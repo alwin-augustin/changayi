@@ -21,9 +21,13 @@ class HandUnderline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(width, height),
-      painter: _HandUnderlinePainter(color: color, strokeWidth: strokeWidth),
+    return SizedBox(
+      width: width,
+      height: height,
+      child: CustomPaint(
+        size: Size(width, height),
+        painter: _HandUnderlinePainter(color: color, strokeWidth: strokeWidth),
+      ),
     );
   }
 }

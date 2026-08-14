@@ -33,6 +33,21 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionShareStone => 'പങ്കിടുക';
 
   @override
+  String get shareSheetHint => 'എങ്ങനെ പങ്കിടണം?';
+
+  @override
+  String get shareMoodPaper => 'കടലാസ്';
+
+  @override
+  String get shareMoodCharcoal => 'കരി';
+
+  @override
+  String get actionCopyText => 'പകർത്തുക';
+
+  @override
+  String get shareCopiedNote => 'പകർത്തി.';
+
+  @override
   String get stonesTitle => 'കല്ലുകൾ.';
 
   @override

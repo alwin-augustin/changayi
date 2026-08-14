@@ -1,7 +1,11 @@
 import 'package:animations/animations.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:changayi/l10n/app_localizations.dart';
+import 'firebase_options.dart';
 import 'theme/theme_controller.dart';
 import 'theme/tokens.dart';
 import 'components/core/app_hand_icon.dart';
@@ -9,6 +13,7 @@ import 'components/motion/motion_coordinator.dart';
 import 'components/motion/motion_scope.dart';
 import 'components/motion/paper_page_turn.dart';
 import 'components/motion/paper_scroll_behavior.dart';
+import 'components/navigation/app_navigation_rail.dart';
 import 'components/navigation/app_tab_bar.dart';
 import 'components/patterns/surface_texture.dart';
 import 'screens/today_screen.dart';
@@ -18,7 +23,9 @@ import 'screens/settings_screen.dart';
 import 'state/app_state.dart';
 import 'repositories/app_repository.dart';
 import 'components/patterns/notification_prime_sheet.dart';
+import 'data/content_sync.dart';
 import 'data/database.dart';
+import 'utils/analytics_service.dart';
 import 'utils/notification_primer.dart';
 import 'utils/notification_service.dart';
 
@@ -34,25 +41,58 @@ bool get _isDesktopOrWebHost =>
     defaultTargetPlatform == TargetPlatform.macOS ||
     defaultTargetPlatform == TargetPlatform.windows;
 
+/// Hosted content feed.
+const String _kContentUrl =
+    'https://changayiapp.web.app/content.json';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService().init();
+
+  // Firebase powers content sync + anonymous analytics. The bundled
+  // firebase_options.dart may still be a placeholder, so a failed init must
+  // never crash startup — the app simply runs without sync/analytics.
+  FirebaseAnalytics? firebaseAnalytics;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    firebaseAnalytics = FirebaseAnalytics.instance;
+  } catch (e) {
+    if (kDebugMode) debugPrint('Firebase init failed, running without: $e');
+  }
+  final AnalyticsService analytics = firebaseAnalytics == null
+      ? const NoOpAnalyticsService()
+      : FirebaseAnalyticsService(firebaseAnalytics);
+
   final database = AppDatabase();
   final themeController = ThemeController(
     preferences: database.preferencesDao,
+    analytics: analytics,
   );
   await themeController.load();
-  runApp(AppApp(database: database, themeController: themeController));
+  runApp(AppApp(
+    database: database,
+    themeController: themeController,
+    analytics: analytics,
+    firebaseAnalytics: firebaseAnalytics,
+  ));
 }
 
 class AppApp extends StatefulWidget {
   final AppDatabase database;
   final ThemeController themeController;
+  final AnalyticsService analytics;
+
+  /// Non-null only when Firebase initialised; drives the route observer.
+  final FirebaseAnalytics? firebaseAnalytics;
 
   const AppApp({
     super.key,
     required this.database,
     required this.themeController,
+    this.analytics = const NoOpAnalyticsService(),
+    this.firebaseAnalytics,
   });
 
   @override
@@ -68,6 +108,12 @@ class _AppAppState extends State<AppApp> {
     super.initState();
     _appStateController = AppStateController(
       repository: DriftAppRepository(widget.database),
+      syncService: ContentSyncService(
+        db: widget.database,
+        client: http.Client(),
+        contentUrl: _kContentUrl,
+      ),
+      analytics: widget.analytics,
     );
     _notificationPrimer = NotificationPrimer(
       store: widget.database.preferencesDao,
@@ -101,9 +147,16 @@ class _AppAppState extends State<AppApp> {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: const Locale('ml'),
+            navigatorObservers: [
+              if (widget.firebaseAnalytics != null)
+                FirebaseAnalyticsObserver(
+                  analytics: widget.firebaseAnalytics!,
+                ),
+            ],
             home: MainScreen(
               themeController: widget.themeController,
               notificationPrimer: _notificationPrimer,
+              analytics: widget.analytics,
             ),
             // The grain of the writing surface, over every screen and
             // sheet — what makes a theme feel like its material.
@@ -143,10 +196,13 @@ class MainScreen extends StatefulWidget {
   /// When null (tests), the notification flow is skipped entirely.
   final NotificationPrimer? notificationPrimer;
 
+  final AnalyticsService analytics;
+
   const MainScreen({
     super.key,
     required this.themeController,
     this.notificationPrimer,
+    this.analytics = const NoOpAnalyticsService(),
   });
 
   @override
@@ -213,8 +269,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final l = AppLocalizations.of(context)!;
     final svc = NotificationService();
     final granted = await svc.requestPermissions();
+    widget.analytics.notificationPermission(granted: granted);
     if (!granted) return;
-    await svc.scheduleDaily7AM(
+    await svc.scheduleDaily9AM(
       title: l.notificationTitle,
       body: l.notificationBody,
     );
@@ -242,7 +299,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       _tabTurnedBack = index < _tabIndex;
       _tabIndex = index;
     });
+    // Tabs aren't routes, so the FirebaseAnalyticsObserver never sees them.
+    widget.analytics.tabSelected(tab: _tabNames[index]);
   }
+
+  static const _tabNames = ['today', 'stones', 'notes', 'settings'];
 
   void _goToSettings() => _onTabChanged(3);
 
@@ -251,7 +312,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final l = AppLocalizations.of(context)!;
 
     final tabs = <Widget>[
-      TodayScreen(onSettings: _goToSettings),
+      TodayScreen(onSettings: _goToSettings, analytics: widget.analytics),
       const KallukalScreen(),
       const NotesScreen(),
       SettingsScreen(
@@ -274,24 +335,46 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ),
     );
 
+    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
+    final navItems = [
+      AppTabBarItem(label: l.tabToday, icon: AppHandIconData.sprout),
+      AppTabBarItem(label: l.tabStones, icon: AppHandIconData.cairn),
+      AppTabBarItem(label: l.tabNotes, icon: AppHandIconData.book),
+      AppTabBarItem(label: l.tabSettings, icon: AppHandIconData.person),
+    ];
+
     return MotionCoordinatorScope(
       stonesTabIconKey: _stonesTabIconKey,
       stonesPulse: _stonesPulse,
       child: Scaffold(
-        body: SafeArea(bottom: false, child: body),
-        bottomNavigationBar: AppTabBar(
-          currentIndex: _tabIndex,
-          onTap: _onTabChanged,
-          pulseIndex: 1,
-          pulseItemKey: _stonesTabIconKey,
-          pulse: _stonesPulse,
-          items: [
-            AppTabBarItem(label: l.tabToday, icon: AppHandIconData.sprout),
-            AppTabBarItem(label: l.tabStones, icon: AppHandIconData.cairn),
-            AppTabBarItem(label: l.tabNotes, icon: AppHandIconData.book),
-            AppTabBarItem(label: l.tabSettings, icon: AppHandIconData.person),
-          ],
+        body: SafeArea(
+          bottom: false,
+          child: isTablet
+              ? Row(
+                  children: [
+                    AppNavigationRail(
+                      currentIndex: _tabIndex,
+                      onTap: _onTabChanged,
+                      pulseIndex: 1,
+                      pulseItemKey: _stonesTabIconKey,
+                      pulse: _stonesPulse,
+                      items: navItems,
+                    ),
+                    Expanded(child: body),
+                  ],
+                )
+              : body,
         ),
+        bottomNavigationBar: isTablet
+            ? null
+            : AppTabBar(
+                currentIndex: _tabIndex,
+                onTap: _onTabChanged,
+                pulseIndex: 1,
+                pulseItemKey: _stonesTabIconKey,
+                pulse: _stonesPulse,
+                items: navItems,
+              ),
       ),
     );
   }

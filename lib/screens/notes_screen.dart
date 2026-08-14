@@ -93,13 +93,14 @@ class _NotesScreenState extends State<NotesScreen> {
     final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
     final notes = AppStateProvider.of(context).notes;
+    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.gutter,
-        8.0,
-        AppSpacing.gutter,
-        28.0,
+      padding: EdgeInsets.fromLTRB(
+        isTablet ? 48.0 : AppSpacing.gutter,
+        isTablet ? 18.0 : 8.0,
+        isTablet ? 48.0 : AppSpacing.gutter,
+        36.0,
       ),
       children: [
         // Editorial header: title + small-caps subtitle, plus add button.
@@ -112,14 +113,23 @@ class _NotesScreenState extends State<NotesScreen> {
                 children: [
                   Text(
                     l.notesTitle.replaceAll('.', ''),
-                    style: AppTypography.title.copyWith(color: theme.text),
+                    style: AppTypography.title.copyWith(
+                      color: theme.text,
+                      fontSize: isTablet ? 36.0 : 28.0,
+                    ),
                   ),
                   const SizedBox(height: 3.0),
-                  HandUnderline(width: 120.0, color: theme.text),
+                  HandUnderline(
+                    width: isTablet ? 136.0 : 120.0,
+                    color: theme.text,
+                  ),
                   const SizedBox(height: 8.0),
                   Text(
                     l.notesSubtitle,
-                    style: AppTypography.label.copyWith(color: theme.textMuted),
+                    style: AppTypography.label.copyWith(
+                      color: theme.textMuted,
+                      fontSize: isTablet ? 16.0 : 15.0,
+                    ),
                   ),
                 ],
               ),
@@ -127,13 +137,13 @@ class _NotesScreenState extends State<NotesScreen> {
             if (!_composing)
               AppIconButton(
                 handIcon: AppHandIconData.plus,
-                size: AppIconButtonSize.md,
+                size: isTablet ? AppIconButtonSize.lg : AppIconButtonSize.md,
                 variant: AppIconButtonVariant.ghost,
                 onPressed: _open,
               ),
           ],
         ),
-        const SizedBox(height: 22.0),
+        SizedBox(height: isTablet ? 28.0 : 22.0),
 
         // Composer — only when invited. One animation per interaction:
         // the card arrives with a single Reveal; the space it needs opens
@@ -141,39 +151,47 @@ class _NotesScreenState extends State<NotesScreen> {
         if (_composing)
           Padding(
             padding: const EdgeInsets.only(bottom: 18.0),
-            child: Reveal(
-              child: AppCard(
-                variant: AppCardVariant.raised,
-                padding: const EdgeInsets.all(18.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppTextField(
-                      controller: _draftCtrl,
-                      variant: AppTextFieldVariant.paper,
-                      hintText: l.notesComposeHint,
-                      maxLines: 5,
-                    ),
-                    const SizedBox(height: 14.0),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isTablet ? 720.0 : double.infinity,
+                ),
+                child: Reveal(
+                  child: AppCard(
+                    variant: AppCardVariant.raised,
+                    padding: const EdgeInsets.all(18.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AppButton(
-                          label: l.actionCancel,
-                          variant: AppButtonVariant.ghost,
-                          size: AppButtonSize.sm,
-                          onPressed: _cancel,
+                        AppTextField(
+                          controller: _draftCtrl,
+                          variant: AppTextFieldVariant.paper,
+                          hintText: l.notesComposeHint,
+                          maxLines: 5,
                         ),
-                        const SizedBox(width: 10.0),
-                        AppButton(
-                          label: l.actionSave,
-                          variant: AppButtonVariant.ink,
-                          size: AppButtonSize.sm,
-                          onPressed: _keep,
+                        const SizedBox(height: 14.0),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            AppButton(
+                              label: l.actionCancel,
+                              variant: AppButtonVariant.ghost,
+                              size: AppButtonSize.sm,
+                              onPressed: _cancel,
+                            ),
+                            const SizedBox(width: 10.0),
+                            AppButton(
+                              label: l.actionSave,
+                              variant: AppButtonVariant.ink,
+                              size: AppButtonSize.sm,
+                              onPressed: _keep,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -196,7 +214,7 @@ class _NotesScreenState extends State<NotesScreen> {
               ),
             ),
           )
-        else
+        else if (!isTablet)
           ...notes.map(
             (note) => Padding(
               padding: const EdgeInsets.only(bottom: 14.0),
@@ -222,7 +240,73 @@ class _NotesScreenState extends State<NotesScreen> {
                 child: _NoteCard(note: note, onTap: () => _openNote(note)),
               ),
             ),
-          ),
+          )
+        else
+          for (int i = 0; i < notes.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Dismissible(
+                      key: ValueKey(notes[i].id),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 24.0),
+                        decoration: BoxDecoration(
+                          color: theme.accentWash,
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                        child: AppHandIcon(
+                          AppHandIconData.trash,
+                          size: 20,
+                          color: theme.accent,
+                          rough: 1.1,
+                          seed: 57,
+                        ),
+                      ),
+                      onDismissed: (_) => _deleteNote(notes[i]),
+                      child: _NoteCard(
+                        note: notes[i],
+                        onTap: () => _openNote(notes[i]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 18.0),
+                  Expanded(
+                    child: (i + 1 < notes.length)
+                        ? Dismissible(
+                            key: ValueKey(notes[i + 1].id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 24.0),
+                              decoration: BoxDecoration(
+                                color: theme.accentWash,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.lg),
+                              ),
+                              child: AppHandIcon(
+                                AppHandIconData.trash,
+                                size: 20,
+                                color: theme.accent,
+                                rough: 1.1,
+                                seed: 57,
+                              ),
+                            ),
+                            onDismissed: (_) => _deleteNote(notes[i + 1]),
+                            child: _NoteCard(
+                              note: notes[i + 1],
+                              onTap: () => _openNote(notes[i + 1]),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
       ],
     );
   }

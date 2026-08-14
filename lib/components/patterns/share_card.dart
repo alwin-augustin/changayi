@@ -2,50 +2,63 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../theme/tokens.dart';
 import '../core/app_hand_icon.dart';
 
-/// The shared observation as a physical object: today's page torn out of the
-/// notebook. The slip is rendered off-screen on a fully transparent canvas and
-/// captured to a PNG when the user shares — the torn paper *is* the image,
-/// with no desk colour behind it. See the design reference at
-/// `design/share-card-reference.html`.
+/// The two materials a shared observation can be written on. The card no
+/// longer follows the app's four themes — a shared page is either the paper
+/// slip or the charcoal-shaded sheet, nothing else. Charcoal exists so a
+/// night-mode reader (and anyone posting to a dark Story) shares something
+/// that looks like the app they are reading.
+enum ShareMood { paper, charcoal }
+
+/// The shared observation as a physical object: a page cut clean from the
+/// notebook. The slip is rendered off-screen on a fully transparent canvas
+/// and captured to a PNG when the user shares — the paper *is* the image, with
+/// no desk colour behind it. See the design reference at
+/// `design/changayi-share-card-reference.html`.
+///
+/// The edges are straight. A deckled tear reads as craft once and as noise by
+/// the fortieth share; what carries the object across a chat thread is the
+/// grain, the drop shadow and the half-degree tilt, none of which wear out.
+///
+/// The card carries no date. The observations are authored and timeless, and
+/// a date printed on a slip re-shared months later only makes it look stale.
+/// It carries one attribution — the cairn and the wordmark, centred at the
+/// foot — not three.
 ///
 /// The card is laid out directly in output pixels and captured at pixelRatio
 /// 1.0, so every measurement below is an exact pixel of the shared image. Its
-/// height follows the observation — the slip grows so the full text always
-/// fits. It deliberately ignores the active theme: the shared page is always
-/// the paper slip, whatever surface the app is currently written on. No
-/// buttons, badges or links — the attribution line is the only mention of the
-/// app.
+/// height follows the observation, but never falls below [_minReadingHeight]
+/// worth of writing space: a three-word observation gets a near-square slip
+/// with the text resting in the middle of it, rather than a letterbox that
+/// looks top-heavy in a feed. Long observations grow the slip into portrait
+/// and are never cut.
 class ShareCard extends StatelessWidget {
   /// The observation text; embedded line breaks are the authored phrases.
   /// A phrase longer than the measure wraps rather than being cut off.
   final String text;
 
-  /// The date shown in the editorial column.
-  final DateTime date;
-
-  /// Stable per-observation seed so the torn edges and grain hold still
-  /// across recaptures of the same observation.
+  /// Stable per-observation seed so the grain holds still across recaptures
+  /// of the same observation.
   final Object seed;
 
+  /// Which sheet the observation is written on.
+  final ShareMood mood;
+
   /// Output width in pixels — the slip plus a transparent margin that keeps
-  /// the tear-outs, drop shadow and slight rotation inside the capture.
+  /// the sheet bleed, drop shadow and slight rotation inside the capture.
   /// Height is intrinsic: the slip grows with the observation.
   static const double width = _sheetWidth + 2 * _margin;
   static const double pixelRatio = 1.0;
 
-  // Materials with no app-token equivalent (the sheet itself is
-  // AppColors.paper100; ink roles come from AppColors).
-  static const Color _eraser = Color(0xFFD7D0C4);
-  static const Color _pencil = Color(0xFF625B52);
-
   // Sheet geometry.
   static const double _sheetWidth = 880.0;
-  static const double _tearDepth = 34.0;
+
+  /// How far the sheet extends past the content box, top and bottom. Held at
+  /// the old tear depth so the shared image keeps its established proportions.
+  static const double _bleed = 34.0;
   static const double _margin = 56.0;
   static const EdgeInsets _sheetPadding = EdgeInsets.fromLTRB(
     84.0,
@@ -56,26 +69,40 @@ class ShareCard extends StatelessWidget {
   static const double _measure =
       _sheetWidth - 84.0 * 2; // content width inside the slip
 
+  /// The writing area the observation is centred in. Everything else on the
+  /// slip is fixed height, so this one number sets the shortest card:
+  /// 2×[_margin] + [_sheetPadding] + this + the footer stack ≈ 990px tall
+  /// against a 992px width — square, the shape that survives both a feed and
+  /// a chat thumbnail. Anything longer pushes the slip into portrait on its
+  /// own.
+  static const double _minReadingHeight = 520.0;
+
+  /// Gap between the writing and the scratch rule, and between the rule and
+  /// the mark. Fixed, because the min height above is measured against them.
+  static const double _footerGap = 40.0;
+  static const double _scratchHeight = 10.0;
+
   const ShareCard({
     super.key,
     required this.text,
-    required this.date,
     required this.seed,
+    this.mood = ShareMood.paper,
   });
 
   @override
   Widget build(BuildContext context) {
+    final palette = _SharePalette.of(mood);
     final lines = text
         .split('\n')
         .map((l) => l.trim())
         .where((l) => l.isNotEmpty)
         .toList(growable: false);
-    final observationStyle = _fittedObservationStyle(lines);
+    final observationStyle = _fittedObservationStyle(lines, palette);
 
     // Material(transparency) so text styles resolve on their own even when the
     // off-screen boundary has no Material ancestor (no yellow debug underline).
     // Nothing paints outside the slip, so the margin captures as transparent
-    // pixels — the shared PNG is the torn paper alone.
+    // pixels — the shared PNG is the sheet alone.
     return Material(
       type: MaterialType.transparency,
       child: Padding(
@@ -85,34 +112,45 @@ class ShareCard extends StatelessWidget {
           child: SizedBox(
             width: _sheetWidth,
             child: CustomPaint(
-              painter: _PaperSlipPainter(seed: seed.hashCode),
+              painter: _PaperSlipPainter(
+                seed: seed.hashCode,
+                palette: palette,
+              ),
               child: Padding(
                 padding: _sheetPadding,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _DateColumn(date: date),
-                    const SizedBox(height: AppPrinciples.silence),
-                    for (final line in lines)
-                      Text(line, style: observationStyle),
-                    const SizedBox(height: AppPrinciples.silence),
-                    Text(
-                      '— ചങ്ങായി',
-                      style: const TextStyle(
-                        fontFamily: AppTypography.fontHand,
-                        fontSize: 34.0,
-                        height: 1.4,
-                        color: AppColors.ink700,
+                    // The writing sits in the middle of its own space, so a
+                    // short observation is centred on the slip instead of
+                    // hanging from the top edge.
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: _minReadingHeight,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final line in lines)
+                              Text(line, style: observationStyle),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 84.0),
+                    const SizedBox(height: AppPrinciples.silence),
                     CustomPaint(
-                      size: const Size(_measure, 10.0),
-                      painter: _ScratchPainter(seed: seed.hashCode),
+                      size: const Size(_measure, _scratchHeight),
+                      painter: _ScratchPainter(
+                        seed: seed.hashCode,
+                        color: palette.scratch,
+                      ),
                     ),
-                    const SizedBox(height: 40.0),
-                    const _Footer(),
+                    const SizedBox(height: _footerGap),
+                    _Footer(palette: palette),
                   ],
                 ),
               ),
@@ -127,12 +165,15 @@ class ShareCard extends StatelessWidget {
   /// phrase fits the measure. Shrinking stops at 34px so the hand stays
   /// legible; a phrase still wider than the measure at that size wraps instead
   /// of being cut — the full observation is always shown.
-  TextStyle _fittedObservationStyle(List<String> lines) {
+  TextStyle _fittedObservationStyle(
+    List<String> lines,
+    _SharePalette palette,
+  ) {
     TextStyle styleAt(double size) => TextStyle(
       fontFamily: AppTypography.fontHand,
       fontSize: size,
       height: 1.85,
-      color: AppColors.ink900,
+      color: palette.ink,
     );
 
     double widthAt(double size) {
@@ -161,108 +202,104 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-/// Editorial date column — month over day over weekday, top-left of the slip.
-class _DateColumn extends StatelessWidget {
-  final DateTime date;
+/// Every colour the slip is made of, for one mood. The card deliberately
+/// ignores the active app theme: a shared page is its own object, and only
+/// these two versions of it exist.
+class _SharePalette {
+  /// The sheet itself.
+  final Color sheet;
 
-  const _DateColumn({required this.date});
+  /// The observation's hand.
+  final Color ink;
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          DateFormat('MMM', 'en_US').format(date).toUpperCase(),
-          style: TextStyle(
-            fontFamily: 'Manjari',
-            fontSize: 24.0,
-            height: 1.0,
-            letterSpacing: 24.0 * 0.14,
-            color: AppColors.ink300,
-          ),
-        ),
-        const SizedBox(height: 10.0),
-        Text(
-          DateFormat('d', 'en_US').format(date),
-          style: const TextStyle(
-            fontFamily: 'Manjari',
-            fontWeight: FontWeight.w700,
-            fontSize: 64.0,
-            height: 1.0,
-            color: AppColors.ink900,
-          ),
-        ),
-        const SizedBox(height: 10.0),
-        Text(
-          DateFormat('EEE', 'en_US').format(date),
-          style: const TextStyle(
-            fontFamily: 'Manjari',
-            fontSize: 24.0,
-            height: 1.0,
-            color: AppColors.ink300,
-          ),
-        ),
-      ],
-    );
-  }
+  /// The mark at the foot — the cairn, and the wordmark under it.
+  final Color mark;
+  final Color wordmark;
+
+  /// The pencil rule above the mark.
+  final Color scratch;
+
+  /// Speckle colour, at the alpha it is painted with.
+  final Color grain;
+
+  /// The shadow the sheet casts on whatever it is pasted onto.
+  final Color shadow;
+
+  const _SharePalette({
+    required this.sheet,
+    required this.ink,
+    required this.mark,
+    required this.wordmark,
+    required this.scratch,
+    required this.grain,
+    required this.shadow,
+  });
+
+  static _SharePalette of(ShareMood mood) => switch (mood) {
+    ShareMood.paper => _paper,
+    ShareMood.charcoal => _charcoal,
+  };
+
+  /// Warm notebook stock, graphite hand — the original slip.
+  static final _paper = _SharePalette(
+    sheet: AppColors.paper100,
+    ink: AppColors.ink900,
+    mark: const Color(0xFF625B52), // pencil
+    wordmark: AppColors.ink300,
+    scratch: const Color(0xFFD7D0C4), // eraser
+    grain: AppColors.ink900.withValues(alpha: 0.02),
+    shadow: const Color(0xFF1D1A17).withValues(alpha: 0.13),
+  );
+
+  /// A sheet shaded over with a charcoal stick and written in pale chalk —
+  /// the same material as the app's charcoal theme, not a black card. The
+  /// shadow is heavier: a dark sheet needs more separation from the light
+  /// backgrounds most chat apps paste it onto.
+  static final _charcoal = _SharePalette(
+    sheet: const Color(0xFF36312B),
+    ink: const Color(0xFFF0EBE0),
+    mark: const Color(0xFFA79E90), // chalk
+    wordmark: const Color(0xFF8A8175),
+    scratch: const Color(0xFF564E44), // a smudge, not a rule
+    grain: const Color(0xFFF0EBE0).withValues(alpha: 0.03),
+    shadow: const Color(0xFF0C0A08).withValues(alpha: 0.34),
+  );
 }
 
-/// Attribution line and the pencil cairn — the only mention of the app.
+/// The cairn and the wordmark, centred at the foot of the slip — the only
+/// mention of the app on the card. No tagline, no link, no button: one mark,
+/// one name.
 class _Footer extends StatelessWidget {
-  const _Footer();
+  final _SharePalette palette;
+
+  const _Footer({required this.palette});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Text.rich(
-            const TextSpan(
-              children: [
-                TextSpan(
-                  text: 'ചങ്ങായി',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink700,
-                  ),
-                ),
-                TextSpan(
-                  text: ' ആപ്പിൽ നിന്ന്\nഒരു ദിവസം. ഒരു ചെറിയ കുറിപ്പ്.',
-                ),
-              ],
-            ),
-            style: const TextStyle(
-              fontFamily: 'Manjari',
-              fontSize: 26.0,
-              height: 1.55,
-              color: AppColors.ink500,
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          AppHandIcon(
+            AppHandIconData.cairn,
+            size: 52.0,
+            color: palette.mark,
+          ),
+          const SizedBox(height: 8.0),
+          Text(
+            'changayi',
+            style: TextStyle(
+              fontFamily: AppTypography.fontHand,
+              fontSize: 24.0,
+              height: 1.2,
+              letterSpacing: 1.2,
+              color: palette.wordmark,
             ),
           ),
-        ),
-        const SizedBox(width: 40.0),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: const [
-            AppHandIcon(
-              AppHandIconData.cairn,
-              size: 52.0,
-              color: ShareCard._pencil,
-            ),
-            SizedBox(height: 6.0),
-            Text(
-              'changayi',
-              style: TextStyle(
-                fontFamily: AppTypography.fontHand,
-                fontSize: 22.0,
-                height: 1.2,
-                color: AppColors.ink300,
-              ),
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -312,13 +349,17 @@ class _GrainPainter extends CustomPainter {
       old.color != color || old.grain != grain || old.seed != seed;
 }
 
-/// The paper slip: deckled tear-outs beyond the top and bottom of the content
-/// box, a soft drop shadow, and its own quieter grain. The tear path is a
-/// seeded random walk, so the same observation always tears the same way.
+/// The paper slip: a clean-cut sheet bleeding past the top and bottom of the
+/// content box, a soft drop shadow, and its own quieter grain. The corner
+/// radius is deliberately tiny — enough to take the bite off a hard pixel
+/// corner, not enough to read as a rounded UI card.
 class _PaperSlipPainter extends CustomPainter {
   final int seed;
+  final _SharePalette palette;
 
-  const _PaperSlipPainter({required this.seed});
+  static const Radius _corner = Radius.circular(5.0);
+
+  const _PaperSlipPainter({required this.seed, required this.palette});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -327,68 +368,50 @@ class _PaperSlipPainter extends CustomPainter {
     canvas.drawPath(
       path.shift(const Offset(0, 3)),
       Paint()
-        ..color = const Color(0xFF1D1A17).withValues(alpha: 0.13)
+        ..color = palette.shadow
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
     );
-    canvas.drawPath(path, Paint()..color = AppColors.paper100);
+    canvas.drawPath(path, Paint()..color = palette.sheet);
 
     canvas.save();
     canvas.clipPath(path);
     _GrainPainter._paintGrain(
       canvas,
-      Size(size.width, size.height + 2 * ShareCard._tearDepth),
-      AppColors.ink900.withValues(alpha: 0.02),
+      Size(size.width, size.height + 2 * ShareCard._bleed),
+      palette.grain,
       seed + 1,
     );
     canvas.restore();
   }
 
-  /// Straight left/right cuts; irregular tears above y=0 and below y=h.
-  Path _slipPath(Size size) {
-    final rand = math.Random(seed);
-    final path = Path();
-    final top = _tearOffsets(rand, size.width);
-    final bottom = _tearOffsets(rand, size.width);
-
-    path.moveTo(0, -top.first);
-    for (int i = 1; i < top.length; i++) {
-      path.lineTo(size.width * i / (top.length - 1), -top[i]);
-    }
-    for (int i = bottom.length - 1; i >= 0; i--) {
-      path.lineTo(
-        size.width * i / (bottom.length - 1),
-        size.height + bottom[i],
-      );
-    }
-    path.close();
-    return path;
-  }
-
-  /// Deckle depths: a coarse random walk (the tear) with fine jitter on top
-  /// (the fibres), clamped inside the tear band.
-  List<double> _tearOffsets(math.Random rand, double width) {
-    final steps = (width / 9.0).round();
-    var coarse = 6.0 + rand.nextDouble() * 22.0;
-    return List<double>.generate(steps + 1, (i) {
-      coarse = (coarse + (rand.nextDouble() - 0.5) * 11.0).clamp(
-        2.0,
-        ShareCard._tearDepth - 3.0,
-      );
-      final fibre = (rand.nextDouble() - 0.5) * 5.0;
-      return (coarse + fibre).clamp(0.0, ShareCard._tearDepth);
-    });
-  }
+  /// The full sheet: straight cuts on all four sides, bleeding [ShareCard._bleed]
+  /// above y=0 and below y=h so the slip keeps the height it had when the
+  /// edges were torn.
+  Path _slipPath(Size size) => Path()
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          0,
+          -ShareCard._bleed,
+          size.width,
+          size.height + ShareCard._bleed,
+        ),
+        _corner,
+      ),
+    );
 
   @override
-  bool shouldRepaint(covariant _PaperSlipPainter old) => old.seed != seed;
+  bool shouldRepaint(covariant _PaperSlipPainter old) =>
+      old.seed != seed || old.palette != palette;
 }
 
-/// The footer's hairline: one eraser-coloured pencil pass with a hand's drift,
-/// not a ruled border.
+/// The footer's hairline: one pencil pass with a hand's drift, not a ruled
+/// border.
 class _ScratchPainter extends CustomPainter {
   final int seed;
+  final Color color;
 
-  const _ScratchPainter({required this.seed});
+  const _ScratchPainter({required this.seed, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -407,7 +430,7 @@ class _ScratchPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = ShareCard._eraser
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = 2.5,
@@ -415,5 +438,6 @@ class _ScratchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ScratchPainter old) => old.seed != seed;
+  bool shouldRepaint(covariant _ScratchPainter old) =>
+      old.seed != seed || old.color != color;
 }

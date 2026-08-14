@@ -1,3 +1,9 @@
+# Firebase CLI deploy cache — local only.
+# Note: android/app/google-services.json, ios/Runner/GoogleService-Info.plist
+# and lib/firebase_options.dart are NOT ignored. They are client config, not
+# secrets, and a build without them silently ships with analytics disabled.
+.firebase/
+
 # Miscellaneous
 *.class
 *.log

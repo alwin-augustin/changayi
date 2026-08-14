@@ -1,15 +1,21 @@
+import 'dart:async';
 import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/observation.dart';
 import '../models/saved_stone.dart';
 import '../models/note.dart';
+import '../data/content_sync.dart';
 import '../data/write_queue.dart';
 import '../repositories/app_repository.dart';
+import '../utils/analytics_service.dart';
+import '../utils/home_widget_service.dart';
 
 class AppStateController extends ChangeNotifier {
   final AppRepository _repository;
   final DateTime Function() _clock;
+  final ContentSyncService? _syncService;
+  final AnalyticsService _analytics;
 
   List<Observation> _observations = const [];
   List<SavedStoneWithObservation> _savedStones = [];
@@ -30,12 +36,17 @@ class AppStateController extends ChangeNotifier {
   final WriteQueue _noteWrites = WriteQueue();
 
   bool _disposed = false;
+  bool _syncRetried = false;
 
   AppStateController({
     required AppRepository repository,
     DateTime Function()? clock,
+    ContentSyncService? syncService,
+    AnalyticsService analytics = const NoOpAnalyticsService(),
   })  : _repository = repository,
-        _clock = clock ?? DateTime.now {
+        _clock = clock ?? DateTime.now,
+        _syncService = syncService,
+        _analytics = analytics {
     _init();
   }
 
@@ -47,6 +58,10 @@ class AppStateController extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  /// Exposed so widgets deep in the tree (the share sheet, reached from a
+  /// saved stone) can log without every screen threading the service down.
+  AnalyticsService get analytics => _analytics;
   List<SavedStoneWithObservation> get savedStones => _savedStonesView;
   List<Note> get notes => _notesView;
 
@@ -61,15 +76,29 @@ class AppStateController extends ChangeNotifier {
     return _savedObservationIds.contains(obs.id);
   }
 
+  void _updateHomeWidget() {
+    final obs = currentObservation;
+    if (obs != null) {
+      unawaited(HomeWidgetService.update(observation: obs));
+    }
+  }
+
   /// Invalidates today's cached observation after the app returns from the
   /// background. Android commonly keeps the process alive overnight, so this
   /// is what makes a tapped morning notification open the new day's text.
   bool refreshForCurrentDay() {
     final today = Observation.formatDate(_clock());
-    if (_cachedObsDate == today) return false;
+    // Resume is also the sync trigger — the service's own throttle keeps
+    // this cheap when the app bounces in and out of the foreground.
+    unawaited(_runSync());
+    if (_cachedObsDate == today) {
+      _updateHomeWidget();
+      return false;
+    }
 
     _cachedObsIndex = null;
     _cachedObsDate = null;
+    _updateHomeWidget();
     if (!_disposed) notifyListeners();
     return true;
   }
@@ -124,7 +153,55 @@ class AppStateController extends ChangeNotifier {
     // This notify runs after awaits; guard against a dispose that happened
     // mid-load (hot-reload / test teardown) so we don't notify a dead notifier.
     if (_disposed) return;
+    _updateHomeWidget();
     notifyListeners();
+
+    // Local DB is already on screen; sync is fire-and-forget behind it.
+    unawaited(_runSync());
+  }
+
+  /// Best-effort remote content sync. Never blocks UI, never surfaces errors:
+  /// a changed feed reloads observations in place, a failure gets exactly one
+  /// retry 30 s later ([forceRetry] bypasses the throttle for it), then the
+  /// app gives up silently until the next eligible launch/resume.
+  Future<void> _runSync({bool forceRetry = false}) async {
+    final sync = _syncService;
+    if (sync == null) return;
+
+    final result = await sync.sync(force: forceRetry);
+    if (result == null) return; // throttled — not a real attempt
+
+    _analytics.contentSync(
+      result: switch (result.status) {
+        SyncStatus.changed => 'changed',
+        SyncStatus.notModified => 'not_modified',
+        SyncStatus.failed => 'failed',
+      },
+      entryCount: result.entryCount,
+    );
+
+    if (result.status == SyncStatus.changed) {
+      await _reloadObservations();
+    } else if (result.status == SyncStatus.failed && !_syncRetried) {
+      _syncRetried = true;
+      Future.delayed(const Duration(seconds: 30), () {
+        if (!_disposed) unawaited(_runSync(forceRetry: true));
+      });
+    }
+  }
+
+  Future<void> _reloadObservations() async {
+    try {
+      final observations =
+          List<Observation>.of(await _repository.getObservations())
+            ..sort((a, b) => a.publishDate.compareTo(b.publishDate));
+      _observations = observations;
+      _cachedObsIndex = null;
+      _cachedObsDate = null;
+      if (!_disposed) notifyListeners();
+    } catch (e, st) {
+      _logWriteFailure('reloadObservations', e, st);
+    }
   }
 
   void _publishStones() {
@@ -148,6 +225,7 @@ class AppStateController extends ChangeNotifier {
     final isSaved = _savedObservationIds.contains(obs.id);
 
     if (isSaved) {
+      _analytics.stoneRemoved(category: obs.category);
       final index = _savedStones.indexWhere((s) => s.id == obs.id);
       final removed = index == -1 ? null : _savedStones.removeAt(index);
       _savedObservationIds.remove(obs.id);
@@ -166,6 +244,7 @@ class AppStateController extends ChangeNotifier {
         }
       });
     } else {
+      _analytics.stoneSaved(category: obs.category);
       final pair = SavedStoneWithObservation(
         stone: SavedStone(observationId: obs.id, savedAt: DateTime.now()),
         observation: obs,
@@ -192,6 +271,9 @@ class AppStateController extends ChangeNotifier {
   Future<void> removeSavedStone(String id) async {
     final index = _savedStones.indexWhere((stone) => stone.id == id);
     final removed = index == -1 ? null : _savedStones.removeAt(index);
+    if (removed != null) {
+      _analytics.stoneRemoved(category: removed.observation.category);
+    }
     _savedObservationIds.remove(id);
     _publishStones();
 
@@ -234,6 +316,7 @@ class AppStateController extends ChangeNotifier {
   }
 
   Future<void> addNote(Note note) async {
+    _analytics.noteAdded(linkedToObservation: note.observationId != null);
     _notes.insert(0, note);
     _publishNotes();
 
@@ -251,6 +334,7 @@ class AppStateController extends ChangeNotifier {
   Future<void> removeNote(String id) async {
     final index = _notes.indexWhere((note) => note.id == id);
     final removed = index == -1 ? null : _notes.removeAt(index);
+    if (removed != null) _analytics.noteDeleted();
     _publishNotes();
 
     await _noteWrites.chain(() async {
@@ -292,8 +376,17 @@ class AppStateProvider extends InheritedNotifier<AppStateController> {
     required super.child,
   }) : super(notifier: controller);
 
+  /// Obtains the [AppStateController] and registers [context] to rebuild when state changes.
   static AppStateController of(BuildContext context) {
     final provider = context.dependOnInheritedWidgetOfExactType<AppStateProvider>();
+    assert(provider != null, 'No AppStateProvider found in context');
+    return provider!.notifier!;
+  }
+
+  /// Obtains the [AppStateController] without registering [context] to rebuild.
+  /// Ideal for action callbacks and event handlers.
+  static AppStateController read(BuildContext context) {
+    final provider = context.getInheritedWidgetOfExactType<AppStateProvider>();
     assert(provider != null, 'No AppStateProvider found in context');
     return provider!.notifier!;
   }

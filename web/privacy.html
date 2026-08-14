@@ -6,6 +6,7 @@
   <title>Privacy Policy — ചങ്ങായി Changayi</title>
   <meta name="description" content="Privacy policy for Changayi. Changayi collects nothing — all data stays on your device." />
   <meta name="theme-color" content="#F8F4ED" />
+  <link rel="canonical" href="https://changayi.vercel.app/privacy.html" />
   <link rel="icon" type="image/png" href="/assets/icon.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -59,16 +60,12 @@
 
     <h2>Network</h2>
     <p>
-      Changayi does not make any network requests. The Android release build
-      does not even declare the <code>INTERNET</code> permission, so the
-      operating system itself will block any accidental outbound call — this is
-      enforced structurally, not just by the app’s code.
+      Changayi makes network requests only for two specific features: fetching the latest daily observations from Firebase Hosting, and anonymous usage statistics via Firebase Analytics. A test in the repository enforces that only these specific files can touch the network.
     </p>
 
     <h2>Third-party services</h2>
     <p>
-      None. Changayi does not use analytics, crash reporting, advertising, or
-      any third-party SDK that processes user data.
+      We use Firebase Analytics for anonymous usage statistics. No personal data, accounts, or PII are collected. The content of your notes and saved stones remains entirely on your device and is never sent to our servers. We do not use ads or any third-party SDK that processes user data.
     </p>
 
     <h2>Children</h2>

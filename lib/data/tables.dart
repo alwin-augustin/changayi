@@ -17,7 +17,7 @@ class Observations extends Table {
 @DataClassName('SavedStoneRow')
 class SavedStones extends Table {
   TextColumn get observationId => text().named('observation_id')
-      .references(Observations, #id)();
+      .customConstraint('NOT NULL REFERENCES observations(id)')();
   TextColumn get savedAt => text().named('saved_at')();
 
   @override
@@ -28,7 +28,7 @@ class SavedStones extends Table {
 class Notes extends Table {
   TextColumn get id => text()();
   TextColumn get observationId => text().named('observation_id').nullable()
-      .references(Observations, #id)();
+      .customConstraint('REFERENCES observations(id)')();
   TextColumn get content => text()();
   TextColumn get createdAt => text().named('created_at')();
   TextColumn get updatedAt => text().named('updated_at')();
