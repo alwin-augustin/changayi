@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:changayi/data/database.dart';
+import 'package:changayi/models/presentation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _sampleContent = '''
@@ -131,6 +132,28 @@ void main() {
 
     await db.noteDao.deleteById('n1');
     expect(await db.noteDao.list(), isEmpty);
+    await db.close();
+  });
+
+  test('asset import includes presentation column', () async {
+    final db = createDb();
+    final row = await db.observationDao.getById('2026-06-15');
+    expect(row, isNotNull);
+    expect(row!.presentation, isNull);
+
+    final obs = PresentationMetadata.fromJson(null);
+    expect(obs.family, PresentationMetadata.fallback.family);
+    expect(obs.density, PresentationMetadata.fallback.density);
+    await db.close();
+  });
+
+  test('presentation column exists in v3 schema', () async {
+    final db = createDb();
+    final rows = await db.observationDao.getAll();
+    expect(rows, isNotEmpty);
+    for (final row in rows) {
+      expect(row.presentation, isNull);
+    }
     await db.close();
   });
 

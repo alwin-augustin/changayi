@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../models/presentation.dart';
 import 'database.dart';
 
 enum SyncStatus { changed, notModified, failed }
@@ -135,6 +136,9 @@ class ContentSyncService {
       final tags =
           tagList is List ? tagList.whereType<String>().join(',') : null;
 
+      final presentationJson =
+          tryEncodePresentationJson(entry['presentation'] as Map<String, dynamic>?);
+
       rows.add(
         ObservationsCompanion.insert(
           id: date,
@@ -144,6 +148,7 @@ class ContentSyncService {
           tags: Value(tags),
           createdAt: date,
           updatedAt: now,
+          presentation: Value(presentationJson),
         ),
       );
     }

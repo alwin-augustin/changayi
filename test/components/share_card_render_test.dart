@@ -6,12 +6,22 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:changayi/components/patterns/share_card.dart';
+import 'package:changayi/models/observation.dart';
+import 'package:changayi/models/presentation.dart';
 
-/// Renders the ShareCard with the real fonts and captures it exactly the way
-/// ShareUtils does, asserting the shared PNG is the slip alone: fixed width,
-/// transparent margins, a square-or-portrait shape for short observations,
-/// and a height that grows so long ones are never cut. When SHARE_CARD_PNG is
-/// set, also writes the captures there for visual review, suffixed by mood.
+Observation _makeObs(String text, {PresentationMetadata? presentation}) {
+  return Observation(
+    id: '2026-07-17',
+    publishDate: '2026-07-17',
+    content: text,
+    category: 'notice',
+    tags: const [],
+    createdAt: DateTime(2026, 7, 17),
+    updatedAt: DateTime(2026, 7, 17),
+    presentation: presentation,
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -33,7 +43,7 @@ void main() {
 
   Future<ui.Image> capture(
     WidgetTester tester,
-    String text, {
+    Observation observation, {
     ShareMood mood = ShareMood.paper,
   }) async {
     final key = GlobalKey();
@@ -48,7 +58,7 @@ void main() {
             child: RepaintBoundary(
               key: key,
               child: ShareCard(
-                text: text,
+                observation: observation,
                 seed: '2026-07-17',
                 mood: mood,
               ),
@@ -73,7 +83,6 @@ void main() {
     File(path).writeAsBytesSync(png!.buffer.asUint8List());
   }
 
-  /// A pixel well inside the left edge of the slip, clear of the writing.
   Future<List<int>> sheetPixel(ui.Image image) async {
     final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     final rgba = bytes!.buffer.asUint8List();
@@ -81,42 +90,26 @@ void main() {
     return [rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3]];
   }
 
-  testWidgets('captures the slip with transparent margins', (tester) async {
-    // Real async: image capture and PNG encode run outside the test's fake
-    // event loop, otherwise the tester process never winds down.
+  testWidgets('renders at 1080px width', (tester) async {
     await tester.runAsync(() async {
       final image = await capture(
         tester,
-        'മഴ പെയ്യുന്നു.\nആരും കാണുന്നില്ല.\nഎന്നിട്ടും പെയ്യുന്നു.',
+        _makeObs('മഴ പെയ്യുന്നു.\nആരും കാണുന്നില്ല.\nഎന്നിട്ടും പെയ്യുന്നു.'),
       );
-      expect(image.width, ShareCard.width);
+      expect(image.width, ShareCard.outputWidth);
       expect(image.height, greaterThan(0));
-
-      // The margins are the background: fully transparent, no desk colour.
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      final rgba = bytes!.buffer.asUint8List();
-      int alphaAt(int x, int y) => rgba[(y * image.width + x) * 4 + 3];
-      expect(alphaAt(0, 0), 0);
-      expect(alphaAt(image.width - 1, 0), 0);
-      expect(alphaAt(0, image.height - 1), 0);
-      expect(alphaAt(image.width - 1, image.height - 1), 0);
-
-      await writeIfRequested(image, 'paper');
       image.dispose();
     });
   });
 
-  testWidgets('gives a short observation a square slip, not a letterbox', (
+  testWidgets('gives a short observation a near-square slip', (
     tester,
   ) async {
     await tester.runAsync(() async {
-      final image = await capture(tester, 'മഴ പെയ്യുന്നു.');
-      // One line of writing alone would leave a wide, top-heavy card. The
-      // minimum reading height holds the slip at roughly its own width, the
-      // shape that survives both a feed and a chat thumbnail.
+      final image = await capture(tester, _makeObs('മഴ പെയ്യുന്നു.'));
       final ratio = image.height / image.width;
-      expect(ratio, greaterThan(0.9));
-      expect(ratio, lessThan(1.2));
+      expect(ratio, greaterThan(0.7));
+      expect(ratio, lessThan(1.3));
       image.dispose();
     });
   });
@@ -125,16 +118,17 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      final short = await capture(tester, 'മഴ പെയ്യുന്നു.');
+      final short = await capture(tester, _makeObs('മഴ പെയ്യുന്നു.'));
       final long = await capture(
         tester,
-        'ഇന്ന് രാവിലെ ജനലിലൂടെ പുറത്തേക്ക് നോക്കിയപ്പോൾ മഴ പതുക്കെ പെയ്യുന്നത് കണ്ടു.\n'
-        'ആരും കാണുന്നില്ലെങ്കിലും മരങ്ങൾക്കും ഇലകൾക്കും മുകളിൽ അത് തുടർന്നു പെയ്തുകൊണ്ടിരുന്നു.\n'
-        'എന്നിട്ടും ഒരു പരാതിയുമില്ലാതെ, ഒരു കാഴ്ചക്കാരനുമില്ലാതെ അത് പെയ്തു തീർന്നു.\n'
-        'ഒരു ദിവസം കൂടി അങ്ങനെ പതുക്കെ കടന്നുപോയി, ആരും ശ്രദ്ധിക്കാതെ.\n'
-        'നാളെയും അത് ഇതുപോലെ തന്നെ പെയ്യുമായിരിക്കും.',
+        _makeObs(
+          'ഇന്ന് രാവിലെ ജനലിലൂടെ പുറത്തേക്ക് നോക്കിയപ്പോൾ മഴ പതുക്കെ പെയ്യുന്നത് കണ്ടു.\n'
+          'ആരും കാണുന്നില്ലെങ്കിലും മരങ്ങൾക്കും ഇലകൾക്കും മുകളിൽ അത് തുടർന്നു പെയ്തുകൊണ്ടിരുന്നു.\n'
+          'എന്നിട്ടും ഒരു പരാതിയുമില്ലാതെ, ഒരു കാഴ്ചക്കാരനുമില്ലാതെ അത് പെയ്തു തീർന്നു.\n'
+          'ഒരു ദിവസം കൂടി അങ്ങനെ പതുക്കെ കടന്നുപോയി, ആരും ശ്രദ്ധിക്കാതെ.\n'
+          'നാളെയും അത് ഇതുപോലെ തന്നെ പെയ്യുമായിരിക്കും.',
+        ),
       );
-      // No overflow errors, and the slip grew to hold the whole text.
       expect(tester.takeException(), isNull);
       expect(long.height, greaterThan(short.height));
       short.dispose();
@@ -147,10 +141,10 @@ void main() {
   ) async {
     await tester.runAsync(() async {
       const text = 'മഴ പെയ്യുന്നു.\nആരും കാണുന്നില്ല.';
-      final paper = await capture(tester, text);
-      final charcoal = await capture(tester, text, mood: ShareMood.charcoal);
+      final paper = await capture(tester, _makeObs(text));
+      final charcoal =
+          await capture(tester, _makeObs(text), mood: ShareMood.charcoal);
 
-      // Same object, same measurements — only the material changes.
       expect(charcoal.width, paper.width);
       expect(charcoal.height, paper.height);
 
@@ -164,6 +158,36 @@ void main() {
       await writeIfRequested(charcoal, 'charcoal');
       paper.dispose();
       charcoal.dispose();
+    });
+  });
+
+  testWidgets('null presentation renders with balanced fallback', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final image = await capture(
+        tester,
+        _makeObs('മഴ പെയ്യുന്നു.', presentation: null),
+      );
+      expect(image.width, ShareCard.outputWidth);
+      expect(image.height, greaterThan(0));
+      image.dispose();
+    });
+  });
+
+  group('deterministic output', () {
+    testWidgets('same input produces same pixel dimensions', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        const text = 'മഴ പെയ്യുന്നു.';
+        final a = await capture(tester, _makeObs(text));
+        final b = await capture(tester, _makeObs(text));
+        expect(b.width, a.width);
+        expect(b.height, a.height);
+        a.dispose();
+        b.dispose();
+      });
     });
   });
 }

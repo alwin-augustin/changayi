@@ -83,10 +83,6 @@ class AppPrinciples {
   /// ~45 characters at reading sizes.
   static const double readingMeasure = 560.0;
 
-  /// --observation-vh-min / --observation-vh-max: the observation's share
-  /// of the viewport height.
-  static const double observationVhMin = 0.25;
-  static const double observationVhMax = 0.35;
 }
 
 class AppRadius {

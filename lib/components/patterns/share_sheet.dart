@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:changayi/l10n/app_localizations.dart';
 
+import '../../models/observation.dart';
 import '../../theme/tokens.dart';
 import '../../utils/analytics_service.dart';
 import '../../utils/share_utils.dart';
@@ -26,12 +27,10 @@ import 'share_card.dart';
 /// the margin note never fight the dialog for the screen.
 Future<void> showShareSheet({
   required BuildContext context,
-  required String text,
+  required Observation observation,
   required Object seed,
   AnalyticsService analytics = const NoOpAnalyticsService(),
 }) async {
-  // A charcoal reader shares a charcoal sheet — the shared page starts as the
-  // one they are looking at, and either mood is one tap away.
   final initialMood = Theme.of(context).brightness == Brightness.dark
       ? ShareMood.charcoal
       : ShareMood.paper;
@@ -39,7 +38,7 @@ Future<void> showShareSheet({
   final choice = await showPaperSheet<_ShareChoice>(
     context: context,
     builder: (sheetContext) => _ShareSheet(
-      text: text,
+      observation: observation,
       seed: seed,
       initialMood: initialMood,
     ),
@@ -48,11 +47,13 @@ Future<void> showShareSheet({
   if (choice == null || !context.mounted) return;
   analytics.shareCompleted(method: choice.action.name, mood: choice.mood.name);
 
+  final text = observation.content;
+
   switch (choice.action) {
     case _ShareAction.image:
       await ShareUtils.shareBuiltWidget(
         context,
-        ShareCard(text: text, seed: seed, mood: choice.mood),
+        ShareCard(observation: observation, seed: seed, mood: choice.mood),
         text: buildShareText(text),
       );
     case _ShareAction.copy:
@@ -76,12 +77,12 @@ class _ShareChoice {
 }
 
 class _ShareSheet extends StatefulWidget {
-  final String text;
+  final Observation observation;
   final Object seed;
   final ShareMood initialMood;
 
   const _ShareSheet({
-    required this.text,
+    required this.observation,
     required this.seed,
     required this.initialMood,
   });
@@ -162,10 +163,10 @@ class _ShareSheetState extends State<_ShareSheet> {
                         key: ValueKey(_mood),
                         fit: BoxFit.contain,
                         child: SizedBox(
-                          width: ShareCard.width,
+                          width: ShareCard.outputWidth,
                           child: RepaintBoundary(
                             child: ShareCard(
-                              text: widget.text,
+                              observation: widget.observation,
                               seed: widget.seed,
                               mood: _mood,
                             ),

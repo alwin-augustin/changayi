@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import '../data/database.dart' show ObservationRow;
+import 'presentation.dart';
 
 class Observation {
   final String id;
@@ -8,6 +11,7 @@ class Observation {
   final List<String> tags;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final PresentationMetadata? presentation;
 
   const Observation({
     required this.id,
@@ -17,6 +21,7 @@ class Observation {
     required this.tags,
     required this.createdAt,
     required this.updatedAt,
+    this.presentation,
   });
 
   /// Backwards-compatible accessor for legacy call sites that referred to
@@ -30,6 +35,11 @@ class Observation {
         .where((s) => s.isNotEmpty)
         .toList(growable: false);
 
+    final presentation = row.presentation != null
+        ? PresentationMetadata.fromJson(
+            jsonDecode(row.presentation!) as Map<String, dynamic>?)
+        : null;
+
     return Observation(
       id: row.id,
       publishDate: row.publishDate,
@@ -38,6 +48,7 @@ class Observation {
       tags: tags,
       createdAt: DateTime.tryParse(row.createdAt) ?? DateTime.now(),
       updatedAt: DateTime.tryParse(row.updatedAt) ?? DateTime.now(),
+      presentation: presentation,
     );
   }
 

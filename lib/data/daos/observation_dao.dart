@@ -46,6 +46,7 @@ class ObservationDao extends DatabaseAccessor<AppDatabase>
               content: row.content,
               category: row.category,
               tags: row.tags,
+              presentation: row.presentation,
               updatedAt: row.updatedAt,
             ),
           ),

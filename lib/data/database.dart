@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/presentation.dart';
 import 'tables.dart';
 import 'daos/observation_dao.dart';
 import 'daos/stone_dao.dart';
@@ -33,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -48,12 +49,12 @@ class AppDatabase extends _$AppDatabase {
           await _importObservationsFromAssets();
         },
         onUpgrade: (m, from, to) async {
-          // v2: re-run the asset import so observations added to content.json in
-          // an app update reach users who already have a database. The import is
-          // additive (insertOrIgnore per entry), so existing rows and any local
-          // edits are untouched; only genuinely new observations are inserted.
           if (from < 2) {
             await _importObservationsFromAssets();
+          }
+          if (from < 3) {
+            await m.addColumn(observations, observations.presentation);
+            await _backfillPresentationFromAssets();
           }
         },
         beforeOpen: (details) async {
@@ -111,8 +112,9 @@ class AppDatabase extends _$AppDatabase {
             ? tagList.whereType<String>().join(',')
             : null;
 
-        // Asset has no separate created_at; use the publish date so future
-        // "new since X" queries reflect content lifecycle, not import time.
+        final presentationJson =
+            tryEncodePresentationJson(entry['presentation'] as Map<String, dynamic>?);
+
         b.insert(
           observations,
           ObservationsCompanion.insert(
@@ -123,11 +125,40 @@ class AppDatabase extends _$AppDatabase {
             tags: Value(tags),
             createdAt: date,
             updatedAt: date,
+            presentation: Value(presentationJson),
           ),
           mode: InsertMode.insertOrIgnore,
         );
       }
     });
+  }
+
+  Future<void> _backfillPresentationFromAssets() async {
+    final String raw;
+    try {
+      raw = await rootBundle.loadString('assets/content.json');
+    } catch (e) {
+      return;
+    }
+
+    final List<dynamic> entries;
+    try {
+      entries = jsonDecode(raw) as List<dynamic>;
+    } catch (e) {
+      return;
+    }
+
+    for (final entry in entries.whereType<Map<String, dynamic>>()) {
+      final date = entry['date'] as String?;
+      if (date == null) continue;
+
+      final presentationJson =
+          tryEncodePresentationJson(entry['presentation'] as Map<String, dynamic>?);
+
+      await (update(observations)
+            ..where((t) => t.id.equals(date)))
+          .write(ObservationsCompanion(presentation: Value(presentationJson)));
+    }
   }
 
   /// One-time migration of legacy SharedPreferences blobs into SQLite.
