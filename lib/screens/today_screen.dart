@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
+import '../components/core/changayi_logo.dart';
 import '../components/motion/motion_scope.dart';
 import '../components/motion/pencil_stroke_loading.dart';
 import '../components/motion/reveal.dart';
 import '../components/motion/margin_note.dart';
 import '../components/motion/stone_drift.dart';
-import '../components/patterns/hand_underline.dart';
 import '../components/patterns/action_bar.dart';
 import '../components/patterns/share_sheet.dart';
 import '../composition/home_renderer.dart';
@@ -64,7 +64,6 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
-    final l = AppLocalizations.of(context)!;
     final appState = AppStateProvider.of(context);
 
     if (appState.errorMessage != null) {
@@ -124,20 +123,11 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l.appWordmark,
-                      style: AppTypography.wordmark.copyWith(
-                        color: theme.text,
-                        fontSize: isTablet ? 36.0 : 30.0,
-                      ),
-                    ),
-                    const SizedBox(height: 2.0),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 2.0),
-                      child: HandUnderline(
-                        width: isTablet ? 108.0 : 86.0,
-                        color: theme.text,
-                      ),
+                    // The stone mark is the page's publisher signature. It
+                    // stays small and quiet — the observation is the page.
+                    ChangayiLogo(
+                      size: 26.0,
+                      color: ChangayiLogo.variantFor(context),
                     ),
                     SizedBox(height: isTablet ? 32.0 : 22.0),
 

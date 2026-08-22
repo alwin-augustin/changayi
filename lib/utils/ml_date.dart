@@ -23,3 +23,5 @@ const List<String> _mlMonths = [
 
 String formatMlDate(DateTime date) =>
     '${date.day} ${_mlMonths[date.month - 1]} ${date.year}';
+
+String mlMonthFull(int month) => _mlMonths[month - 1];

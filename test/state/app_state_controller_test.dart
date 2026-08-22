@@ -244,4 +244,40 @@ void main() {
     expect(c.savedStones, isEmpty);
     c.dispose();
   });
+
+  test('notesTimeIndex starts empty and reflects added/removed notes',
+      () async {
+    final c = AppStateController(repository: _FakeRepo(const []));
+    await Future<void>.delayed(Duration.zero);
+    expect(c.notesTimeIndex, isEmpty);
+
+    final now = DateTime(2026, 8, 20, 9, 30);
+    await c.addNote(Note(
+      id: 'n1',
+      content: 'hello',
+      createdAt: now,
+      updatedAt: now,
+    ));
+    expect(c.notesTimeIndex.single.year, now.year);
+
+    await c.removeNote('n1');
+    expect(c.notesTimeIndex, isEmpty);
+    c.dispose();
+  });
+
+  test('stonesTimeIndex reflects save and delete', () async {
+    final todayStr = Observation.formatDate(DateTime.now());
+    final c = AppStateController(
+      repository: _FakeRepo([_obs(todayStr)]),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(c.stonesTimeIndex, isEmpty);
+
+    await c.toggleSave();
+    expect(c.stonesTimeIndex.single.months.first.entryCount, 1);
+
+    await c.removeSavedStone(todayStr);
+    expect(c.stonesTimeIndex, isEmpty);
+    c.dispose();
+  });
 }

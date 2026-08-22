@@ -1,6 +1,7 @@
 import 'package:flutter/painting.dart';
 
 import 'families.dart';
+import 'marks.dart';
 import 'resolved.dart';
 import 'vocabulary.dart';
 import '../models/presentation.dart';
@@ -29,13 +30,34 @@ ResolvedComposition resolvePresentation({
 
   final textToMeasure = malayalamText.trim().isEmpty ? '.' : malayalamText;
 
-  final minFontSize =
-      rendererType == RendererType.share ? _minShareFontSize : _minHomeFontSize;
+  final minFontSize = rendererType == RendererType.share
+      ? _minShareFontSize
+      : _minHomeFontSize;
 
-  final measuredWidth =
-      (availableWidth - composed.margins.horizontal).clamp(100.0, composed.maxWidth);
+  final measuredWidth = (availableWidth - composed.margins.horizontal).clamp(
+    100.0,
+    composed.maxWidth,
+  );
 
   int fontSize = composed.fontSize.round();
+
+  // The home renderer stacks a vertical-position spacer above the text and,
+  // when the family has an accent, a paragraph gap plus the mark below it.
+  // Reserve that room so the fit check matches what is actually laid out.
+  final reservedTop = rendererType == RendererType.home
+      ? composed.verticalPosition * availableHeight * 0.3
+      : 0.0;
+  final reservedBottom =
+      rendererType == RendererType.home &&
+          composed.accent != CompositionAccent.none
+      ? composed.paragraphSpacing + _accentHeightFor(composed.accent)
+      : 0.0;
+  final fitHeight = (availableHeight - reservedTop - reservedBottom)
+      .clamp(0.0, availableHeight);
+
+  // TextPainter's metrics drift a few pixels from the real glyph layout, so
+  // require a small cushion before declaring a size a fit.
+  const fitSafetyPad = 16.0;
 
   while (fontSize > minFontSize) {
     final height = _measureText(
@@ -45,7 +67,8 @@ ResolvedComposition resolvePresentation({
       maxWidth: measuredWidth,
     );
 
-    if (height <= availableHeight || rendererType == RendererType.share) {
+    if (height + fitSafetyPad <= fitHeight ||
+        rendererType == RendererType.share) {
       break;
     }
 
@@ -59,8 +82,7 @@ ResolvedComposition resolvePresentation({
   final overflowAllowed =
       rendererType == RendererType.home && fontSize <= minFontSize;
 
-  final lineHeight =
-      overflowAllowed ? _minLineHeight : composed.lineHeight;
+  final lineHeight = overflowAllowed ? _minLineHeight : composed.lineHeight;
 
   return ResolvedComposition(
     family: composed.family,
@@ -83,13 +105,16 @@ double _measureText({
   required double lineHeight,
   required double maxWidth,
 }) {
+  // HandwrittenText nudges line-height (+0.03) and letter-spacing (+0.3) per
+  // seed; measure at the wobble ceiling so the fit check never underestimates.
   final tp = TextPainter(
     text: TextSpan(
       text: text,
       style: TextStyle(
         fontFamily: 'Chilanka',
         fontSize: fontSize,
-        height: lineHeight,
+        height: lineHeight + 0.03,
+        letterSpacing: 0.3,
       ),
     ),
     textDirection: TextDirection.ltr,
@@ -97,6 +122,13 @@ double _measureText({
   )..layout(maxWidth: maxWidth);
   return tp.height;
 }
+
+double _accentHeightFor(CompositionAccent accent) => switch (accent) {
+  CompositionAccent.rule => ShortRulePainter.preferedHeight,
+  CompositionAccent.shortMark => SmallInkMarkPainter.size,
+  CompositionAccent.dot => InkDotPainter.size,
+  CompositionAccent.none => 0.0,
+};
 
 CompositionFamily _parseFamily(String value) {
   for (final f in CompositionFamily.values) {

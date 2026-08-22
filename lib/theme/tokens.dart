@@ -3,6 +3,19 @@ import 'package:flutter/material.dart';
 /// App Design System Tokens
 /// Ported from CSS tokens (colors.css, spacing.css, typography.css)
 
+/// Approved identity colors for the Changayi stone mark. The logo itself is
+/// restricted to these treatments — no other color may be applied to it.
+class AppBrand {
+  /// Primary branded version, used on warm paper surfaces.
+  static const Color logoGreen = Color(0xFF455240);
+
+  /// Monochrome variant for system/utility contexts.
+  static const Color logoCharcoal = Color(0xFF1C1C1A);
+
+  /// The brand paper the stone rests on: splash and launcher background.
+  static const Color paper = Color(0xFFEEE9DD);
+}
+
 class AppColors {
   // ---- Paper (warm neutrals, light → deep) ----
   static const Color paper50 = Color(0xFFFCFAF4);

@@ -6,10 +6,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:changayi/components/patterns/share_card.dart';
+import 'package:changayi/composition/vocabulary.dart';
 import 'package:changayi/models/observation.dart';
 import 'package:changayi/models/presentation.dart';
 
-Observation _makeObs(String text, {PresentationMetadata? presentation}) {
+Observation _makeObs(
+  String text, {
+  PresentationMetadata? presentation,
+}) {
   return Observation(
     id: '2026-07-17',
     publishDate: '2026-07-17',
@@ -19,6 +23,20 @@ Observation _makeObs(String text, {PresentationMetadata? presentation}) {
     createdAt: DateTime(2026, 7, 17),
     updatedAt: DateTime(2026, 7, 17),
     presentation: presentation,
+  );
+}
+
+PresentationMetadata _meta(CompositionFamily family, {int variation = 0}) {
+  return PresentationMetadata(
+    version: 1,
+    family: family.name,
+    density: 'medium',
+    scale: 'medium',
+    alignment: 'left',
+    position: 'center',
+    lineSpacing: 'normal',
+    accent: 'none',
+    variation: variation,
   );
 }
 

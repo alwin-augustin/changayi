@@ -65,10 +65,31 @@
   "notesEmptyState": "കുറിപ്പുകൾ ഒന്നുമില്ല",
   "noteRemovedSnack": "കുറിപ്പ് നീക്കം ചെയ്തു",
 
+  "timeTrailNotesLabel": "പഴയ കുറിപ്പുകൾ",
+  "@timeTrailNotesLabel": {
+    "description": "Semantic label for the Time Trail button beside the + on the Notes screen."
+  },
+  "timeTrailStonesLabel": "പഴയ കല്ലുകൾ",
+  "@timeTrailStonesLabel": {
+    "description": "Semantic label for the Time Trail button on the Kallukal screen."
+  },
+  "timeTrailCloseLabel": "അടയ്ക്കുക",
+  "@timeTrailCloseLabel": {
+    "description": "Semantic label for the trail button while the Time Index is open (it shows an x)."
+  },
+  "timeIndexShowMore": "കൂടുതൽ",
+  "@timeIndexShowMore": {
+    "description": "Label for the affordance that unfolds more days in an open month trail."
+  },
+
   "actionCancel": "വേണ്ട",
   "actionSave": "സൂക്ഷിക്കുക",
   "actionUndo": "തിരികെ കൊണ്ടുവരിക",
   "actionClose": "അടയ്ക്കുക",
+  "actionBack": "തിരികെ പോകുക",
+  "@actionBack": {
+    "description": "Semantic label for the back action on a reading sheet opened from the Time Index (returns to the month trail)."
+  },
 
   "settingsTitle": "ഞാൻ.",
   "settingsSubtitle": "നിനക്കിഷ്ടമുള്ള പോലെ",

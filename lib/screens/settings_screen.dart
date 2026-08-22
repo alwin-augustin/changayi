@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../../theme/theme_controller.dart';
-import '../components/core/app_hand_icon.dart';
+import '../components/core/changayi_logo.dart';
 import '../components/forms/app_segmented_control.dart';
 import '../components/patterns/hand_underline.dart';
 
@@ -86,11 +86,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     final aboutSection = Column(
       children: [
-        AppHandIcon(
-          AppHandIconData.sprout,
-          size: isTablet ? 42.0 : 36.0,
-          color: theme.textSecondary,
-          seed: 5,
+        ChangayiLogo(
+          size: 40.0,
+          color: ChangayiLogo.variantFor(context),
         ),
         const SizedBox(height: 16.0),
         Text(
@@ -142,7 +140,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           l.settingsTitle.replaceAll('.', ''),
           style: AppTypography.title.copyWith(
             color: theme.text,
-            fontSize: isTablet ? 36.0 : 28.0,
+            fontSize: isTablet ? 32.0 : 24.0,
           ),
         ),
         const SizedBox(height: 3.0),
@@ -151,7 +149,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Padding(
             padding: const EdgeInsets.only(left: 2.0),
             child: HandUnderline(
-              width: isTablet ? 108.0 : 92.0,
+              width: isTablet ? 92.0 : 80.0,
               color: theme.text,
             ),
           ),

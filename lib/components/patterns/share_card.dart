@@ -10,7 +10,7 @@ import '../../composition/resolved.dart';
 import '../../composition/vocabulary.dart';
 import '../../composition/marks.dart';
 import '../../theme/tokens.dart';
-import '../core/app_hand_icon.dart';
+import '../core/changayi_logo.dart';
 
 enum ShareMood { paper, charcoal }
 
@@ -22,13 +22,21 @@ class ShareCard extends StatelessWidget {
   static const double outputWidth = 1080.0;
   static const double pixelRatio = 1.0;
 
-  static const double _contentWidth = 800.0;
-  static const double _hPadding = 140.0;
-  static const double _vPadding = 120.0;
+  /// Nominal composition box handed to the resolver. Families inset their
+  /// text column inside this box via their margin tokens.
+  static const double _compositionBox = 800.0;
+  static const double _minColumnWidth = 320.0;
+  static const double _minVMat = 100.0;
+  static const double _maxVMat = 240.0;
   static const double _minCanvasHeight = 900.0;
   static const double _bleed = 34.0;
   static const double _footerHeight = 100.0;
   static const double _accentGap = 40.0;
+  static const double _accentHeight = 20.0;
+
+  /// TextPainter metrics can drift a few px from the real glyph layout, so
+  /// the canvas carries a small cushion the fixed gaps can borrow from.
+  static const double _layoutCushion = 12.0;
 
   const ShareCard({
     super.key,
@@ -44,7 +52,7 @@ class ShareCard extends StatelessWidget {
     final resolved = resolvePresentation(
       malayalamText: observation.content,
       meta: meta,
-      availableWidth: _contentWidth,
+      availableWidth: _compositionBox,
       availableHeight: double.infinity,
       rendererType: RendererType.share,
     );
@@ -55,12 +63,28 @@ class ShareCard extends StatelessWidget {
         .where((l) => l.isNotEmpty)
         .toList(growable: false);
 
-    final textHeight = _measureTextHeight(lines, resolved);
+    // The resolver owns the composition: column width and vertical mat come
+    // from the family tokens, so every family lays out differently.
+    final columnWidth = resolved.maxWidth.clamp(_minColumnWidth, _compositionBox);
+    final hPadding = (outputWidth - columnWidth) / 2;
+    final vMat = resolved.margins.vertical.clamp(_minVMat, _maxVMat);
+
+    final textHeight = _measureTextHeight(lines, resolved, columnWidth);
     final hasAccent = resolved.accent != CompositionAccent.none;
-    final accentHeight = hasAccent ? _accentGap + 20.0 : 0.0;
-    final contentHeight = textHeight + accentHeight + _footerHeight;
+    final accentBlock = hasAccent ? _accentGap + _accentHeight : 0.0;
+    final textBlock = textHeight + accentBlock;
+
+    // Letterhead composition: the text block sits at the family's vertical
+    // position inside the reading area, every leftover pixel goes between
+    // the text and the footer, and the wordmark stays flush on the bottom
+    // mat — the logo anchors the foot of the slip no matter what.
+    final closedContent =
+        textBlock + AppPrinciples.silence + _footerHeight;
     final canvasHeight =
-        math.max(_minCanvasHeight, contentHeight + 2 * _vPadding);
+        math.max(_minCanvasHeight, closedContent + 2 * vMat + _layoutCushion);
+    final freeSpace = canvasHeight - 2 * vMat - closedContent;
+    final topGap = (freeSpace * resolved.verticalPosition).clamp(0.0, freeSpace);
+    final midGap = freeSpace - topGap;
 
     return Material(
       type: MaterialType.transparency,
@@ -77,20 +101,24 @@ class ShareCard extends StatelessWidget {
             child: SizedBox(
               height: canvasHeight,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: _hPadding,
-                  vertical: _vPadding,
+                padding: EdgeInsets.symmetric(
+                  horizontal: hPadding,
+                  vertical: vMat,
                 ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: crossAxisAlignmentFor(resolved.alignment),
                   children: [
-                    ...lines.map((line) => Text(line, style: TextStyle(
-                      fontFamily: AppTypography.fontHand,
-                      fontSize: resolved.fontSize,
-                      height: resolved.lineHeight,
-                      color: palette.ink,
-                    ))),
+                    SizedBox(height: topGap),
+                    ...lines.map((line) => Text(
+                          line,
+                          textAlign: resolved.alignment,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontHand,
+                            fontSize: resolved.fontSize,
+                            height: resolved.lineHeight,
+                            color: palette.ink,
+                          ),
+                        )),
                     if (hasAccent) ...[
                       SizedBox(height: _accentGap),
                       CompositionAccentWidget(
@@ -99,8 +127,8 @@ class ShareCard extends StatelessWidget {
                         color: palette.ink.withAlpha(100),
                       ),
                     ],
-                    const SizedBox(height: AppPrinciples.silence),
-                    _Footer(palette: palette),
+                    SizedBox(height: AppPrinciples.silence + midGap),
+                    _Footer(palette: palette, mood: mood),
                   ],
                 ),
               ),
@@ -114,6 +142,7 @@ class ShareCard extends StatelessWidget {
   double _measureTextHeight(
     List<String> lines,
     ResolvedComposition resolved,
+    double maxWidth,
   ) {
     final style = TextStyle(
       fontFamily: AppTypography.fontHand,
@@ -127,7 +156,7 @@ class ShareCard extends StatelessWidget {
         text: TextSpan(text: lines[i], style: style),
         textDirection: TextDirection.ltr,
         maxLines: null,
-      )..layout(maxWidth: _contentWidth);
+      )..layout(maxWidth: maxWidth);
       totalHeight += tp.height;
       if (i < lines.length - 1) {
         totalHeight += resolved.paragraphSpacing;
@@ -185,8 +214,9 @@ class _SharePalette {
 
 class _Footer extends StatelessWidget {
   final _SharePalette palette;
+  final ShareMood mood;
 
-  const _Footer({required this.palette});
+  const _Footer({required this.palette, required this.mood});
 
   @override
   Widget build(BuildContext context) {
@@ -196,10 +226,13 @@ class _Footer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AppHandIcon(
-            AppHandIconData.cairn,
-            size: 52.0,
-            color: palette.mark,
+          // The stone itself signs the slip — branded green on paper,
+          // pale stone on charcoal.
+          ChangayiLogo(
+            size: 48.0,
+            color: mood == ShareMood.paper
+                ? ChangayiLogoColor.green
+                : ChangayiLogoColor.light,
           ),
           const SizedBox(height: 8.0),
           Text(

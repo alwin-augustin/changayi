@@ -82,6 +82,17 @@ class $ObservationsTable extends Observations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _presentationMeta = const VerificationMeta(
+    'presentation',
+  );
+  @override
+  late final GeneratedColumn<String> presentation = GeneratedColumn<String>(
+    'presentation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -91,6 +102,7 @@ class $ObservationsTable extends Observations
     tags,
     createdAt,
     updatedAt,
+    presentation,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -158,6 +170,15 @@ class $ObservationsTable extends Observations
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('presentation')) {
+      context.handle(
+        _presentationMeta,
+        presentation.isAcceptableOrUnknown(
+          data['presentation']!,
+          _presentationMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -195,6 +216,10 @@ class $ObservationsTable extends Observations
         DriftSqlType.string,
         data['${effectivePrefix}updated_at'],
       )!,
+      presentation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}presentation'],
+      ),
     );
   }
 
@@ -212,6 +237,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
   final String? tags;
   final String createdAt;
   final String updatedAt;
+  final String? presentation;
   const ObservationRow({
     required this.id,
     required this.publishDate,
@@ -220,6 +246,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     this.tags,
     required this.createdAt,
     required this.updatedAt,
+    this.presentation,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -233,6 +260,9 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     }
     map['created_at'] = Variable<String>(createdAt);
     map['updated_at'] = Variable<String>(updatedAt);
+    if (!nullToAbsent || presentation != null) {
+      map['presentation'] = Variable<String>(presentation);
+    }
     return map;
   }
 
@@ -245,6 +275,9 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       tags: tags == null && nullToAbsent ? const Value.absent() : Value(tags),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      presentation: presentation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(presentation),
     );
   }
 
@@ -261,6 +294,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       tags: serializer.fromJson<String?>(json['tags']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
+      presentation: serializer.fromJson<String?>(json['presentation']),
     );
   }
   @override
@@ -274,6 +308,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       'tags': serializer.toJson<String?>(tags),
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
+      'presentation': serializer.toJson<String?>(presentation),
     };
   }
 
@@ -285,6 +320,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     Value<String?> tags = const Value.absent(),
     String? createdAt,
     String? updatedAt,
+    Value<String?> presentation = const Value.absent(),
   }) => ObservationRow(
     id: id ?? this.id,
     publishDate: publishDate ?? this.publishDate,
@@ -293,6 +329,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     tags: tags.present ? tags.value : this.tags,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    presentation: presentation.present ? presentation.value : this.presentation,
   );
   ObservationRow copyWithCompanion(ObservationsCompanion data) {
     return ObservationRow(
@@ -305,6 +342,9 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       tags: data.tags.present ? data.tags.value : this.tags,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      presentation: data.presentation.present
+          ? data.presentation.value
+          : this.presentation,
     );
   }
 
@@ -317,7 +357,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
           ..write('category: $category, ')
           ..write('tags: $tags, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('presentation: $presentation')
           ..write(')'))
         .toString();
   }
@@ -331,6 +372,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     tags,
     createdAt,
     updatedAt,
+    presentation,
   );
   @override
   bool operator ==(Object other) =>
@@ -342,7 +384,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
           other.category == this.category &&
           other.tags == this.tags &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.presentation == this.presentation);
 }
 
 class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
@@ -353,6 +396,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
   final Value<String?> tags;
   final Value<String> createdAt;
   final Value<String> updatedAt;
+  final Value<String?> presentation;
   final Value<int> rowid;
   const ObservationsCompanion({
     this.id = const Value.absent(),
@@ -362,6 +406,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     this.tags = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.presentation = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ObservationsCompanion.insert({
@@ -372,6 +417,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     this.tags = const Value.absent(),
     required String createdAt,
     required String updatedAt,
+    this.presentation = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        publishDate = Value(publishDate),
@@ -387,6 +433,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     Expression<String>? tags,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
+    Expression<String>? presentation,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -397,6 +444,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
       if (tags != null) 'tags': tags,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (presentation != null) 'presentation': presentation,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -409,6 +457,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     Value<String?>? tags,
     Value<String>? createdAt,
     Value<String>? updatedAt,
+    Value<String?>? presentation,
     Value<int>? rowid,
   }) {
     return ObservationsCompanion(
@@ -419,6 +468,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
       tags: tags ?? this.tags,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      presentation: presentation ?? this.presentation,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -447,6 +497,9 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
     }
+    if (presentation.present) {
+      map['presentation'] = Variable<String>(presentation.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -463,6 +516,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
           ..write('tags: $tags, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('presentation: $presentation, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1308,6 +1362,7 @@ typedef $$ObservationsTableCreateCompanionBuilder =
       Value<String?> tags,
       required String createdAt,
       required String updatedAt,
+      Value<String?> presentation,
       Value<int> rowid,
     });
 typedef $$ObservationsTableUpdateCompanionBuilder =
@@ -1319,6 +1374,7 @@ typedef $$ObservationsTableUpdateCompanionBuilder =
       Value<String?> tags,
       Value<String> createdAt,
       Value<String> updatedAt,
+      Value<String?> presentation,
       Value<int> rowid,
     });
 
@@ -1408,6 +1464,11 @@ class $$ObservationsTableFilterComposer
 
   ColumnFilters<String> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get presentation => $composableBuilder(
+    column: $table.presentation,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1505,6 +1566,11 @@ class $$ObservationsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get presentation => $composableBuilder(
+    column: $table.presentation,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ObservationsTableAnnotationComposer
@@ -1538,6 +1604,11 @@ class $$ObservationsTableAnnotationComposer
 
   GeneratedColumn<String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get presentation => $composableBuilder(
+    column: $table.presentation,
+    builder: (column) => column,
+  );
 
   Expression<T> savedStonesRefs<T extends Object>(
     Expression<T> Function($$SavedStonesTableAnnotationComposer a) f,
@@ -1625,6 +1696,7 @@ class $$ObservationsTableTableManager
                 Value<String?> tags = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
+                Value<String?> presentation = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ObservationsCompanion(
                 id: id,
@@ -1634,6 +1706,7 @@ class $$ObservationsTableTableManager
                 tags: tags,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                presentation: presentation,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1645,6 +1718,7 @@ class $$ObservationsTableTableManager
                 Value<String?> tags = const Value.absent(),
                 required String createdAt,
                 required String updatedAt,
+                Value<String?> presentation = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ObservationsCompanion.insert(
                 id: id,
@@ -1654,6 +1728,7 @@ class $$ObservationsTableTableManager
                 tags: tags,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                presentation: presentation,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

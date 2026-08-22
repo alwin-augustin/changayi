@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'vocabulary.dart';
+
 class _SeededRandom {
   int _state;
   _SeededRandom(int seed) : _state = seed;
