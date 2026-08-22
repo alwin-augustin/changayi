@@ -1,0 +1,137 @@
+name: Deploy to Play Store
+
+# Every merge to main ships to the production track.
+# Release notes: store/release-notes/<versionCode>.txt, falling back to
+# store/release-notes/default.txt. Bump version in pubspec.yaml first —
+# Play rejects uploads whose versionCode already exists.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only one Play upload at a time; a queued duplicate is harmless but pointless.
+concurrency:
+  group: playstore-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.41.4"
+  JAVA_VERSION: "17"
+
+jobs:
+  deploy:
+    name: Signed AAB → Play Store (production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Set up Java
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Read app version from pubspec.yaml
+        run: |
+          VERSION_LINE=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          VERSION_NAME="${VERSION_LINE%%+*}"
+          VERSION_CODE="${VERSION_LINE##*+}"
+          if ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]]; then
+            echo "::error::Could not parse versionCode from '$VERSION_LINE' in pubspec.yaml"
+            exit 1
+          fi
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "Building changayi $VERSION_NAME (+$VERSION_CODE)"
+
+      - name: Decode upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Missing KEYSTORE_BASE64 secret."
+            exit 1
+          fi
+          mkdir -p android/keystore
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/keystore/app-upload.jks
+          keytool -list -keystore android/keystore/app-upload.jks \
+            -storepass "${{ secrets.KEYSTORE_PASSWORD }}" > /dev/null
+          echo "Keystore decoded and verified."
+
+      - name: Write key.properties
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=$GITHUB_WORKSPACE/android/keystore/app-upload.jks"
+          } > android/key.properties
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Build release AAB
+        run: |
+          flutter build appbundle --release \
+            --split-debug-info=build/symbols \
+            --obfuscate
+
+      - name: Verify AAB is signed with the upload key
+        run: |
+          keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab \
+            | tee /tmp/cert.txt
+          if grep -q "Android Debug" /tmp/cert.txt; then
+            echo "::error::AAB is signed with the debug key — Play Store would reject it."
+            exit 1
+          fi
+
+      - name: Resolve release notes
+        run: |
+          VERSIONED="store/release-notes/${{ env.VERSION_CODE }}.txt"
+          if [ -f "$VERSIONED" ]; then
+            NOTES_SRC="$VERSIONED"
+          elif [ -f "store/release-notes/default.txt" ]; then
+            NOTES_SRC="store/release-notes/default.txt"
+          else
+            echo "::error::No release notes found: expected $VERSIONED or store/release-notes/default.txt"
+            exit 1
+          fi
+          mkdir -p build/play-notes
+          cp "$NOTES_SRC" build/play-notes/whatsnew-en-US
+          echo "Using release notes from $NOTES_SRC:"
+          cat build/play-notes/whatsnew-en-US
+
+      - name: Upload to Play Store (production)
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: com.alchamentry.changayi
+          releaseFile: build/app/outputs/bundle/release/app-release.aab
+          releaseName: "${{ env.VERSION_NAME }} (+${{ env.VERSION_CODE }})"
+          track: production
+          status: completed
+          whatsNewDirectory: build/play-notes
+          mappingFile: build/app/outputs/mapping/release/mapping.txt
+
+      - name: Clean up secrets on the runner
+        if: always()
+        run: |
+          rm -f android/key.properties android/keystore/app-upload.jks
+          shred -u /tmp/cert.txt 2>/dev/null || rm -f /tmp/cert.txt
