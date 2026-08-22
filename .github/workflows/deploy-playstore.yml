@@ -27,6 +27,9 @@ jobs:
     name: Signed AAB → Play Store (production)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Lets the job read the Environment secrets you created under "Production".
+    # (Repository secrets are always visible regardless of this line.)
+    environment: Production
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
