@@ -25,6 +25,7 @@ enum AppHandIconData {
   x,
   trash,
   share,
+  trail,
 }
 
 class AppHandIcon extends StatelessWidget {
@@ -307,7 +308,42 @@ class _AppHandIconPainter extends CustomPainter {
             p.cubicTo(13.1, 5.3, 14.2, 6.4, 15.3, 7.5);
           }),
         ];
+      case AppHandIconData.trail:
+        // A memory trail: marks left along a quiet vertical path.
+        // Deliberately not a calendar, clock or history glyph — just dots
+        // and the line between them, drifting slightly like the plus does.
+        return [
+          ..._dot(12.05, 4.9, 1.15),
+          _p((p) {
+            p.moveTo(11.95, 7.0);
+            p.cubicTo(12.05, 8.1, 11.95, 9.0, 12.0, 9.85);
+          }),
+          ..._dot(11.95, 12.05, 1.3),
+          _p((p) {
+            p.moveTo(12.05, 14.25);
+            p.cubicTo(11.95, 15.4, 12.05, 16.2, 12.0, 17.05);
+          }),
+          ..._dot(12.05, 19.15, 1.15),
+        ];
     }
+  }
+
+  /// A small closed loop drawn as four loose beziers — a pencilled dot.
+  static List<Path> _dot(double cx, double cy, double r) {
+    return [
+      _p((p) {
+        p.moveTo(cx + r, cy);
+        p.cubicTo(cx + r, cy + r * 0.62, cx + r * 0.55, cy + r * 1.06,
+            cx - r * 0.08, cy + r * 1.04);
+        p.cubicTo(cx - r * 0.72, cy + r * 1.02, cx - r * 1.06, cy + r * 0.58,
+            cx - r * 1.04, cy - r * 0.06);
+        p.cubicTo(cx - r * 1.02, cy - r * 0.68, cx - r * 0.52, cy - r * 1.08,
+            cx + r * 0.06, cy - r * 1.06);
+        p.cubicTo(cx + r * 0.68, cy - r * 1.04, cx + r * 1.02, cy - r * 0.6,
+            cx + r, cy);
+        p.close();
+      }),
+    ];
   }
 
   static Path _p(void Function(Path) build) {

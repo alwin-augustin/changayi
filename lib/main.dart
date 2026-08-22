@@ -26,6 +26,7 @@ import 'components/patterns/notification_prime_sheet.dart';
 import 'data/content_sync.dart';
 import 'data/database.dart';
 import 'utils/analytics_service.dart';
+import 'utils/dev_seeder.dart';
 import 'utils/notification_primer.dart';
 import 'utils/notification_service.dart';
 
@@ -66,6 +67,7 @@ Future<void> main() async {
       : FirebaseAnalyticsService(firebaseAnalytics);
 
   final database = AppDatabase();
+  await seedDevData(database);
   final themeController = ThemeController(
     preferences: database.preferencesDao,
     analytics: analytics,

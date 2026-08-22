@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../models/observation.dart';
 import '../../state/app_state.dart';
 import '../../theme/tokens.dart';
 import '../../utils/ml_date.dart';
@@ -13,7 +14,7 @@ import 'share_sheet.dart';
 /// Tap the body to read the full observation in a sheet; the small trash glyph
 /// removes the stone with an undo margin note.
 class SavedCard extends StatelessWidget {
-  final String text;
+  final Observation observation;
 
   /// The date the stone was kept, shown on this card only. It is deliberately
   /// not carried onto the shared slip: a stone saved in March, shared in
@@ -21,7 +22,7 @@ class SavedCard extends StatelessWidget {
   final DateTime? shareDate;
 
   /// Stable seed for this card's hand — its border, its writing and the grain
-  /// of its shared slip. Falls back to [text].
+  /// of its shared slip. Falls back to the observation text.
   final Object? shareSeed;
 
   final VoidCallback? onDelete;
@@ -29,12 +30,14 @@ class SavedCard extends StatelessWidget {
 
   const SavedCard({
     super.key,
-    required this.text,
+    required this.observation,
     this.shareDate,
     this.shareSeed,
     this.onDelete,
     this.onTap,
   });
+
+  String get text => observation.content;
 
   /// The share sheet previews the slip and captures it only when the reader
   /// commits — mounting a ShareCard per list card would rasterise thousands
@@ -42,7 +45,7 @@ class SavedCard extends StatelessWidget {
   void _share(BuildContext context) {
     showShareSheet(
       context: context,
-      text: text,
+      observation: observation,
       seed: shareSeed ?? text,
       analytics: AppStateProvider.of(context).analytics,
     );

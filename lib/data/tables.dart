@@ -9,6 +9,7 @@ class Observations extends Table {
   TextColumn get tags => text().nullable()();
   TextColumn get createdAt => text().named('created_at')();
   TextColumn get updatedAt => text().named('updated_at')();
+  TextColumn get presentation => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

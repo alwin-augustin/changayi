@@ -120,6 +120,18 @@ class AppLocalizationsMl extends AppLocalizations {
   String get noteRemovedSnack => 'കുറിപ്പ് നീക്കം ചെയ്തു';
 
   @override
+  String get timeTrailNotesLabel => 'പഴയ കുറിപ്പുകൾ';
+
+  @override
+  String get timeTrailStonesLabel => 'പഴയ കല്ലുകൾ';
+
+  @override
+  String get timeTrailCloseLabel => 'അടയ്ക്കുക';
+
+  @override
+  String get timeIndexShowMore => 'കൂടുതൽ';
+
+  @override
   String get actionCancel => 'വേണ്ട';
 
   @override
@@ -130,6 +142,9 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get actionClose => 'അടയ്ക്കുക';
+
+  @override
+  String get actionBack => 'തിരികെ പോകുക';
 
   @override
   String get settingsTitle => 'ഞാൻ.';

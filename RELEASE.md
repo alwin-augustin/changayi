@@ -80,3 +80,36 @@ uploading; if you ever lose it, Google can issue you a new upload key while
 keeping users on the same signing certificate (no migration needed).
 
 Without Play App Signing, losing the upload key = losing the app.
+
+# Publishing to Google Play (push to main)
+
+`.github/workflows/deploy-playstore.yml` ships every push to `main` to the
+**production** track: signed AAB → Play Store, with release notes and the
+obfuscation `mapping.txt` attached.
+
+## One-time: GitHub secrets
+
+The keystore secrets are shared with `release.yml`; only the service account
+is new:
+
+- `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`
+  — already configured for tag releases.
+- `PLAY_STORE_SERVICE_ACCOUNT_JSON` — a Play Console **service account key**:
+  1. Play Console → Users & permissions → Invite new user → grant it the
+     *Release to production* permission on this app.
+  2. Create a JSON key for that service account in Google Cloud IAM.
+  3. Paste the full JSON as the secret value.
+
+## Release notes
+
+- `store/release-notes/default.txt` — used when no version-specific note exists.
+- `store/release-notes/<versionCode>.txt` (e.g. `7.txt`) — optional override
+  for a specific release; takes priority over the default.
+
+Keep them under 500 characters (Play's limit). Edit before merging to main.
+
+## Discipline
+
+Bump `version: X.Y.Z+N` in `pubspec.yaml` for every production push —
+Play rejects an upload whose versionCode already exists. The workflow fails
+fast with a clear error if the version line is unparseable.

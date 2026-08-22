@@ -310,6 +310,30 @@ abstract class AppLocalizations {
   /// **'കുറിപ്പ് നീക്കം ചെയ്തു'**
   String get noteRemovedSnack;
 
+  /// Semantic label for the Time Trail button beside the + on the Notes screen.
+  ///
+  /// In ml, this message translates to:
+  /// **'പഴയ കുറിപ്പുകൾ'**
+  String get timeTrailNotesLabel;
+
+  /// Semantic label for the Time Trail button on the Kallukal screen.
+  ///
+  /// In ml, this message translates to:
+  /// **'പഴയ കല്ലുകൾ'**
+  String get timeTrailStonesLabel;
+
+  /// Semantic label for the trail button while the Time Index is open (it shows an x).
+  ///
+  /// In ml, this message translates to:
+  /// **'അടയ്ക്കുക'**
+  String get timeTrailCloseLabel;
+
+  /// Label for the affordance that unfolds more days in an open month trail.
+  ///
+  /// In ml, this message translates to:
+  /// **'കൂടുതൽ'**
+  String get timeIndexShowMore;
+
   /// No description provided for @actionCancel.
   ///
   /// In ml, this message translates to:
@@ -333,6 +357,12 @@ abstract class AppLocalizations {
   /// In ml, this message translates to:
   /// **'അടയ്ക്കുക'**
   String get actionClose;
+
+  /// Semantic label for the back action on a reading sheet opened from the Time Index (returns to the month trail).
+  ///
+  /// In ml, this message translates to:
+  /// **'തിരികെ പോകുക'**
+  String get actionBack;
 
   /// No description provided for @settingsTitle.
   ///

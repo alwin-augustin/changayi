@@ -15,6 +15,10 @@ class AnalyticsEvents {
   static const notificationPermission = 'notification_permission';
   static const contentSync = 'content_sync';
   static const tabSelected = 'tab_selected';
+
+  /// The only Time Index event. Month/day/revisit behaviour is never
+  /// tracked — private navigation must not become an engagement metric.
+  static const timeIndexOpened = 'time_index_opened';
 }
 
 /// Single choke point for analytics so the rest of the app never touches the
@@ -39,6 +43,9 @@ abstract class AnalyticsService {
   void notificationPermission({required bool granted});
   void contentSync({required String result, int? entryCount});
   void tabSelected({required String tab});
+
+  /// [screen] is `notes` or `stones` — which trail was opened.
+  void timeIndexOpened({required String screen});
 }
 
 class FirebaseAnalyticsService extends AnalyticsService {
@@ -115,6 +122,10 @@ class FirebaseAnalyticsService extends AnalyticsService {
   @override
   void tabSelected({required String tab}) =>
       _log(AnalyticsEvents.tabSelected, {'tab': tab});
+
+  @override
+  void timeIndexOpened({required String screen}) =>
+      _log(AnalyticsEvents.timeIndexOpened, {'screen': screen});
 }
 
 /// Default for tests and for runs where Firebase failed to initialise.
@@ -143,4 +154,6 @@ class NoOpAnalyticsService extends AnalyticsService {
   void contentSync({required String result, int? entryCount}) {}
   @override
   void tabSelected({required String tab}) {}
+  @override
+  void timeIndexOpened({required String screen}) {}
 }

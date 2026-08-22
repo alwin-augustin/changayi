@@ -1,90 +1,46 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../models/observation.dart';
+import '../../models/presentation.dart';
+import '../../composition/alignment.dart';
+import '../../composition/resolver.dart';
+import '../../composition/resolved.dart';
+import '../../composition/vocabulary.dart';
+import '../../composition/marks.dart';
 import '../../theme/tokens.dart';
-import '../core/app_hand_icon.dart';
+import '../core/changayi_logo.dart';
 
-/// The two materials a shared observation can be written on. The card no
-/// longer follows the app's four themes — a shared page is either the paper
-/// slip or the charcoal-shaded sheet, nothing else. Charcoal exists so a
-/// night-mode reader (and anyone posting to a dark Story) shares something
-/// that looks like the app they are reading.
 enum ShareMood { paper, charcoal }
 
-/// The shared observation as a physical object: a page cut clean from the
-/// notebook. The slip is rendered off-screen on a fully transparent canvas
-/// and captured to a PNG when the user shares — the paper *is* the image, with
-/// no desk colour behind it. See the design reference at
-/// `design/changayi-share-card-reference.html`.
-///
-/// The edges are straight. A deckled tear reads as craft once and as noise by
-/// the fortieth share; what carries the object across a chat thread is the
-/// grain, the drop shadow and the half-degree tilt, none of which wear out.
-///
-/// The card carries no date. The observations are authored and timeless, and
-/// a date printed on a slip re-shared months later only makes it look stale.
-/// It carries one attribution — the cairn and the wordmark, centred at the
-/// foot — not three.
-///
-/// The card is laid out directly in output pixels and captured at pixelRatio
-/// 1.0, so every measurement below is an exact pixel of the shared image. Its
-/// height follows the observation, but never falls below [_minReadingHeight]
-/// worth of writing space: a three-word observation gets a near-square slip
-/// with the text resting in the middle of it, rather than a letterbox that
-/// looks top-heavy in a feed. Long observations grow the slip into portrait
-/// and are never cut.
 class ShareCard extends StatelessWidget {
-  /// The observation text; embedded line breaks are the authored phrases.
-  /// A phrase longer than the measure wraps rather than being cut off.
-  final String text;
-
-  /// Stable per-observation seed so the grain holds still across recaptures
-  /// of the same observation.
+  final Observation observation;
   final Object seed;
-
-  /// Which sheet the observation is written on.
   final ShareMood mood;
 
-  /// Output width in pixels — the slip plus a transparent margin that keeps
-  /// the sheet bleed, drop shadow and slight rotation inside the capture.
-  /// Height is intrinsic: the slip grows with the observation.
-  static const double width = _sheetWidth + 2 * _margin;
+  static const double outputWidth = 1080.0;
   static const double pixelRatio = 1.0;
 
-  // Sheet geometry.
-  static const double _sheetWidth = 880.0;
-
-  /// How far the sheet extends past the content box, top and bottom. Held at
-  /// the old tear depth so the shared image keeps its established proportions.
+  /// Nominal composition box handed to the resolver. Families inset their
+  /// text column inside this box via their margin tokens.
+  static const double _compositionBox = 800.0;
+  static const double _minColumnWidth = 320.0;
+  static const double _minVMat = 100.0;
+  static const double _maxVMat = 240.0;
+  static const double _minCanvasHeight = 900.0;
   static const double _bleed = 34.0;
-  static const double _margin = 56.0;
-  static const EdgeInsets _sheetPadding = EdgeInsets.fromLTRB(
-    84.0,
-    88.0,
-    84.0,
-    64.0,
-  );
-  static const double _measure =
-      _sheetWidth - 84.0 * 2; // content width inside the slip
+  static const double _footerHeight = 100.0;
+  static const double _accentGap = 40.0;
+  static const double _accentHeight = 20.0;
 
-  /// The writing area the observation is centred in. Everything else on the
-  /// slip is fixed height, so this one number sets the shortest card:
-  /// 2×[_margin] + [_sheetPadding] + this + the footer stack ≈ 990px tall
-  /// against a 992px width — square, the shape that survives both a feed and
-  /// a chat thumbnail. Anything longer pushes the slip into portrait on its
-  /// own.
-  static const double _minReadingHeight = 520.0;
-
-  /// Gap between the writing and the scratch rule, and between the rule and
-  /// the mark. Fixed, because the min height above is measured against them.
-  static const double _footerGap = 40.0;
-  static const double _scratchHeight = 10.0;
+  /// TextPainter metrics can drift a few px from the real glyph layout, so
+  /// the canvas carries a small cushion the fixed gaps can borrow from.
+  static const double _layoutCushion = 12.0;
 
   const ShareCard({
     super.key,
-    required this.text,
+    required this.observation,
     required this.seed,
     this.mood = ShareMood.paper,
   });
@@ -92,65 +48,87 @@ class ShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = _SharePalette.of(mood);
-    final lines = text
+    final meta = observation.presentation ?? PresentationMetadata.fallback;
+    final resolved = resolvePresentation(
+      malayalamText: observation.content,
+      meta: meta,
+      availableWidth: _compositionBox,
+      availableHeight: double.infinity,
+      rendererType: RendererType.share,
+    );
+
+    final lines = observation.content
         .split('\n')
         .map((l) => l.trim())
         .where((l) => l.isNotEmpty)
         .toList(growable: false);
-    final observationStyle = _fittedObservationStyle(lines, palette);
 
-    // Material(transparency) so text styles resolve on their own even when the
-    // off-screen boundary has no Material ancestor (no yellow debug underline).
-    // Nothing paints outside the slip, so the margin captures as transparent
-    // pixels — the shared PNG is the sheet alone.
+    // The resolver owns the composition: column width and vertical mat come
+    // from the family tokens, so every family lays out differently.
+    final columnWidth = resolved.maxWidth.clamp(_minColumnWidth, _compositionBox);
+    final hPadding = (outputWidth - columnWidth) / 2;
+    final vMat = resolved.margins.vertical.clamp(_minVMat, _maxVMat);
+
+    final textHeight = _measureTextHeight(lines, resolved, columnWidth);
+    final hasAccent = resolved.accent != CompositionAccent.none;
+    final accentBlock = hasAccent ? _accentGap + _accentHeight : 0.0;
+    final textBlock = textHeight + accentBlock;
+
+    // Letterhead composition: the text block sits at the family's vertical
+    // position inside the reading area, every leftover pixel goes between
+    // the text and the footer, and the wordmark stays flush on the bottom
+    // mat — the logo anchors the foot of the slip no matter what.
+    final closedContent =
+        textBlock + AppPrinciples.silence + _footerHeight;
+    final canvasHeight =
+        math.max(_minCanvasHeight, closedContent + 2 * vMat + _layoutCushion);
+    final freeSpace = canvasHeight - 2 * vMat - closedContent;
+    final topGap = (freeSpace * resolved.verticalPosition).clamp(0.0, freeSpace);
+    final midGap = freeSpace - topGap;
+
     return Material(
       type: MaterialType.transparency,
-      child: Padding(
-        padding: const EdgeInsets.all(_margin),
-        child: Transform.rotate(
-          angle: -0.5 * math.pi / 180.0,
-          child: SizedBox(
-            width: _sheetWidth,
-            child: CustomPaint(
-              painter: _PaperSlipPainter(
-                seed: seed.hashCode,
-                palette: palette,
-              ),
+      child: Transform.rotate(
+        angle: -0.5 * math.pi / 180.0,
+        child: SizedBox(
+          width: outputWidth,
+          child: CustomPaint(
+            painter: _PaperSlipPainter(
+              canvasHeight: canvasHeight,
+              seed: seed.hashCode,
+              palette: palette,
+            ),
+            child: SizedBox(
+              height: canvasHeight,
               child: Padding(
-                padding: _sheetPadding,
+                padding: EdgeInsets.symmetric(
+                  horizontal: hPadding,
+                  vertical: vMat,
+                ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: crossAxisAlignmentFor(resolved.alignment),
                   children: [
-                    // The writing sits in the middle of its own space, so a
-                    // short observation is centred on the slip instead of
-                    // hanging from the top edge.
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: _minReadingHeight,
+                    SizedBox(height: topGap),
+                    ...lines.map((line) => Text(
+                          line,
+                          textAlign: resolved.alignment,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontHand,
+                            fontSize: resolved.fontSize,
+                            height: resolved.lineHeight,
+                            color: palette.ink,
+                          ),
+                        )),
+                    if (hasAccent) ...[
+                      SizedBox(height: _accentGap),
+                      CompositionAccentWidget(
+                        accent: resolved.accent,
+                        variation: resolved.accentVariation,
+                        color: palette.ink.withAlpha(100),
                       ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final line in lines)
-                              Text(line, style: observationStyle),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppPrinciples.silence),
-                    CustomPaint(
-                      size: const Size(_measure, _scratchHeight),
-                      painter: _ScratchPainter(
-                        seed: seed.hashCode,
-                        color: palette.scratch,
-                      ),
-                    ),
-                    const SizedBox(height: _footerGap),
-                    _Footer(palette: palette),
+                    ],
+                    SizedBox(height: AppPrinciples.silence + midGap),
+                    _Footer(palette: palette, mood: mood),
                   ],
                 ),
               ),
@@ -161,68 +139,41 @@ class ShareCard extends StatelessWidget {
     );
   }
 
-  /// The observation hand at 46px, shrunk uniformly until the longest authored
-  /// phrase fits the measure. Shrinking stops at 34px so the hand stays
-  /// legible; a phrase still wider than the measure at that size wraps instead
-  /// of being cut — the full observation is always shown.
-  TextStyle _fittedObservationStyle(
+  double _measureTextHeight(
     List<String> lines,
-    _SharePalette palette,
+    ResolvedComposition resolved,
+    double maxWidth,
   ) {
-    TextStyle styleAt(double size) => TextStyle(
+    final style = TextStyle(
       fontFamily: AppTypography.fontHand,
-      fontSize: size,
-      height: 1.85,
-      color: palette.ink,
+      fontSize: resolved.fontSize,
+      height: resolved.lineHeight,
     );
 
-    double widthAt(double size) {
-      double widest = 0;
-      for (final line in lines) {
-        final painter = TextPainter(
-          text: TextSpan(text: line, style: styleAt(size)),
-          maxLines: 1,
-          textDirection: ui.TextDirection.ltr,
-        )..layout();
-        widest = math.max(widest, painter.width);
-      }
-      return widest;
-    }
-
-    double size = 46.0;
-    final widest = widthAt(size);
-    if (widest > _measure) {
-      // First guess by ratio, then nudge down for shaping differences.
-      size = math.max(34.0, size * _measure / widest);
-      while (size > 34.0 && widthAt(size) > _measure) {
-        size -= 0.5;
+    double totalHeight = 0;
+    for (int i = 0; i < lines.length; i++) {
+      final tp = TextPainter(
+        text: TextSpan(text: lines[i], style: style),
+        textDirection: TextDirection.ltr,
+        maxLines: null,
+      )..layout(maxWidth: maxWidth);
+      totalHeight += tp.height;
+      if (i < lines.length - 1) {
+        totalHeight += resolved.paragraphSpacing;
       }
     }
-    return styleAt(size);
+    return totalHeight;
   }
+
 }
 
-/// Every colour the slip is made of, for one mood. The card deliberately
-/// ignores the active app theme: a shared page is its own object, and only
-/// these two versions of it exist.
 class _SharePalette {
-  /// The sheet itself.
   final Color sheet;
-
-  /// The observation's hand.
   final Color ink;
-
-  /// The mark at the foot — the cairn, and the wordmark under it.
   final Color mark;
   final Color wordmark;
-
-  /// The pencil rule above the mark.
   final Color scratch;
-
-  /// Speckle colour, at the alpha it is painted with.
   final Color grain;
-
-  /// The shadow the sheet casts on whatever it is pasted onto.
   final Color shadow;
 
   const _SharePalette({
@@ -240,39 +191,32 @@ class _SharePalette {
     ShareMood.charcoal => _charcoal,
   };
 
-  /// Warm notebook stock, graphite hand — the original slip.
   static final _paper = _SharePalette(
     sheet: AppColors.paper100,
     ink: AppColors.ink900,
-    mark: const Color(0xFF625B52), // pencil
+    mark: const Color(0xFF625B52),
     wordmark: AppColors.ink300,
-    scratch: const Color(0xFFD7D0C4), // eraser
+    scratch: const Color(0xFFD7D0C4),
     grain: AppColors.ink900.withValues(alpha: 0.02),
     shadow: const Color(0xFF1D1A17).withValues(alpha: 0.13),
   );
 
-  /// A sheet shaded over with a charcoal stick and written in pale chalk —
-  /// the same material as the app's charcoal theme, not a black card. The
-  /// shadow is heavier: a dark sheet needs more separation from the light
-  /// backgrounds most chat apps paste it onto.
   static final _charcoal = _SharePalette(
     sheet: const Color(0xFF36312B),
     ink: const Color(0xFFF0EBE0),
-    mark: const Color(0xFFA79E90), // chalk
+    mark: const Color(0xFFA79E90),
     wordmark: const Color(0xFF8A8175),
-    scratch: const Color(0xFF564E44), // a smudge, not a rule
+    scratch: const Color(0xFF564E44),
     grain: const Color(0xFFF0EBE0).withValues(alpha: 0.03),
     shadow: const Color(0xFF0C0A08).withValues(alpha: 0.34),
   );
 }
 
-/// The cairn and the wordmark, centred at the foot of the slip — the only
-/// mention of the app on the card. No tagline, no link, no button: one mark,
-/// one name.
 class _Footer extends StatelessWidget {
   final _SharePalette palette;
+  final ShareMood mood;
 
-  const _Footer({required this.palette});
+  const _Footer({required this.palette, required this.mood});
 
   @override
   Widget build(BuildContext context) {
@@ -282,10 +226,13 @@ class _Footer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AppHandIcon(
-            AppHandIconData.cairn,
-            size: 52.0,
-            color: palette.mark,
+          // The stone itself signs the slip — branded green on paper,
+          // pale stone on charcoal.
+          ChangayiLogo(
+            size: 48.0,
+            color: mood == ShareMood.paper
+                ? ChangayiLogoColor.green
+                : ChangayiLogoColor.light,
           ),
           const SizedBox(height: 8.0),
           Text(
@@ -304,9 +251,6 @@ class _Footer extends StatelessWidget {
   }
 }
 
-/// The notebook desk: flat colour with a faint speckled grain. Two octaves of
-/// seeded speckles — sparse soft blotches under a fine dust — stand in for the
-/// reference's fractal-noise texture.
 class _GrainPainter extends CustomPainter {
   final Color color;
   final Color grain;
@@ -349,17 +293,18 @@ class _GrainPainter extends CustomPainter {
       old.color != color || old.grain != grain || old.seed != seed;
 }
 
-/// The paper slip: a clean-cut sheet bleeding past the top and bottom of the
-/// content box, a soft drop shadow, and its own quieter grain. The corner
-/// radius is deliberately tiny — enough to take the bite off a hard pixel
-/// corner, not enough to read as a rounded UI card.
 class _PaperSlipPainter extends CustomPainter {
+  final double canvasHeight;
   final int seed;
   final _SharePalette palette;
 
   static const Radius _corner = Radius.circular(5.0);
 
-  const _PaperSlipPainter({required this.seed, required this.palette});
+  const _PaperSlipPainter({
+    required this.canvasHeight,
+    required this.seed,
+    required this.palette,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -384,9 +329,6 @@ class _PaperSlipPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// The full sheet: straight cuts on all four sides, bleeding [ShareCard._bleed]
-  /// above y=0 and below y=h so the slip keeps the height it had when the
-  /// edges were torn.
   Path _slipPath(Size size) => Path()
     ..addRRect(
       RRect.fromRectAndRadius(
@@ -402,11 +344,9 @@ class _PaperSlipPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PaperSlipPainter old) =>
-      old.seed != seed || old.palette != palette;
+      old.seed != seed || old.palette != palette || old.canvasHeight != canvasHeight;
 }
 
-/// The footer's hairline: one pencil pass with a hand's drift, not a ruled
-/// border.
 class _ScratchPainter extends CustomPainter {
   final int seed;
   final Color color;

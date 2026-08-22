@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
@@ -7,13 +9,20 @@ import '../components/core/app_hand_icon.dart';
 import '../components/core/app_icon_button.dart';
 import '../components/forms/app_text_field.dart';
 import '../components/motion/margin_note.dart';
+import '../components/motion/motion_scope.dart';
 import '../components/motion/reveal.dart';
 import '../components/patterns/hand_underline.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/reading_sheet.dart';
 import '../models/note.dart';
+import '../time_index/time_index_mode.dart';
+import '../time_index/time_trail_button.dart';
+import '../time_index/widgets/time_index_panel.dart';
 import '../utils/ml_date.dart';
 import '../state/app_state.dart';
+
+const int _kNotesInitial = 10;
+const int _kNotesStep = 12;
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -25,6 +34,12 @@ class NotesScreen extends StatefulWidget {
 class _NotesScreenState extends State<NotesScreen> {
   final TextEditingController _draftCtrl = TextEditingController();
   bool _composing = false;
+  bool _indexOpen = false;
+  int _visibleCount = _kNotesInitial;
+
+  void _revealMore() {
+    setState(() => _visibleCount += _kNotesStep);
+  }
 
   @override
   void dispose() {
@@ -32,7 +47,13 @@ class _NotesScreenState extends State<NotesScreen> {
     super.dispose();
   }
 
-  void _open() => setState(() => _composing = true);
+  void _open() {
+    // One focal point per page: the composer replaces the index.
+    setState(() {
+      _indexOpen = false;
+      _composing = true;
+    });
+  }
 
   void _cancel() {
     _draftCtrl.clear();
@@ -88,12 +109,31 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
+  void _toggleTimeIndex() {
+    setState(() => _indexOpen = !_indexOpen);
+    if (_indexOpen) {
+      AppStateProvider.read(context).analytics.timeIndexOpened(screen: 'notes');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
-    final notes = AppStateProvider.of(context).notes;
+    final appState = AppStateProvider.of(context);
+    final notes = appState.notes;
+    final timeIndex = appState.notesTimeIndex;
     final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
+
+    // Primary listing: current month only, paginated like the time trail.
+    final now = DateTime.now();
+    final currentMonthNotes = notes.where((n) {
+      final local = n.createdAt.toLocal();
+      return local.year == now.year && local.month == now.month;
+    }).toList();
+    final shownCount = math.min(_visibleCount, currentMonthNotes.length);
+    final visibleNotes = currentMonthNotes.take(shownCount).toList();
+    final hasMore = shownCount < currentMonthNotes.length;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -115,12 +155,12 @@ class _NotesScreenState extends State<NotesScreen> {
                     l.notesTitle.replaceAll('.', ''),
                     style: AppTypography.title.copyWith(
                       color: theme.text,
-                      fontSize: isTablet ? 36.0 : 28.0,
+                      fontSize: isTablet ? 32.0 : 24.0,
                     ),
                   ),
                   const SizedBox(height: 3.0),
                   HandUnderline(
-                    width: isTablet ? 136.0 : 120.0,
+                    width: isTablet ? 116.0 : 104.0,
                     color: theme.text,
                   ),
                   const SizedBox(height: 8.0),
@@ -134,16 +174,55 @@ class _NotesScreenState extends State<NotesScreen> {
                 ],
               ),
             ),
-            if (!_composing)
+            if (!_composing) ...[
+              TimeTrailButton(
+                isOpen: _indexOpen,
+                mode: TimeIndexMode.notes,
+                openLabel: l.timeTrailNotesLabel,
+                closeLabel: l.timeTrailCloseLabel,
+                onPressed: notes.isEmpty ? null : _toggleTimeIndex,
+              ),
+              const SizedBox(width: 2.0),
               AppIconButton(
                 handIcon: AppHandIconData.plus,
                 size: isTablet ? AppIconButtonSize.lg : AppIconButtonSize.md,
                 variant: AppIconButtonVariant.ghost,
                 onPressed: _open,
               ),
+            ],
           ],
         ),
         SizedBox(height: isTablet ? 28.0 : 22.0),
+
+        // The Time Index unfolds in place — the list settles down beneath it
+        // rather than a page replacing a page.
+        AnimatedSize(
+          duration: context.motion(AppMotion.reading),
+          curve: AppMotion.standard,
+          alignment: Alignment.topCenter,
+          child: _indexOpen && timeIndex.isNotEmpty
+              ? TimeIndexPanel(
+                  years: timeIndex,
+                  mode: TimeIndexMode.notes,
+                  previewFor: (id) {
+                    for (final note in notes) {
+                      if (note.id == id) return note.content;
+                    }
+                    return null;
+                  },
+                  onDaySelected: (day) {
+                    final id = day.entryIds.first;
+                    for (final note in notes) {
+                      if (note.id == id) {
+                        _openNote(note);
+                        return;
+                      }
+                    }
+                  },
+                  onClose: () => setState(() => _indexOpen = false),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
 
         // Composer — only when invited. One animation per interaction:
         // the card arrives with a single Reveal; the space it needs opens
@@ -214,8 +293,8 @@ class _NotesScreenState extends State<NotesScreen> {
               ),
             ),
           )
-        else if (!isTablet)
-          ...notes.map(
+        else if (!_indexOpen && !isTablet)
+          ...visibleNotes.map(
             (note) => Padding(
               padding: const EdgeInsets.only(bottom: 14.0),
               child: Dismissible(
@@ -241,8 +320,8 @@ class _NotesScreenState extends State<NotesScreen> {
               ),
             ),
           )
-        else
-          for (int i = 0; i < notes.length; i += 2)
+        else if (!_indexOpen)
+          for (int i = 0; i < visibleNotes.length; i += 2)
             Padding(
               padding: const EdgeInsets.only(bottom: 18.0),
               child: Row(
@@ -250,7 +329,7 @@ class _NotesScreenState extends State<NotesScreen> {
                 children: [
                   Expanded(
                     child: Dismissible(
-                      key: ValueKey(notes[i].id),
+                      key: ValueKey(visibleNotes[i].id),
                       direction: DismissDirection.endToStart,
                       background: Container(
                         alignment: Alignment.centerRight,
@@ -267,18 +346,18 @@ class _NotesScreenState extends State<NotesScreen> {
                           seed: 57,
                         ),
                       ),
-                      onDismissed: (_) => _deleteNote(notes[i]),
+                      onDismissed: (_) => _deleteNote(visibleNotes[i]),
                       child: _NoteCard(
-                        note: notes[i],
-                        onTap: () => _openNote(notes[i]),
+                        note: visibleNotes[i],
+                        onTap: () => _openNote(visibleNotes[i]),
                       ),
                     ),
                   ),
                   const SizedBox(width: 18.0),
                   Expanded(
-                    child: (i + 1 < notes.length)
+                    child: (i + 1 < visibleNotes.length)
                         ? Dismissible(
-                            key: ValueKey(notes[i + 1].id),
+                            key: ValueKey(visibleNotes[i + 1].id),
                             direction: DismissDirection.endToStart,
                             background: Container(
                               alignment: Alignment.centerRight,
@@ -296,10 +375,10 @@ class _NotesScreenState extends State<NotesScreen> {
                                 seed: 57,
                               ),
                             ),
-                            onDismissed: (_) => _deleteNote(notes[i + 1]),
+                            onDismissed: (_) => _deleteNote(visibleNotes[i + 1]),
                             child: _NoteCard(
-                              note: notes[i + 1],
-                              onTap: () => _openNote(notes[i + 1]),
+                              note: visibleNotes[i + 1],
+                              onTap: () => _openNote(visibleNotes[i + 1]),
                             ),
                           )
                         : const SizedBox.shrink(),
@@ -307,6 +386,28 @@ class _NotesScreenState extends State<NotesScreen> {
                 ],
               ),
             ),
+
+        if (!_indexOpen && !_composing && hasMore)
+          Semantics(
+            button: true,
+            label: l.timeIndexShowMore,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _revealMore,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9.0),
+                child: Center(
+                  child: Text(
+                    l.timeIndexShowMore,
+                    style: AppTypography.hand(
+                      fontSize: 15.0,
+                      height: 1.3,
+                    ).copyWith(color: theme.textMuted),
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

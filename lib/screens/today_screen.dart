@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
+import '../components/core/changayi_logo.dart';
 import '../components/motion/motion_scope.dart';
 import '../components/motion/pencil_stroke_loading.dart';
 import '../components/motion/reveal.dart';
 import '../components/motion/margin_note.dart';
 import '../components/motion/stone_drift.dart';
-import '../components/patterns/typewriter_handwritten_text.dart';
-import '../components/patterns/hand_underline.dart';
 import '../components/patterns/action_bar.dart';
 import '../components/patterns/share_sheet.dart';
+import '../composition/home_renderer.dart';
 import '../state/app_state.dart';
 import '../utils/analytics_service.dart';
 
@@ -64,7 +64,6 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
-    final l = AppLocalizations.of(context)!;
     final appState = AppStateProvider.of(context);
 
     if (appState.errorMessage != null) {
@@ -107,7 +106,6 @@ class _TodayScreenState extends State<TodayScreen> {
     final saved = appState.isCurrentSaved;
     final size = MediaQuery.sizeOf(context);
     final isTablet = size.width >= 600.0;
-    final viewportHeight = size.height;
 
     return Stack(
       children: [
@@ -125,71 +123,24 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Hand-lettered head: wordmark + wobbly underline.
-                    Text(
-                      l.appWordmark,
-                      style: AppTypography.wordmark.copyWith(
-                        color: theme.text,
-                        fontSize: isTablet ? 36.0 : 30.0,
-                      ),
-                    ),
-                    const SizedBox(height: 2.0),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 2.0),
-                      child: HandUnderline(
-                        width: isTablet ? 108.0 : 86.0,
-                        color: theme.text,
-                      ),
+                    // The stone mark is the page's publisher signature. It
+                    // stays small and quiet — the observation is the page.
+                    ChangayiLogo(
+                      size: 26.0,
+                      color: ChangayiLogo.variantFor(context),
                     ),
                     SizedBox(height: isTablet ? 32.0 : 22.0),
 
-                    // The observation — Chilanka, generous. Memory principle:
-                    // it holds 25–35% of the viewport; longer observations
-                    // scale down to fit rather than clip. Reading principle:
-                    // the measure never exceeds ~45 characters.
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight:
-                                viewportHeight * AppPrinciples.observationVhMin,
-                            maxHeight:
-                                viewportHeight * AppPrinciples.observationVhMax,
-                          ),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: isTablet
-                                      ? 720.0
-                                      : AppPrinciples.readingMeasure,
-                                ),
-                                child: TypewriterHandwrittenText(
-                                  text: observation.content,
-                                  seed: observation.date,
-                                  onComplete: () {
-                                    if (!_readingDone.value) {
-                                      _readingDone.value = true;
-                                    }
-                                  },
-                                  style: AppTypography.hand(
-                                    fontSize: isTablet ? 38.0 : 32.0,
-                                    height: 1.55,
-                                  ).copyWith(color: theme.text),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    CompositionRenderer(
+                      observation: observation,
+                      seed: observation.date,
+                      onComplete: () {
+                        if (!_readingDone.value) {
+                          _readingDone.value = true;
+                        }
+                      },
                     ),
 
-                    // Silence principle — nothing crowds an observation. The
-                    // primary action sits a full pause below (72dp rhythm).
                     const SizedBox(height: AppPrinciples.silence),
                     // Pause principle — actions arrive only after reading ends.
                     ValueListenableBuilder<bool>(
@@ -213,7 +164,7 @@ class _TodayScreenState extends State<TodayScreen> {
                                   // paper or charcoal, picture or words.
                                   showShareSheet(
                                     context: context,
-                                    text: observation.content,
+                                    observation: observation,
                                     seed: observation.date,
                                     analytics: widget.analytics,
                                   );

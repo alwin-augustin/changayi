@@ -8,6 +8,8 @@ import '../models/note.dart';
 import '../data/content_sync.dart';
 import '../data/write_queue.dart';
 import '../repositories/app_repository.dart';
+import '../time_index/time_index_builder.dart';
+import '../time_index/time_index_model.dart';
 import '../utils/analytics_service.dart';
 import '../utils/home_widget_service.dart';
 
@@ -27,6 +29,14 @@ class AppStateController extends ChangeNotifier {
 
   bool _isLoading = true;
   String? _errorMessage;
+
+  // Memoized Time Index projections. Rebuilt lazily after any mutation
+  // publishes a new list — grouping over the resident lists is cheap, but
+  // there is no reason to pay it while the trail is closed.
+  List<TimeIndexYear> _notesTimeIndex = const [];
+  bool _notesTimeIndexDirty = true;
+  List<TimeIndexYear> _stonesTimeIndex = const [];
+  bool _stonesTimeIndexDirty = true;
 
   // Cached index of today's observation. Invalidated when the day changes.
   int? _cachedObsIndex;
@@ -64,6 +74,25 @@ class AppStateController extends ChangeNotifier {
   AnalyticsService get analytics => _analytics;
   List<SavedStoneWithObservation> get savedStones => _savedStonesView;
   List<Note> get notes => _notesView;
+
+  /// Past Notes as a year → month → day trail. Derived, never persisted;
+  /// only days containing entries appear.
+  List<TimeIndexYear> get notesTimeIndex {
+    if (_notesTimeIndexDirty) {
+      _notesTimeIndex = TimeIndexBuilder.fromNotes(_notes);
+      _notesTimeIndexDirty = false;
+    }
+    return _notesTimeIndex;
+  }
+
+  /// Same projection for saved Kallukal stones.
+  List<TimeIndexYear> get stonesTimeIndex {
+    if (_stonesTimeIndexDirty) {
+      _stonesTimeIndex = TimeIndexBuilder.fromStones(_savedStones);
+      _stonesTimeIndexDirty = false;
+    }
+    return _stonesTimeIndex;
+  }
 
   Observation? get currentObservation {
     if (_observations.isEmpty) return null;
@@ -206,11 +235,13 @@ class AppStateController extends ChangeNotifier {
 
   void _publishStones() {
     _savedStonesView = UnmodifiableListView(_savedStones);
+    _stonesTimeIndexDirty = true;
     if (!_disposed) notifyListeners();
   }
 
   void _publishNotes() {
     _notesView = UnmodifiableListView(_notes);
+    _notesTimeIndexDirty = true;
     if (!_disposed) notifyListeners();
   }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum AppIconData { share, bookmark, heart, plus, x, trash }
+enum AppIconData { share, bookmark, heart, plus, x, trash, back }
 
 class AppIcon extends StatelessWidget {
   final AppIconData icon;
@@ -69,6 +69,9 @@ class _AppIconPainter extends CustomPainter {
         break;
       case AppIconData.trash:
         _drawTrash(canvas, paint);
+        break;
+      case AppIconData.back:
+        _drawBack(canvas, paint);
         break;
     }
   }
@@ -168,6 +171,12 @@ class _AppIconPainter extends CustomPainter {
     path.arcToPoint(const Offset(16, 4), radius: const Radius.circular(2));
     path.lineTo(16, 6);
     canvas.drawPath(path, paint);
+  }
+
+  void _drawBack(Canvas canvas, Paint paint) {
+    canvas.drawLine(const Offset(19, 12), const Offset(5, 12), paint);
+    canvas.drawLine(const Offset(11, 6), const Offset(5, 12), paint);
+    canvas.drawLine(const Offset(5, 12), const Offset(11, 18), paint);
   }
 
   @override

@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
 import '../components/core/app_card.dart';
 import '../components/core/app_icon.dart';
 import '../components/core/app_hand_icon.dart';
+import '../components/core/changayi_logo.dart';
 import '../components/motion/margin_note.dart';
+import '../components/motion/motion_scope.dart';
 import '../components/motion/reveal.dart';
 import '../components/patterns/hand_underline.dart';
 import '../components/patterns/handwritten_text.dart';
@@ -12,9 +16,36 @@ import '../components/patterns/reading_sheet.dart';
 import '../components/patterns/saved_card.dart';
 import '../models/saved_stone.dart';
 import '../state/app_state.dart';
+import '../time_index/time_index_mode.dart';
+import '../time_index/time_trail_button.dart';
+import '../time_index/widgets/time_index_panel.dart';
 
-class KallukalScreen extends StatelessWidget {
+const int _kKallukalInitial = 10;
+const int _kKallukalStep = 12;
+
+class KallukalScreen extends StatefulWidget {
   const KallukalScreen({super.key});
+
+  @override
+  State<KallukalScreen> createState() => _KallukalScreenState();
+}
+
+class _KallukalScreenState extends State<KallukalScreen> {
+  bool _indexOpen = false;
+  int _visibleCount = _kKallukalInitial;
+
+  void _revealMore() {
+    setState(() => _visibleCount += _kKallukalStep);
+  }
+
+  void _toggleTimeIndex() {
+    setState(() => _indexOpen = !_indexOpen);
+    if (_indexOpen) {
+      AppStateProvider.read(context)
+          .analytics
+          .timeIndexOpened(screen: 'stones');
+    }
+  }
 
   void _remove(BuildContext context, SavedStoneWithObservation stone) {
     final l = AppLocalizations.of(context)!;
@@ -68,8 +99,19 @@ class KallukalScreen extends StatelessWidget {
     final theme = Theme.of(context).app;
     final appState = AppStateProvider.of(context);
     final saved = appState.savedStones;
+    final timeIndex = appState.stonesTimeIndex;
     final l = AppLocalizations.of(context)!;
     final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
+
+    // Primary listing: current month only, paginated like the time trail.
+    final now = DateTime.now();
+    final currentMonthStones = saved.where((s) {
+      final local = s.savedAt.toLocal();
+      return local.year == now.year && local.month == now.month;
+    }).toList();
+    final shownCount = math.min(_visibleCount, currentMonthStones.length);
+    final visibleStones = currentMonthStones.take(shownCount).toList();
+    final hasMore = shownCount < currentMonthStones.length;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -79,33 +121,83 @@ class KallukalScreen extends StatelessWidget {
         36.0,
       ),
       children: [
-        Text(
-          l.stonesTitle.replaceAll('.', ''),
-          style: AppTypography.title.copyWith(
-            color: theme.text,
-            fontSize: isTablet ? 36.0 : 28.0,
-          ),
-        ),
-        const SizedBox(height: 3.0),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 2.0),
-            child: HandUnderline(
-              width: isTablet ? 112.0 : 100.0,
-              color: theme.text,
+        // Editorial header, same shape as Notes — but no `+` here: stones
+        // are gathered on the Today page. Only the trail looks backward.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.stonesTitle.replaceAll('.', ''),
+                    style: AppTypography.title.copyWith(
+                      color: theme.text,
+                      fontSize: isTablet ? 32.0 : 24.0,
+                    ),
+                  ),
+                  const SizedBox(height: 3.0),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 2.0),
+                      child: HandUnderline(
+                        width: isTablet ? 96.0 : 84.0,
+                        color: theme.text,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8.0),
+                  Text(
+                    l.stonesSubtitle,
+                    style: AppTypography.label.copyWith(
+                      color: theme.textMuted,
+                      fontSize: isTablet ? 16.0 : 15.0,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
-        const SizedBox(height: 8.0),
-        Text(
-          l.stonesSubtitle,
-          style: AppTypography.label.copyWith(
-            color: theme.textMuted,
-            fontSize: isTablet ? 16.0 : 15.0,
-          ),
+            if (saved.isNotEmpty)
+              TimeTrailButton(
+                isOpen: _indexOpen,
+                mode: TimeIndexMode.stones,
+                openLabel: l.timeTrailStonesLabel,
+                closeLabel: l.timeTrailCloseLabel,
+                onPressed: _toggleTimeIndex,
+              ),
+          ],
         ),
         SizedBox(height: isTablet ? 28.0 : 22.0),
+
+        AnimatedSize(
+          duration: context.motion(AppMotion.reading),
+          curve: AppMotion.standard,
+          alignment: Alignment.topCenter,
+          child: _indexOpen && timeIndex.isNotEmpty
+              ? TimeIndexPanel(
+                  years: timeIndex,
+                  mode: TimeIndexMode.stones,
+                  previewFor: (id) {
+                    for (final s in saved) {
+                      if (s.id == id) return s.text;
+                    }
+                    return null;
+                  },
+                  onDaySelected: (day) {
+                    final id = day.entryIds.first;
+                    for (final s in saved) {
+                      if (s.id == id) {
+                        _open(context, s);
+                        return;
+                      }
+                    }
+                  },
+                  onClose: () => setState(() => _indexOpen = false),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
 
         AppCard(
           variant: AppCardVariant.quiet,
@@ -162,12 +254,12 @@ class KallukalScreen extends StatelessWidget {
         ),
         SizedBox(height: isTablet ? 24.0 : 18.0),
 
-        if (!isTablet)
-          ...saved.map((s) {
+        if (!_indexOpen && !isTablet)
+          ...visibleStones.map((s) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 14.0),
               child: SavedCard(
-                text: s.text,
+                observation: s.observation,
                 shareDate: s.savedAt,
                 shareSeed: s.id,
                 onTap: () => _open(context, s),
@@ -175,8 +267,8 @@ class KallukalScreen extends StatelessWidget {
               ),
             );
           })
-        else
-          for (int i = 0; i < saved.length; i += 2)
+        else if (!_indexOpen)
+          for (int i = 0; i < visibleStones.length; i += 2)
             Padding(
               padding: const EdgeInsets.only(bottom: 18.0),
               child: Row(
@@ -184,22 +276,22 @@ class KallukalScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SavedCard(
-                      text: saved[i].text,
-                      shareDate: saved[i].savedAt,
-                      shareSeed: saved[i].id,
-                      onTap: () => _open(context, saved[i]),
-                      onDelete: () => _remove(context, saved[i]),
+                      observation: visibleStones[i].observation,
+                      shareDate: visibleStones[i].savedAt,
+                      shareSeed: visibleStones[i].id,
+                      onTap: () => _open(context, visibleStones[i]),
+                      onDelete: () => _remove(context, visibleStones[i]),
                     ),
                   ),
                   const SizedBox(width: 18.0),
                   Expanded(
-                    child: (i + 1 < saved.length)
+                    child: (i + 1 < visibleStones.length)
                         ? SavedCard(
-                            text: saved[i + 1].text,
-                            shareDate: saved[i + 1].savedAt,
-                            shareSeed: saved[i + 1].id,
-                            onTap: () => _open(context, saved[i + 1]),
-                            onDelete: () => _remove(context, saved[i + 1]),
+                            observation: visibleStones[i + 1].observation,
+                            shareDate: visibleStones[i + 1].savedAt,
+                            shareSeed: visibleStones[i + 1].id,
+                            onTap: () => _open(context, visibleStones[i + 1]),
+                            onDelete: () => _remove(context, visibleStones[i + 1]),
                           )
                         : const SizedBox.shrink(),
                   ),
@@ -207,18 +299,51 @@ class KallukalScreen extends StatelessWidget {
               ),
             ),
 
+        if (!_indexOpen && hasMore)
+          Semantics(
+            button: true,
+            label: l.timeIndexShowMore,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _revealMore,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9.0),
+                child: Center(
+                  child: Text(
+                    l.timeIndexShowMore,
+                    style: AppTypography.hand(
+                      fontSize: 15.0,
+                      height: 1.3,
+                    ).copyWith(color: theme.textMuted),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
         if (saved.isEmpty)
           // Empty states fade in slowly with no movement — never "Ta-da!".
+          // The stone itself is the illustration: an empty cairn waiting.
           Reveal(
             shift: 0,
             duration: AppMotion.slow,
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
-              child: Text(
-                l.stonesEmptyState,
-                textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(color: theme.textMuted),
+              child: Column(
+                children: [
+                  ChangayiLogo(
+                    size: 48.0,
+                    color: ChangayiLogo.variantFor(context),
+                  ),
+                  const SizedBox(height: AppPrinciples.silenceMin),
+                  Text(
+                    l.stonesEmptyState,
+                    textAlign: TextAlign.center,
+                    style:
+                        AppTypography.body.copyWith(color: theme.textMuted),
+                  ),
+                ],
               ),
             ),
           ),

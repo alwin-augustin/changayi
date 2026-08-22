@@ -28,6 +28,9 @@ class StoneDao extends DatabaseAccessor<AppDatabase> with _$StoneDaoMixin {
         .go();
   }
 
+  /// Test-data helper: drops every saved stone.
+  Future<void> clear() => delete(savedStones).go();
+
   Future<bool> exists(String observationId) async {
     final row = await (select(savedStones)
           ..where((t) => t.observationId.equals(observationId))
