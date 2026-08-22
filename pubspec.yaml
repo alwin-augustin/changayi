@@ -46,6 +46,8 @@ flutter:
 
   assets:
     - assets/content.json
+    - assets/logo/
+    - assets/icon_foreground_light.png
 
   fonts:
     - family: Chilanka
@@ -61,12 +63,18 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/icon.png"
-  adaptive_icon_background: "#E7E0D1"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#EEE9DD"
   adaptive_icon_foreground: "assets/icon_foreground.png"
 
 flutter_native_splash:
-  color: "#E7E0D1"
+  color: "#EEE9DD"
   image: "assets/icon_foreground.png"
+  # Dark surfaces get the pale stone — same geometry, only the ink changes.
+  color_dark: "#2B2723"
+  image_dark: "assets/icon_foreground_light.png"
   android_12:
-    color: "#E7E0D1"
+    color: "#EEE9DD"
     image: "assets/icon_foreground.png"
+    color_dark: "#2B2723"
+    image_dark: "assets/icon_foreground_light.png"
