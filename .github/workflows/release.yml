@@ -62,7 +62,9 @@ jobs:
         run: |
           {
             echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyPassword=$KEY_PASSWORD"
+            # Falls back to the store password when the JKS uses one shared
+            # password (keytool's "press RETURN" path).
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
             echo "keyAlias=$KEY_ALIAS"
             echo "storeFile=$GITHUB_WORKSPACE/android/keystore/app-upload.jks"
           } > android/key.properties

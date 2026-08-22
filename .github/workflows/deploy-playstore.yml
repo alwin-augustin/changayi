@@ -76,10 +76,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        # KEY_PASSWORD is optional — falls back to KEYSTORE_PASSWORD when the
+        # keystore was created with a single shared password (RETURN at the
+        # keytool prompt).
         run: |
           {
             echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
             echo "keyAlias=$KEY_ALIAS"
             echo "storeFile=$GITHUB_WORKSPACE/android/keystore/app-upload.jks"
           } > android/key.properties
