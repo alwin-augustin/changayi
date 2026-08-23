@@ -91,3 +91,21 @@ Future<void> seedDevData(AppDatabase db) async {
 
   await db.preferencesDao.set(_kSeedFlagKey, now.toUtc().toIso8601String());
 }
+
+/// Removes everything [seedDevData] ever planted.
+///
+/// Release builds of v1.3.x ran the seeder unconditionally, so existing
+/// production installs carry 180 fake notes/stones/observations in their
+/// SQLite file — which survives app updates. This scrubs them by id prefix;
+/// user-created content can never collide with the `seed-` namespace.
+/// Idempotent and cheap enough to run on every release launch.
+Future<void> removeDevSeedData(AppDatabase db) async {
+  // Stones first: saved_stones carries an FK into observations.
+  await db.customStatement(
+      "DELETE FROM saved_stones WHERE observation_id LIKE 'seed-obs-%'");
+  await db.customStatement("DELETE FROM notes WHERE id LIKE 'seed-note-%'");
+  await db
+      .customStatement("DELETE FROM observations WHERE id LIKE 'seed-obs-%'");
+  await db.customStatement(
+      "DELETE FROM preferences WHERE key = 'dev_seed_v4'");
+}

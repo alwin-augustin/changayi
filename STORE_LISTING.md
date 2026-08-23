@@ -74,7 +74,35 @@ one short observation — a sentence to sit with for the day.
 
 Built with care for Malayalam typography (Manjari and Chilanka fonts).
 
-## What's new — 1.3.0 (build 6)
+## What's new — 1.4.0 (build 8)
+
+Play Console caps each language at 500 characters.
+
+### en-US
+
+A quieter way to share.
+
+- Six hand-set card styles: താൾ, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
+- Portrait 4:5 or story 9:16, on paper or charcoal.
+- Preview the real card before anything leaves.
+- Updating clears leftover test rows from older installs.
+
+Everything stays on your device.
+
+### ml-IN
+
+പങ്കിടാൻ പുതിയ ശൈലികൾ.
+
+- ആറ് കാർഡ് രീതികൾ: താൾ, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
+- 4:5 അല്ലെങ്കിൽ 9:16 — കടലാസിലോ കരിയിലോ.
+- അയക്കും മുൻപേ യഥാർത്ഥ കാർഡ് കണ്ടുനോക്കാം.
+
+എല്ലാം നിങ്ങളുടെ ഫോണിൽ തന്നെ.
+
+## What's new — 1.3.1 (build 7)
+
+Dynamic compositions — each observation now picks the card layout that fits
+it best; short lines breathe wider, long reads settle into a taller measure.
 
 Play Console caps each language at 500 characters.
 

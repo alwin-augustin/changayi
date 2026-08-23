@@ -67,10 +67,14 @@ Future<void> main() async {
       : FirebaseAnalyticsService(firebaseAnalytics);
 
   final database = AppDatabase();
-  // Test data is a development convenience — never run it against a real
-  // installation: seeding clears saved stones and plants placeholder rows.
   if (kDebugMode) {
+    // Test data is a development convenience — never run it against a real
+    // installation: seeding clears saved stones and plants placeholder rows.
     await seedDevData(database);
+  } else {
+    // v1.3.x releases shipped the seeder to production; existing installs
+    // still carry its rows. Scrub them on every release launch.
+    await removeDevSeedData(database);
   }
   final themeController = ThemeController(
     preferences: database.preferencesDao,
