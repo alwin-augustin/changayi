@@ -36,10 +36,37 @@ class AppLocalizationsMl extends AppLocalizations {
   String get shareSheetHint => 'എങ്ങനെ പങ്കിടണം?';
 
   @override
-  String get shareMoodPaper => 'കടലാസ്';
+  String get shareStyleLabel => 'ശൈലി';
 
   @override
-  String get shareMoodCharcoal => 'കരി';
+  String get shareFormatLabel => 'ഫോർമാറ്റ്';
+
+  @override
+  String get shareSurfaceLabel => 'കടലാസ്';
+
+  @override
+  String get shareSurfaceLight => 'വെളിച്ചം';
+
+  @override
+  String get shareSurfaceDark => 'ഇരുട്ട്';
+
+  @override
+  String get styleShantham => 'ശാന്തം';
+
+  @override
+  String get styleThaal => 'താൾ';
+
+  @override
+  String get styleKurippu => 'കുറിപ്പ്';
+
+  @override
+  String get styleIdavela => 'ഇടവേള';
+
+  @override
+  String get styleOzhukku => 'ഒഴുക്ക്';
+
+  @override
+  String get styleOrmma => 'ഓർമ്മ';
 
   @override
   String get actionCopyText => 'പകർത്തുക';

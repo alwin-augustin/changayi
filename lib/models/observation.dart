@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../composition/auto_presentation.dart';
 import '../data/database.dart' show ObservationRow;
 import 'presentation.dart';
 
@@ -11,7 +12,7 @@ class Observation {
   final List<String> tags;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final PresentationMetadata? presentation;
+  final PresentationMetadata? _rawPresentation;
 
   const Observation({
     required this.id,
@@ -21,12 +22,18 @@ class Observation {
     required this.tags,
     required this.createdAt,
     required this.updatedAt,
-    this.presentation,
-  });
+    PresentationMetadata? presentation,
+  }) : _rawPresentation = presentation;
 
-  /// Backwards-compatible accessor for legacy call sites that referred to
-  /// the observation's date. Matches the row's primary key.
   String get date => id;
+
+  PresentationMetadata get presentation {
+    return _rawPresentation ??
+        assignPresentation(
+          observation: this,
+          seed: id.hashCode,
+        );
+  }
 
   factory Observation.fromRow(ObservationRow row) {
     final tags = (row.tags ?? '')

@@ -35,10 +35,15 @@ abstract class AnalyticsService {
   void noteDeleted();
   void shareTapped({required String category, required String date});
 
-  /// Fired when the share sheet is actually acted on. [method] is `image` or
-  /// `copy`, [mood] the sheet the card was written on — [shareTapped] only
-  /// says the sheet was opened.
-  void shareCompleted({required String method, required String mood});
+  /// Fired when the share sheet is actually acted on. [method] is `image`
+  /// or `copy`; style/format/surface describe the card that left —
+  /// [shareTapped] only says the sheet was opened.
+  void shareCompleted({
+    required String method,
+    required String style,
+    required String format,
+    required String surface,
+  });
   void themeChanged({required String theme});
   void notificationPermission({required bool granted});
   void contentSync({required String result, int? entryCount});
@@ -98,10 +103,17 @@ class FirebaseAnalyticsService extends AnalyticsService {
       });
 
   @override
-  void shareCompleted({required String method, required String mood}) =>
+  void shareCompleted({
+    required String method,
+    required String style,
+    required String format,
+    required String surface,
+  }) =>
       _log(AnalyticsEvents.shareCompleted, {
         'method': method,
-        'mood': mood,
+        'style': style,
+        'format': format,
+        'surface': surface,
       });
 
   @override
@@ -145,7 +157,12 @@ class NoOpAnalyticsService extends AnalyticsService {
   @override
   void shareTapped({required String category, required String date}) {}
   @override
-  void shareCompleted({required String method, required String mood}) {}
+  void shareCompleted({
+    required String method,
+    required String style,
+    required String format,
+    required String surface,
+  }) {}
   @override
   void themeChanged({required String theme}) {}
   @override

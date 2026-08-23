@@ -1,29 +1,27 @@
 {
-  "@@locale": "ml",
-
   "appWordmark": "ചങ്ങായി",
-
   "tabToday": "ഇന്ന്",
   "tabStones": "കല്ലുകൾ",
   "tabNotes": "കുറിപ്പുകൾ",
   "tabSettings": "ഞാൻ",
-
   "actionSaveStone": "സൂക്ഷിക്കൂ",
   "actionSavedStone": "സൂക്ഷിച്ചു",
   "actionShareStone": "പങ്കിടുക",
-
   "shareSheetHint": "എങ്ങനെ പങ്കിടണം?",
   "@shareSheetHint": {
     "description": "Quiet line above the share preview, before the paper/charcoal choice."
   },
-  "shareMoodPaper": "കടലാസ്",
-  "@shareMoodPaper": {
-    "description": "The warm paper slip — the default sheet a shared observation is written on."
-  },
-  "shareMoodCharcoal": "കരി",
-  "@shareMoodCharcoal": {
-    "description": "The charcoal-shaded sheet, for night readers and dark feeds."
-  },
+  "shareStyleLabel": "ശൈലി",
+  "shareFormatLabel": "ഫോർമാറ്റ്",
+  "shareSurfaceLabel": "കടലാസ്",
+  "shareSurfaceLight": "വെളിച്ചം",
+  "shareSurfaceDark": "ഇരുട്ട്",
+  "styleShantham": "ശാന്തം",
+  "styleThaal": "താൾ",
+  "styleKurippu": "കുറിപ്പ്",
+  "styleIdavela": "ഇടവേള",
+  "styleOzhukku": "ഒഴുക്ക്",
+  "styleOrmma": "ഓർമ്മ",
   "actionCopyText": "പകർത്തുക",
   "@actionCopyText": {
     "description": "Copies the observation as plain text instead of sharing the image."
@@ -32,11 +30,9 @@
   "@shareCopiedNote": {
     "description": "Margin note shown after the observation is copied to the clipboard."
   },
-
   "stonesTitle": "കല്ലുകൾ.",
   "stonesSubtitle": "നീ ശേഖരിച്ചുവെച്ച കല്ലുകൾ.",
   "stonesCountLabel": "കല്ലുകൾ",
-
   "stonesShelf0": "ഇഷ്ടപ്പെട്ടത് കണ്ടുമുട്ടുമ്പോൾ, ഇവിടെ വെക്കാം.",
   "@stonesShelf0": {
     "description": "Line under the stone count. One message per shelf size; the key's number is the tier's lower bound in stones."
@@ -58,13 +54,11 @@
   "@stoneAddedNote": {
     "description": "Margin note shown after saving today's observation as a stone."
   },
-
   "notesTitle": "കുറിപ്പുകൾ.",
   "notesSubtitle": "നിന്റെ ചിന്തകൾ, നിന്റെ വാക്കുകളിൽ.",
   "notesComposeHint": "ഇവിടെ എഴുതൂ…",
   "notesEmptyState": "കുറിപ്പുകൾ ഒന്നുമില്ല",
   "noteRemovedSnack": "കുറിപ്പ് നീക്കം ചെയ്തു",
-
   "timeTrailNotesLabel": "പഴയ കുറിപ്പുകൾ",
   "@timeTrailNotesLabel": {
     "description": "Semantic label for the Time Trail button beside the + on the Notes screen."
@@ -81,7 +75,6 @@
   "@timeIndexShowMore": {
     "description": "Label for the affordance that unfolds more days in an open month trail."
   },
-
   "actionCancel": "വേണ്ട",
   "actionSave": "സൂക്ഷിക്കുക",
   "actionUndo": "തിരികെ കൊണ്ടുവരിക",
@@ -90,7 +83,6 @@
   "@actionBack": {
     "description": "Semantic label for the back action on a reading sheet opened from the Time Index (returns to the month trail)."
   },
-
   "settingsTitle": "ഞാൻ.",
   "settingsSubtitle": "നിനക്കിഷ്ടമുള്ള പോലെ",
   "settingsThemeLabel": "നിറവും വെളിച്ചവും",
@@ -98,16 +90,12 @@
   "themeClay": "കളിമണ്ണ്",
   "themeCotton": "പരുത്തി",
   "themeCharcoal": "കരി",
-
   "aboutAliyaDesc": "ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ",
-
   "aboutAppVersion": "പതിപ്പ്",
   "aboutMenuAbout": "ചങ്ങായിയെക്കുറിച്ച്",
   "aboutMenuPrivacy": "സ്വകാര്യതാ നയം",
-
   "notificationTitle": "ചങ്ങായി",
   "notificationBody": "ഒരു നിമിഷം. വെറുതെ ഇതൊന്നു വായിച്ചു നോക്കൂ.",
-
   "notifPrimeTitle": "നാളെയും കാണാം?",
   "@notifPrimeTitle": {
     "description": "Title of the in-app sheet shown before the OS notification permission dialog."

@@ -1,4 +1,3 @@
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:changayi/composition/resolver.dart';
 import 'package:changayi/composition/resolved.dart';

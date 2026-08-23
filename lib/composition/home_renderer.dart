@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../models/observation.dart';
-import '../models/presentation.dart';
 import '../theme/tokens.dart';
 import 'alignment.dart';
 import 'resolver.dart';
@@ -56,8 +55,7 @@ class _CompositionRendererState extends State<CompositionRenderer> {
 
     _availableHeight = constraints.maxHeight;
 
-    final meta =
-        widget.observation.presentation ?? PresentationMetadata.fallback;
+    final meta = widget.observation.presentation;
 
     return resolvePresentation(
       malayalamText: widget.observation.content,

@@ -27,6 +27,11 @@ class ChangayiLogo extends StatelessWidget {
   /// Only set when the mark is itself a control. Never describe the shape.
   final String? semanticLabel;
 
+  /// Explicit re-ink for the [ChangayiLogoColor.light] variant. When null
+  /// the variant follows the ambient theme; surfaces that must stay
+  /// deterministic outside the widget tree (share cards) pass their own.
+  final Color? tintOverride;
+
   static const String _greenAsset = 'assets/logo/changayi_logo_green.png';
   static const String _charcoalAsset =
       'assets/logo/changayi_logo_charcoal.png';
@@ -36,6 +41,7 @@ class ChangayiLogo extends StatelessWidget {
     this.size = 24.0,
     this.color = ChangayiLogoColor.green,
     this.semanticLabel,
+    this.tintOverride,
   });
 
   /// The quiet default variant for the current surface: branded green on
@@ -60,7 +66,7 @@ class ChangayiLogo extends StatelessWidget {
         // The charcoal master is a flat monochrome fill, so a srcIn tint
         // re-inks it without touching the geometry.
         asset = _charcoalAsset;
-        tint = Theme.of(context).app.text;
+        tint = tintOverride ?? Theme.of(context).app.text;
     }
 
     return Image.asset(
