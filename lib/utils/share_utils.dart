@@ -92,11 +92,14 @@ class ShareUtils {
       if (boundary == null) return false;
 
       final ui.Image image = await boundary.toImage(pixelRatio: pixelRatio);
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      final ByteData? byteData;
+      try {
+        byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      } finally {
+        // Free native GPU memory even if encoding throws.
+        image.dispose();
+      }
       final pngBytes = byteData?.buffer.asUint8List();
-
-      // Dispose the image to free native GPU memory
-      image.dispose();
 
       if (pngBytes == null) return false;
 

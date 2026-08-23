@@ -519,6 +519,12 @@ abstract class AppLocalizations {
   /// In ml, this message translates to:
   /// **'ഇപ്പോൾ വേണ്ട'**
   String get notifPrimeDecline;
+
+  /// Margin note shown when an external link cannot be opened.
+  ///
+  /// In ml, this message translates to:
+  /// **'ലിങ്ക് തുറക്കാനായില്ല.'**
+  String get linkOpenFailedNote;
 }
 
 class _AppLocalizationsDelegate

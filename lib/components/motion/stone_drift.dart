@@ -64,9 +64,16 @@ void driftStoneToCairn(
   overlay.insert(entry);
 }
 
+/// Only one pulse timer at a time: re-triggering during a pulse restarts the
+/// countdown instead of stacking orphaned timers that each flip the notifier.
+Timer? _pulseTimer;
+
 void _pulse(ValueNotifier<bool> pulse) {
-  pulse.value = true;
-  Timer(AppMotion.slow, () => pulse.value = false);
+  _pulseTimer?.cancel();
+  _pulseTimer = Timer(AppMotion.slow, () {
+    _pulseTimer = null;
+    pulse.value = false;
+  });
 }
 
 class _StoneDriftOverlay extends StatefulWidget {

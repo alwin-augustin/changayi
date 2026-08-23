@@ -61,6 +61,14 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // R8 full mode + resource shrinking: smaller APK, dead code and
+            // unused resources stripped. Keep rules in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -71,4 +79,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // WindowCompat for the explicit edge-to-edge opt-in in MainActivity.
+    implementation("androidx.core:core-ktx:1.15.0")
 }

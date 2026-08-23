@@ -6,6 +6,7 @@ import '../../theme/tokens.dart';
 import '../../theme/theme_controller.dart';
 import '../components/core/changayi_logo.dart';
 import '../components/forms/app_segmented_control.dart';
+import '../components/motion/margin_note.dart';
 import '../components/patterns/hand_underline.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -206,18 +207,26 @@ class _SettingsMenuTile extends StatelessWidget {
     required this.url,
   });
 
+  Future<void> _openLink(BuildContext context) async {
+    // No canLaunchUrl gate: on Android 11+ it needs a <queries> entry
+    // and silently reports false for plain https otherwise.
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      showMarginNote(
+        context,
+        text: AppLocalizations.of(context)!.linkOpenFailedNote,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
     return InkWell(
-      onTap: () async {
-        // No canLaunchUrl gate: on Android 11+ it needs a <queries> entry
-        // and silently reports false for plain https otherwise.
-        await launchUrl(
-          Uri.parse(url),
-          mode: LaunchMode.externalApplication,
-        );
-      },
+      onTap: () => _openLink(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 18.0),
         child: Row(

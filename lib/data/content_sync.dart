@@ -49,6 +49,9 @@ class ContentSyncService {
         _client = client,
         _clock = clock ?? DateTime.now;
 
+  /// Releases the HTTP client's sockets. The service is unusable afterwards.
+  void close() => _client.close();
+
   /// One sync attempt. Returns null when throttled (last attempt was less
   /// than [minInterval] ago and [force] is false) so callers can tell
   /// "didn't run" apart from a real not-modified response.

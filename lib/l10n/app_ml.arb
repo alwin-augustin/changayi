@@ -108,5 +108,9 @@
   "notifPrimeDecline": "ഇപ്പോൾ വേണ്ട",
   "@notifPrimeDecline": {
     "description": "Soft decline — no OS dialog fires; the offer returns after a cooldown."
+  },
+  "linkOpenFailedNote": "ലിങ്ക് തുറക്കാനായില്ല.",
+  "@linkOpenFailedNote": {
+    "description": "Margin note shown when an external link cannot be opened."
   }
 }

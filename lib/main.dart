@@ -67,7 +67,11 @@ Future<void> main() async {
       : FirebaseAnalyticsService(firebaseAnalytics);
 
   final database = AppDatabase();
-  await seedDevData(database);
+  // Test data is a development convenience — never run it against a real
+  // installation: seeding clears saved stones and plants placeholder rows.
+  if (kDebugMode) {
+    await seedDevData(database);
+  }
   final themeController = ThemeController(
     preferences: database.preferencesDao,
     analytics: analytics,
@@ -104,17 +108,19 @@ class AppApp extends StatefulWidget {
 class _AppAppState extends State<AppApp> {
   late final AppStateController _appStateController;
   late final NotificationPrimer _notificationPrimer;
+  late final ContentSyncService _syncService;
 
   @override
   void initState() {
     super.initState();
+    _syncService = ContentSyncService(
+      db: widget.database,
+      client: http.Client(),
+      contentUrl: _kContentUrl,
+    );
     _appStateController = AppStateController(
       repository: DriftAppRepository(widget.database),
-      syncService: ContentSyncService(
-        db: widget.database,
-        client: http.Client(),
-        contentUrl: _kContentUrl,
-      ),
+      syncService: _syncService,
       analytics: widget.analytics,
     );
     _notificationPrimer = NotificationPrimer(
@@ -126,6 +132,7 @@ class _AppAppState extends State<AppApp> {
   void dispose() {
     widget.themeController.dispose();
     _appStateController.dispose();
+    _syncService.close();
     widget.database.close();
     super.dispose();
   }

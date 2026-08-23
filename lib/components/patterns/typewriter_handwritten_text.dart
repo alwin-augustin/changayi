@@ -47,7 +47,10 @@ class _TypewriterHandwrittenTextState extends State<TypewriterHandwrittenText>
     with SingleTickerProviderStateMixin {
   /// Texts already written out this app session. A text animates only the
   /// first time it appears; remounts (tab switches, rebuilds) render static.
-  static final Set<String> _playedThisSession = <String>{};
+  ///
+  /// Bounded ([_PlayedTexts]): keys are full texts, so an uncapped set would
+  /// grow for the lifetime of the process.
+  static final _PlayedTexts _playedThisSession = _PlayedTexts();
 
   late AnimationController _controller;
   late int _clusterCount;
@@ -137,5 +140,25 @@ class _TypewriterHandwrittenTextState extends State<TypewriterHandwrittenText>
         );
       },
     );
+  }
+}
+
+/// Insertion-ordered set of played texts, bounded to [_maxEntries]. When the
+/// cap is hit the oldest text is evicted — it will simply animate again if
+/// it is ever shown that far back.
+class _PlayedTexts {
+  static const _maxEntries = 50;
+
+  final Map<String, void> _entries = <String, void>{};
+
+  /// Returns true when [text] was not present before (and is now marked
+  /// played), mirroring `Set.add`.
+  bool add(String text) {
+    if (_entries.containsKey(text)) return false;
+    if (_entries.length >= _maxEntries) {
+      _entries.remove(_entries.keys.first);
+    }
+    _entries[text] = null;
+    return true;
   }
 }

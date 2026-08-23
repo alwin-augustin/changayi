@@ -224,4 +224,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get notifPrimeDecline => 'ഇപ്പോൾ വേണ്ട';
+
+  @override
+  String get linkOpenFailedNote => 'ലിങ്ക് തുറക്കാനായില്ല.';
 }
