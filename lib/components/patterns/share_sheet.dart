@@ -232,33 +232,40 @@ class _ShareSheetState extends State<_ShareSheet> {
                   ),
                   const SizedBox(height: 8.0),
 
-                  // Six live previews of today's observation — the tile is
-                  // the choice; selection stays a quiet hairline.
+                  // Six live previews of today's observation, all visible at
+                  // once — the tile is the choice; selection stays a quiet
+                  // hairline.
                   SizedBox(
                     height: 148.0,
                     child: Semantics(
                       label: l.shareStyleLabel,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: ShareCardStyle.pickerOrder.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 10.0),
-                        itemBuilder: (context, index) {
-                          final style = ShareCardStyle.pickerOrder[index];
-                          final selected = style == _style;
-                          return _StyleTile(
-                            label: styleName(style),
-                            selected: selected,
-                            onTap: () => setState(() => _style = style),
-                            child: IgnorePointer(
-                              child: ShareCardView(
-                                observation: widget.observation,
-                                style: style,
-                                format: ShareCardFormat.portrait4x5,
-                                surface: _surface,
+                      child: Row(
+                        children: [
+                          for (var i = 0;
+                              i < ShareCardStyle.pickerOrder.length;
+                              i++) ...[
+                            if (i > 0) const SizedBox(width: 10.0),
+                            Expanded(
+                              child: _StyleTile(
+                                label:
+                                    styleName(ShareCardStyle.pickerOrder[i]),
+                                selected:
+                                    ShareCardStyle.pickerOrder[i] == _style,
+                                onTap: () => setState(
+                                  () => _style = ShareCardStyle.pickerOrder[i],
+                                ),
+                                child: IgnorePointer(
+                                  child: ShareCardView(
+                                    observation: widget.observation,
+                                    style: ShareCardStyle.pickerOrder[i],
+                                    format: ShareCardFormat.portrait4x5,
+                                    surface: _surface,
+                                  ),
+                                ),
                               ),
                             ),
-                          );
-                        },
+                          ],
+                        ],
                       ),
                     ),
                   ),
@@ -430,6 +437,11 @@ class _StyleTile extends StatelessWidget {
 /// the 44px accessibility minimum via transparent outer padding — the
 /// expanded area is part of this chip alone, so neighbours stay out of
 /// finger reach of each other.
+///
+/// The chip is drawn here rather than delegated to [AppButton]: a disabled
+/// inner button still owns its gesture arena and swallows taps aimed at
+/// this wrapper (regression found on device), so the wrapper owns the one
+/// and only handler.
 class _ToggleChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -443,6 +455,18 @@ class _ToggleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context).app;
+
+    final fg = selected ? theme.textOnInk : theme.text;
+    final box = BoxDecoration(
+      color: selected ? theme.inkFill : Colors.transparent,
+      border: Border.all(
+        color: selected ? theme.inkFill : theme.borderStrong,
+        width: 1.0,
+      ),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+    );
+
     return Semantics(
       selected: selected,
       button: true,
@@ -450,16 +474,17 @@ class _ToggleChip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
         child: Padding(
-          // (44 − 32) / 2 on every side of the sm AppButton's 32px box.
+          // (44 − 32) / 2 on every side of the 32px chip box.
           padding: const EdgeInsets.all(6.0),
-          child: AppButton(
-            label: label,
-            variant:
-                selected ? AppButtonVariant.ink : AppButtonVariant.outline,
-            size: AppButtonSize.sm,
-            // The padded wrapper owns the tap; keep the inner button from
-            // handling it twice.
-            onPressed: null,
+          child: Container(
+            height: 32.0,
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            decoration: box,
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: AppTypography.caption.copyWith(color: fg),
+            ),
           ),
         ),
       ),

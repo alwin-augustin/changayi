@@ -77,14 +77,9 @@ void main() {
   testWidgets('style tiles speak one compact node each', (tester) async {
     await pumpSheet(tester);
 
-    // The ListView builds lazily; sweep across it so every tile mounts at
-    // least once, accumulating what was announced along the way.
-    final seen = <String>{};
-    seen.addAll(announcedStyleNames(tester));
-    await tester.drag(find.byType(ListView).first, const Offset(-300, 0));
-    await tester.pumpAndSettle();
-    seen.addAll(announcedStyleNames(tester));
-
+    // All six tiles render at once in a fixed row — every name must be
+    // announced.
+    final seen = announcedStyleNames(tester);
     expect(seen, containsAll(styleNames.toSet()));
 
     // Every tile node stays compact: role + state + name only — the live
@@ -130,6 +125,39 @@ void main() {
       expect(semantics.first.properties.button, isTrue,
           reason: '$label must speak as a button');
     }
+  });
+
+  testWidgets('a plain center tap flips selection', (tester) async {
+    // Regression: the chip used to delegate its visuals to an inner
+    // AppButton whose own gesture detector won the arena even when
+    // disabled — center taps died in the padding ring only.
+    await pumpSheet(tester);
+
+    bool darkSelected() {
+      final nodes = tester.widgetList<Semantics>(
+        find.ancestor(
+            of: find.text('ഇരുട്ട്'), matching: find.byType(Semantics)),
+      ).where((s) => s.properties.selected != null).toList();
+      return nodes.first.properties.selected!;
+    }
+
+    expect(darkSelected(), isFalse);
+    await tester.tap(find.text('ഇരുട്ട്'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(darkSelected(), isTrue,
+        reason: 'center of the chip must be tappable');
+
+    bool nine16Selected() {
+      final nodes = tester.widgetList<Semantics>(
+        find.ancestor(of: find.text('9:16'), matching: find.byType(Semantics)),
+      ).where((s) => s.properties.selected != null).toList();
+      return nodes.first.properties.selected!;
+    }
+
+    expect(nine16Selected(), isFalse);
+    await tester.tap(find.text('9:16'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(nine16Selected(), isTrue);
   });
 
   testWidgets('expanded target taps through and flips selection',
