@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../models/observation.dart';
-import '../../models/presentation.dart';
 import '../../composition/alignment.dart';
 import '../../composition/resolver.dart';
 import '../../composition/resolved.dart';
@@ -48,7 +47,7 @@ class ShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = _SharePalette.of(mood);
-    final meta = observation.presentation ?? PresentationMetadata.fallback;
+    final meta = observation.presentation;
     final resolved = resolvePresentation(
       malayalamText: observation.content,
       meta: meta,
@@ -345,39 +344,4 @@ class _PaperSlipPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PaperSlipPainter old) =>
       old.seed != seed || old.palette != palette || old.canvasHeight != canvasHeight;
-}
-
-class _ScratchPainter extends CustomPainter {
-  final int seed;
-  final Color color;
-
-  const _ScratchPainter({required this.seed, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rand = math.Random(seed);
-    final phase = rand.nextDouble() * math.pi * 2;
-    final mid = size.height / 2;
-    final path = Path()..moveTo(0, mid);
-    for (double x = 6.0; x <= size.width; x += 6.0) {
-      path.lineTo(
-        x,
-        mid +
-            math.sin(x / 47.0 + phase) * 1.6 +
-            math.sin(x / 13.0 + phase * 2) * 0.7,
-      );
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 2.5,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _ScratchPainter old) =>
-      old.seed != seed || old.color != color;
 }

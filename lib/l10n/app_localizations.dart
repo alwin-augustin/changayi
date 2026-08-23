@@ -148,17 +148,71 @@ abstract class AppLocalizations {
   /// **'എങ്ങനെ പങ്കിടണം?'**
   String get shareSheetHint;
 
-  /// The warm paper slip — the default sheet a shared observation is written on.
+  /// No description provided for @shareStyleLabel.
+  ///
+  /// In ml, this message translates to:
+  /// **'ശൈലി'**
+  String get shareStyleLabel;
+
+  /// No description provided for @shareFormatLabel.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഫോർമാറ്റ്'**
+  String get shareFormatLabel;
+
+  /// No description provided for @shareSurfaceLabel.
   ///
   /// In ml, this message translates to:
   /// **'കടലാസ്'**
-  String get shareMoodPaper;
+  String get shareSurfaceLabel;
 
-  /// The charcoal-shaded sheet, for night readers and dark feeds.
+  /// No description provided for @shareSurfaceLight.
   ///
   /// In ml, this message translates to:
-  /// **'കരി'**
-  String get shareMoodCharcoal;
+  /// **'വെളിച്ചം'**
+  String get shareSurfaceLight;
+
+  /// No description provided for @shareSurfaceDark.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇരുട്ട്'**
+  String get shareSurfaceDark;
+
+  /// No description provided for @styleShantham.
+  ///
+  /// In ml, this message translates to:
+  /// **'ശാന്തം'**
+  String get styleShantham;
+
+  /// No description provided for @styleThaal.
+  ///
+  /// In ml, this message translates to:
+  /// **'താൾ'**
+  String get styleThaal;
+
+  /// No description provided for @styleKurippu.
+  ///
+  /// In ml, this message translates to:
+  /// **'കുറിപ്പ്'**
+  String get styleKurippu;
+
+  /// No description provided for @styleIdavela.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇടവേള'**
+  String get styleIdavela;
+
+  /// No description provided for @styleOzhukku.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഒഴുക്ക്'**
+  String get styleOzhukku;
+
+  /// No description provided for @styleOrmma.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഓർമ്മ'**
+  String get styleOrmma;
 
   /// Copies the observation as plain text instead of sharing the image.
   ///

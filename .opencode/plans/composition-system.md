@@ -1,867 +1,211 @@
-# Changayi Dynamic Observation Composition & Share Card
+# Changayi Share Card System — Precision Implementation Plan
 
-## Implementation Plan
-
-> **Goal:** Replace the current static observation/share-card presentation with a deterministic, content-aware composition system. The observation remains the visual product. Typography, whitespace, line rhythm, and a very small vocabulary of hand-drawn marks create the variation.
-
----
-
-## Architecture
-
-Three clean layers with no cross-contamination:
-
-```
-CONTENT LAYER
-  Observation + PresentationMetadata
-  (family, density, scale, alignment, position, lineSpacing, accent, variation)
-
-COMPOSITION ENGINE (pure Dart, no Flutter widgets)
-  resolvePresentation()
-  → measures real Malayalam text with TextPainter
-  → picks optimal font size for available space
-  → applies variation deterministically
-  → returns ResolvedComposition
-
-RENDERERS
-  Home:    CompositionRenderer widget (replaces FittedBox+ConstrainedBox)
-  Share:   ShareCard widget (1080px wide, intrinsic height)
-  Preview: same ShareCard in a FittedBox
-```
-
-The content says: `{ "family": "quiet", "density": "low", "scale": "large", ... }`
-The renderer decides: fontSize, lineHeight, margins, offsets — not stored in content, never per-pixel coordinates.
+> **Goal:** Replace today's dynamic-height share slip with six curated, user-selectable typographic compositions on fixed canvases (4:5 and 9:16), so a shared Changayi observation reads as *a small handwritten page that escaped the app* — never as a quote template.
+>
+> **Supersedes** the share-card portion of the previous revision of this document (old Phases 4–8). The composition-engine work (old Phases 1–3) is **shipped** and stays untouched.
 
 ---
 
-## Phase 1 — Data Layer (no UI changes)
+## Status: What Already Exists (do not rebuild)
 
-### 1.1 Add `presentation` column to SQLite
+| Shipped | Where |
+|---|---|
+| Per-observation `presentation` metadata, DB v3 migration, sync | `lib/models/presentation.dart`, `lib/data/*` |
+| 12-family home composition engine + resolver + marks | `lib/composition/*` |
+| Home renderer integration | `lib/screens/today_screen.dart`, `lib/composition/home_renderer.dart` |
+| Overlay capture → PNG → native share pipeline, copy-text action | `lib/utils/share_utils.dart` |
+| Chilanka font asset, logo masters (`green`/`charcoal`) | `assets/fonts/`, `assets/logo/`, `lib/components/core/changayi_logo.dart` |
 
-**File: `lib/data/tables.dart`**
+The **home screen keeps using presentation metadata / families / marks exactly as-is.** Share cards stop consuming `presentation`; style choice belongs to the user.
 
-Add a nullable TEXT column:
+## Approved Decisions
 
-```dart
-TextColumn get presentation => text().nullable()();
-```
-
-Run `dart run build_runner build --delete-conflicting-outputs` to regenerate `database.g.dart`. The Drift codegen will produce:
-- `ObservationRow` with a nullable `presentation` field
-- `ObservationsCompanion` with a `Value<String?>` for `presentation`
-
-### 1.2 Create `PresentationMetadata` model
-
-**File: `lib/models/presentation.dart`** (new)
-
-A plain Dart class with `fromJson` / `toJson` and full validation:
-
-```dart
-class PresentationMetadata {
-  final int version;
-  final String family;        // 1 of 12
-  final String density;       // low | medium | high
-  final String scale;         // small | medium | large
-  final String alignment;     // left | centerLeft | center
-  final String position;      // upper | center | lower | inset
-  final String lineSpacing;   // tight | normal | loose | veryLoose
-  final String accent;        // none | rule | shortMark | dot | terracottaWord
-  final int variation;        // 0–3
-
-  const PresentationMetadata({...});
-
-  factory PresentationMetadata.fromJson(Map<String, dynamic>? json) {
-    // Field-by-field validation with safe defaults for any invalid/missing value.
-    // Returns fallback if json is null or completely malformed.
-  }
-
-  Map<String, dynamic> toJson();
-
-  static const fallback = PresentationMetadata(
-    version: 1,
-    family: 'balanced', density: 'medium', scale: 'medium',
-    alignment: 'left', position: 'center',
-    lineSpacing: 'normal', accent: 'none', variation: 0,
-  );
-}
-```
-
-Validation must handle: missing keys, unknown enum values, wrong types, null. Never crash.
-
-### 1.3 Update `Observation` model
-
-**File: `lib/models/observation.dart`**
-
-Add optional field:
-
-```dart
-final PresentationMetadata? presentation;
-```
-
-Update `fromRow()`:
-```dart
-factory Observation.fromRow(ObservationRow row) {
-  // ... existing tag parsing ...
-  final presentation = row.presentation != null
-      ? PresentationMetadata.fromJson(jsonDecode(row.presentation!))
-      : null;
-  return Observation(..., presentation: presentation);
-}
-```
-
-### 1.4 Update database + migration to v3
-
-**File: `lib/data/database.dart`**
-
-Bump `schemaVersion` from `2` → `3`.
-
-```dart
-onUpgrade: (m, from, to) async {
-  if (from < 2) { await _importObservationsFromAssets(); }
-  if (from < 3) {
-    await m.addColumn(observations, observations.presentation);
-    await _backfillPresentationFromAssets();
-  }
-}
-```
-
-**`_importObservationsFromAssets()`** — reads `presentation` from JSON, passes to:
-
-```dart
-b.insert(observations, ObservationsCompanion.insert(
-  id: date,
-  // ... existing fields ...
-  presentation: Value(presentationJson),  // nullable
-), mode: InsertMode.insertOrIgnore);
-```
-
-**`_backfillPresentationFromAssets()`** — reads current `assets/content.json`, for each entry does:
-
-```dart
-await (update(observations)..where((t) => t.id.equals(date))
-    .write(ObservationsCompanion(presentation: Value(presentationJson))));
-```
-
-This ensures existing rows get their presentation data on upgrade without rewriting the observation content.
-
-### 1.5 Update remote content sync
-
-**File: `lib/data/content_sync.dart`**
-
-In `_parse()`:
-- Accept optional `presentation` key in each JSON entry
-- Convert to JSON string: `presentation != null ? jsonEncode(presentation) : null`
-- Pass as `Value(presentationJson)` in `ObservationsCompanion.insert()`
-
-### 1.6 Update `ObservationDao.upsertAll`
-
-**File: `lib/data/daos/observation_dao.dart`**
-
-Add `presentation` to the `DoUpdate` clause:
-
-```dart
-onConflict: DoUpdate((_) => ObservationsCompanion(
-  publishDate: row.publishDate,
-  content: row.content,
-  category: row.category,
-  tags: row.tags,
-  presentation: row.presentation,   // NEW
-  updatedAt: row.updatedAt,
-)),
-```
+1. This file replaces the old plan entirely.
+2. Footer is **logo only** (no "changayi" wordmark), bottom-right, small.
+3. User picks the canvas format: **4:5 (1080×1350)** or **9:16 (1080×1920)**; both live from day one, layout recomputed per format (never scaled).
+4. Surfaces are an **explicit light/dark paper toggle**; any surface combines with any style. Dark paper defaults on when the app theme is dark, but remains switchable.
 
 ---
 
-## Phase 2 — Composition Engine (pure Dart)
+## 1. Non-Negotiables
 
-### 2.1 Vocabulary enums
+- The observation is the hero. No illustrations, icons, decorative marks, borders, badges, gradients, CTA, hashtags, date, category label, quotation marks.
+- Malayalam line breaks are editorial data: `\n` breaks stay breaks; `\n\n` pauses stay pauses. Never reflow into paragraphs, never collapse blank lines (today's card does this — fix it here).
+- Real Chilanka renders all Malayalam via Flutter text layout. No image-generated text.
+- Deterministic output: same (observation, style, format, surface) → identical pixels. Seeded grain only (`seed = observation.id.hashCode`); no randomness elsewhere.
+- Local only: Canvas → PNG → native share sheet. Offline. Generation target < 2 s.
+- Logo: real asset via `ChangayiLogo`, small (~40–48 px at 1080 scale), bottom-right inside footer safe area, approved variant per surface (`green` light / `light` dark). Never stretched, shadowed, or re-tinted beyond approved variants.
 
-**File: `lib/composition/vocabulary.dart`** (new)
+## 2. Architecture — new `lib/share_card/` module
 
-```dart
-enum CompositionFamily {
-  quiet, balanced, dense, open, split, pause,
-  offset, margin, stacked, rule, quietAccent, longRead,
-}
-enum CompositionDensity { low, medium, high }
-enum CompositionScale { small, medium, large }
-enum CompositionAlignment { left, centerLeft, center }
-enum CompositionPosition { upper, center, lower, inset }
-enum CompositionLineSpacing { tight, normal, loose, veryLoose }
-enum CompositionAccent { none, rule, shortMark, dot, terracottaWord }
+```
+lib/share_card/
+├── domain/
+│   ├── share_card_style.dart      enum {shantham, thaal, kurippu, idavela, ozhukku, ormma}
+│   ├── share_card_format.dart     portrait4x5 / story9x16 + dimensions + normalized→px mapping
+│   └── share_card_spec.dart       immutable composition spec
+├── styles/
+│   └── shantham_style.dart … ormma_style.dart   (6 const specs over one base)
+├── rendering/
+│   ├── text_fitter.dart           pure fitting algorithm (TextPainter, Chilanka)
+│   ├── observation_layout.dart    editorial-line model (line vs pause groups) + group placement
+│   ├── paper_painter.dart         flat tone + ultra-subtle seeded grain, full bleed
+│   └── share_card_view.dart       deterministic widget replacing ShareCard
+└── share_style_picker.dart        preview grid embedded in the share sheet
 ```
 
-### 2.2 ResolvedComposition model
+Adapt to repo conventions during implementation rather than treating these exact paths as law.
 
-**File: `lib/composition/resolved.dart`** (new)
+### Palette mapping (verified against `lib/theme/tokens.dart`)
+
+Spec hexes are already app tokens:
+
+```text
+#F8F4ED = AppColors.paper100   #FBFAF7 ≈ AppColors.paper50   #E7E0D1 ≈ AppColors.paper300
+#211D17 = AppColors.ink900     #6E665A = AppColors.ink500
+Dark paper #1A1712 (new const) with dark ink #F8F4ED
+```
+
+One background + one ink per card. Per-style tone assignments are tuned optically — subtle variation between styles, never six different themes.
+
+## 3. Domain Model
 
 ```dart
-enum RendererType { home, share }
+enum ShareCardStyle { shantham, thaal, kurippu, idavela, ozhukku, ormma }
 
-class ResolvedComposition {
-  final CompositionFamily family;
-  final double fontSize;
-  final double lineHeight;
-  final double maxWidth;
+enum ShareCardFormat {
+  portrait4x5(1080, 1350),
+  story9x16(1080, 1920);
+}
+
+class ShareCardSpec {
+  final Color paper;
+  final Color ink;
+  final double hMargin;          // normalized fraction of width
+  final double topMargin;        // normalized fraction of height
+  final double footerSafeArea;   // normalized; logo never enters text zone
   final TextAlign alignment;
-  final EdgeInsets margins;
-  final double verticalPosition;   // 0.0=top to 1.0=bottom
-  final CompositionAccent accent;
-  final int accentVariation;
-  final double paragraphSpacing;
+  final double verticalPosition; // optical placement of the content block
+  final double greetingGapScale; // gap after "ചങ്ങായി," relative to line height
+  final double pauseGap;         // extra space at \n\n boundaries
+  final double minGroupGap, maxGroupGap; // fitting's adjustable range
+  final FontSizeRange sizes;     // per short / medium / long content
+  final double lineHeightMin, lineHeightMax;
+  final OffsetFn? groupOffset;   // subtle per-group x/y offsets (kurippu, ozhukku)
 }
+
+`FontSizeRange` starting values (1080-wide canvas, per spec §21 — validate optically):
+
+```text
+short  (≤ ~2 groups): 68–82 px
+medium:               58–72 px
+long:                 48–62 px
+line-height range:    1.35–1.60
 ```
 
-### 2.3 Family template functions
+## 4. Text Fitting Algorithm (`text_fitter.dart`, pure Dart, unit-tested)
 
-**File: `lib/composition/families.dart`** (new)
+Inputs: canvas size, spec, observation content. Output: `{fontSize, lineHeight, groupOffsets, contentBounds}`.
 
-12 const-style functions, each mapping metadata + variation → `ResolvedComposition`:
+1. Parse content into **editorial groups**: `\n` = line break inside a group; `\n\n` = pause boundary between groups. Groups are atomic layout units (also the unit for ozhukku/kurippu offsets). Preserve every break exactly; trim nothing except trailing whitespace per line.
+2. Classify content length → start at spec's preferred size for that class.
+3. Measure all groups with `TextPainter` (Chilanka, candidate size, column width = width − 2·hMargin·W). If total height + gaps overflow the content zone:
+   1. First compress inter-group gaps toward `minGroupGap` (adjust composition before shrinking type).
+   2. Then step font size down by 2 px and remeasure.
+   3. Stop at the spec minimum. Never below it, never below `lineHeightMin`, never into margins or footer safe area.
+4. Guarantee footer clearance: content zone height = H − topMargin − footerSafeArea before any measurement happens.
+5. Deterministic: no random values anywhere in the pipeline.
+6. Empty/whitespace-only content still yields a valid card (render the greeting line only; log a warning in debug).
 
-| Family | Text size | Position | Line spacing | Accent | Whitespace |
-|---|---|---|---|---|---|
-| `quiet` | large | upper-left | very loose | rule | generous |
-| `balanced` | medium | center | normal | none | comfortable |
-| `dense` | smaller | center | tight | none | reduced |
-| `open` | medium | center | loose | dot | very large empty |
-| `split` | medium | center | normal | none | large pause between paras |
-| `pause` | medium | upper | very loose | none | huge whitespace |
-| `offset` | medium | center-left inset | normal | none | asymmetrical |
-| `margin` | medium | left-biased | normal | rule | large opposing whitespace |
-| `stacked` | medium | center | normal | none | strong line rhythm |
-| `rule` | medium | center | normal | shortRule | comfortable |
-| `quietAccent` | large | upper-left | loose | terracottaDot | generous |
-| `longRead` | scale* | center | tight/normal | none | minimal, text-focused |
-
-*Scale for `longRead`: starts at `medium` but adjusts down via the resolver if text is very long.
-
-`variation` (0–3) adjusts within each family: vertical position nudged ±8px, horizontal inset ±4px, accent mark variant selected, paragraph spacing ±2px.
-
-### 2.4 Composition resolver
-
-**File: `lib/composition/resolver.dart`** (new)
+## 5. Renderer Contract
 
 ```dart
-ResolvedComposition resolvePresentation({
-  required String malayalamText,
-  required PresentationMetadata meta,
-  required double availableWidth,
-  required double availableHeight,
-  required RendererType rendererType,
-});
-```
-
-**Text measurement algorithm** — this is how we solve the clipping problem:
-
-```
-1. Start with fontSize suggested by family + scale mapping
-2. Create a base ResolvedComposition from the family template
-3. Measure real text with TextPainter:
-     TextPainter(
-       text: TextSpan(text: malayalamText, style: TextStyle(
-         fontFamily: 'Chilanka',
-         fontSize: composed.fontSize,
-         height: composed.lineHeight,
-       )),
-       textDirection: TextDirection.ltr,
-       maxLines: null,   // measure all
-     )..layout(maxWidth: composed.maxWidth)
-4. If measured height <= availableHeight → use this composition
-5. If measured height > availableHeight:
-     - Step down fontSize by 2px
-     - Remeasure
-     - Repeat until text fits or minimum is reached
-   Minimum font size:
-     - Home renderer: 18px  (with tighter line height)
-     - Share renderer: 24px (canvas grows; no clipping concern in practice)
-6. If minimum still doesn't fit (Home only):
-     - Return composition with minimum size + overflowAllowed flag
-     - Home renderer wraps in scrollable area
-7. For Share renderer: height is always content-driven → measured height + padding = canvas height
-```
-
-### 2.5 Design tokens for composition
-
-These map the abstract vocabulary to concrete values:
-
-```dart
-// Font size by family + scale
-static double fontSizeFor(CompositionFamily f, CompositionScale s) => switch (s) {
-  CompositionScale.small  => familyBaseSize(f) - 6,
-  CompositionScale.medium => familyBaseSize(f),
-  CompositionScale.large  => familyBaseSize(f) + 6,
-};
-
-// Line height by spacing
-static double lineHeightFor(CompositionLineSpacing s) => switch (s) {
-  CompositionLineSpacing.tight      => 1.4,
-  CompositionLineSpacing.normal     => 1.55,
-  CompositionLineSpacing.loose      => 1.75,
-  CompositionLineSpacing.veryLoose  => 2.0,
-};
-```
-
-### 2.6 Unit tests
-
-**File: `test/composition/resolver_test.dart`** (new)
-
-Coverage:
-- Each family resolves to non-null, valid `ResolvedComposition`
-- Determinism: same (text, meta, availableSize) returns identical result
-- Fallback: `null` metadata → `balanced` family, all defaults
-- Fallback: unknown enum value → fallback specific field only
-- Text measurement: "ച" (1 char) → large font
-- Text measurement: long 200-char Malayalam → smaller font
-- Text measurement: single very long unbroken Malayalam word (30+ chars) → maxWidth respected, wraps correctly
-- Edge case: empty text → still returns valid composition (no crash)
-- Variation: 0/1/2/3 produce distinct but similar results
-- Share renderer: availableHeight is always sufficient (canvas grows)
-
----
-
-## Phase 3 — Home Screen Integration
-
-### 3.1 Build `CompositionRenderer` widget
-
-**File: `lib/composition/home_renderer.dart`** (new)
-
-```dart
-class CompositionRenderer extends StatefulWidget {
+class ShareCardView extends StatelessWidget {
   final Observation observation;
-  final Object seed;
-  final VoidCallback onComplete;
-
-  const CompositionRenderer({...});
-  @override
-  State<CompositionRenderer> createState() => _CompositionRendererState();
+  final ShareCardStyle style;
+  final ShareCardFormat format; // layout recomputed, never scaled
+  final bool darkPaper;
 }
 ```
 
-Internal `build()`:
+- Full-bleed flat paper via `CustomPaint` (`paper_painter.dart`): tone fill + grain at ~the current alpha levels (≤0.03) so it reads as *paper*, not a texture effect. No rounded corners, no drop shadow, no −0.5° tilt — those die with `_PaperSlipPainter`.
+- Greeting "ചങ്ങായി," is the content's first line (verify all `assets/content.json` entries carry it; renderer adds nothing if absent). Same font/size family as the observation — part of the note's voice, not a heading.
+- Footer: `ChangayiLogo` alone, bottom-right, anchored inside footerSafeArea on all six styles.
+- The same widget renders previews (scaled via `FittedBox`) and the exported image — what you preview is what you share.
 
-```dart
-@override
-Widget build(BuildContext context) {
-  final theme = Theme.of(context).app;
-  final size = MediaQuery.sizeOf(context);
-  final isTablet = size.width >= 600;
+## 6. Six Style Compositions (one base system)
 
-  // Calculate available space
-  final headerHeight = /* wordmark + underline + spacing ≈ 70 phone / 100 tablet */;
-  final footerHeight = /* silence(72) + actionBar(48) + padding(28) ≈ 148 */;
-  final safeInsets = MediaQuery.paddingOf(context);
-  final availableHeight = size.height - headerHeight - footerHeight
-      - safeInsets.top - safeInsets.bottom;
-  final availableWidth = (isTablet ? 720.0 : AppPrinciples.readingMeasure)
-      - AppSpacing.gutter * 2;
+| Style | Paper (light) | Alignment | Content block | Character |
+|---|---|---|---|---|
+| താൾ `thaal` | paper100 | left editorial | greeting → gap → observation → large breath → footer | canonical, built first |
+| ശാന്തം `shantham` | paper50 | gently offset / centered | ≤40% of vertical space, largest margins | quiet, sparse |
+| കുറിപ്പ് `kurippu` | paper300-ish | left, intimate margins | subtle deterministic vertical-rhythm drift per group | personal note |
+| ഇടവേള `idavela` | paper50 | visually isolated | 20–35% of canvas; emptiness is intentional — do not fill | pause |
+| ഒഴുക്ക് `ozhukku` | paper100 | asymmetric left | small per-group x-offsets creating downward flow; groups atomic | movement |
+| ഓർമ്മ `ormma` | warmest (~paper300) | left editorial | softer ink contrast, slower rhythm | remembered page |
 
-  // Resolve
-  final meta = observation.presentation ?? PresentationMetadata.fallback;
-  final resolved = resolvePresentation(
-    malayalamText: observation.content,
-    meta: meta,
-    availableWidth: availableWidth,
-    availableHeight: availableHeight,
-    rendererType: RendererType.home,
-  );
+All six share typography, paper system, footer position, and fitting rules — they differ only through spec values. Dark surface overrides: paper #1A1712, ink #F8F4ED, logo variant `light`.
 
-  // Render
-  return Align(
-    alignment: Alignment.centerLeft,
-    child: Padding(
-      padding: resolved.margins + EdgeInsets.only(
-        top: resolved.verticalPosition * availableHeight * 0.3,
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: resolved.maxWidth),
-        child: TypewriterHandwrittenText(
-          text: observation.content,
-          seed: observation.date,
-          onComplete: onComplete,
-          style: AppTypography.hand(
-            fontSize: resolved.fontSize,
-            height: resolved.lineHeight,
-          ).copyWith(color: theme.text),
-          textAlign: resolved.alignment,
-        ),
-      ),
-    ),
-  );
-}
-```
+## 7. Share Sheet UI Rewrite (`lib/components/patterns/share_sheet.dart`)
 
-### 3.2 Modify `TodayScreen`
+Keep: paper-sheet chrome, close button, hint line, copy-text + share actions, `showPaperSheet` Lift verb, analytics events (extend with `style`/`format`/`surface` params).
 
-**File: `lib/screens/today_screen.dart`**
+Replace:
 
-Replace lines 150–189 (the `Expanded` observation block) with:
+- `ShareMood` row → three compact controls in the existing restrained idiom (`_MoodChoice`-style ink-fill selection):
+  1. **Format toggle** — 4:5 / 9:16
+  2. **Surface toggle** — light / dark paper
+  3. **Style picker** — six live previews of *today's actual observation* rendered by `ShareCardView` in a `FittedBox`, labeled with exact Malayalam names from l10n.
+- Selected state: hairline outline / ink fill only — no bright borders or big checkmarks; `Semantics(selected:)` plus accessible labels per control.
+- No free-form editing (font, size, color, margins) — six curated moods, Changayi handles design.
+- Export path unchanged: `ShareUtils.shareBuiltWidget(context, RepaintBoundary(ShareCardView(...)))` → PNG → temp file → native sheet; card is laid out in output pixels so `pixelRatio: 1.0` captures exactly.
 
-```dart
-Expanded(
-  child: CompositionRenderer(
-    observation: observation,
-    seed: observation.date,
-    onComplete: () {
-      if (!_readingDone.value) _readingDone.value = true;
-    },
-  ),
-),
-```
+## 8. l10n
 
-**Removed code:**
-- `FittedBox(BoxFit.scaleDown)` — uniform scaling made long text tiny
-- `ConstrainedBox(minHeight: 25%vh, maxHeight: 35%vh)` — hard clamp caused clipping
-- `ConstrainedBox(maxWidth: 560/720)` — now handled by composition engine
-- `AppTypography.hand(fontSize: 32/38, height: 1.55)` — now from composition
+In `lib/l10n/app_ml.arb`: remove `shareMoodPaper` / `shareMoodCharcoal`; add six style names (ശാന്തം താൾ കുറിപ്പ് ഇടവേള ഒഴുക്ക് ഓർമ്മ), format labels, surface labels, and accessibility descriptions. English identifiers stay internal (`shantham`…`ormma`) — never shown as primary UI text.
 
-**Kept unchanged:**
-- Header (wordmark + HandUnderline)
-- Silence gap (72dp)
-- ActionBar with fade-in animation
-- Bookmark + Share logic
-- Analytics tracking
-- Tablet layout detection
+## 9. Tests & QA
 
----
+Extend `test/components/share_card_render_test.dart` (font loading + env-var PNG writer already exist):
 
-## Phase 4 — Share Card Renderer
+- All 12 combos (6 styles × 2 formats) × both surfaces render at exact pixel dimensions.
+- Determinism: two captures of the same input byte-compare equal.
+- Edge cases: empty content, ~200-char single Malayalam word (wrap respected), punctuation/chillu-heavy lines, content missing greeting prefix.
+- Footer clearance: assert no text pixels enter footerSafeArea (bounds check from fitter output).
 
-### 4.1 Design decisions
+New `test/share_card/text_fitter_test.dart`: break/pause preservation, min-size floor, gap-compression-before-shrink order, determinism.
 
-| Decision | Value |
-|---|---|
-| Canvas width | **1080 px** (portrait, WhatsApp-optimized) |
-| Canvas height | **Dynamic** — measured content height + padding + footer |
-| Date on card | **No** — preserve current design (observations are timeless) |
-| Terracotta word accent | **Skipped** for MVP — enum value exists but never assigned |
-| Card structure | Paper slip with grain + drop shadow + 0.5° tilt (existing) |
-| Footer | Cairn icon + "changayi" wordmark, centered (existing) |
-| Paper treatment | Existing `_PaperSlipPainter` + `_GrainPainter`, reused |
+Picker widget test: six labels render, selection state + semantics toggle correctly.
 
-### 4.2 Rewrite `ShareCard`
+Visual QA matrix (manual, before release): 30+ observations spanning all categories and length classes × 6 styles × 2 formats, checked against the spec's §49 checklist (typography / composition / branding / philosophy / material). Commit golden PNGs for the 12 style×format combos into a `goldens/` directory for future regression diffs. Measure generation time on a profile build (<2 s budget).
 
-**File: `lib/components/patterns/share_card.dart`** (major rewrite)
+## 10. Cleanup (after new system passes QA)
 
-```dart
-class ShareCard extends StatelessWidget {
-  final Observation observation;    // was: String text
-  final Object seed;
-  final ShareMood mood;
+Delete from share path:
 
-  static const double outputWidth = 1080.0;
-  // Height is intrinsic — determined during layout from composition + content
+- `ShareMood` enum + `_SharePalette` mood switch (replaced by spec-driven palette)
+- `_PaperSlipPainter`, shadow/tilt/rounded-corner code, `_Footer` wordmark block
+- `CompositionAccentWidget` usage + dynamic-height math in `share_card.dart`
+- Old `outputWidth`-only sizing constants superseded by format dims
 
-  // Share-optimized available space
-  static const double _contentWidth = 800.0;    // 1080 - 2 × 140 margins
-  static const double _hPadding = 140.0;
-  static const double _vPadding = 120.0;
-  static const double _minCanvasHeight = 900.0;
+Keep untouched: marks library, composition engine, resolver, home renderer, presentation metadata stack (home-only consumers now).
 
-  const ShareCard({...});
-}
-```
+## 11. Phases (execution order)
 
-Internal `build()`:
-
-```dart
-@override
-Widget build(BuildContext context) {
-  final palette = _SharePalette.of(mood);
-  final meta = observation.presentation ?? PresentationMetadata.fallback;
-  final resolved = resolvePresentation(
-    malayalamText: observation.content,
-    meta: meta,
-    availableWidth: _contentWidth,
-    availableHeight: double.infinity,  // share card grows to fit
-    rendererType: RendererType.share,
-  );
-
-  // Measure text at resolved font size using TextPainter
-  final lines = observation.content.split('\n')
-      .where((l) => l.trim().isNotEmpty)
-      .toList();
-  final textPainter = /* TextPainter with resolved fontSize + lineHeight */;
-  final textHeight = textPainter.height;
-  final canvasHeight = max(_minCanvasHeight,
-      textHeight + 2 * _vPadding + _footerHeight);
-
-  return Material(
-    type: MaterialType.transparency,
-    child: Padding(
-      padding: const EdgeInsets.all(56),
-      child: Transform.rotate(angle: -0.5 * pi / 180),
-      child: SizedBox(
-        width: outputWidth,
-        child: CustomPaint(
-          painter: _PaperSlipPainter(...),
-          child: SizedBox(
-            height: canvasHeight,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: _hPadding, vertical: _vPadding,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: resolved.alignment.toCrossAxisAlignment(),
-                children: [
-                  ...lines.map((line) => Text(line, style: TextStyle(
-                    fontFamily: AppTypography.fontHand,
-                    fontSize: resolved.fontSize,
-                    height: resolved.lineHeight,
-                    color: palette.ink,
-                  ))),
-                  if (resolved.accent != CompositionAccent.none)
-                    _accentWidget(resolved, palette),
-                  _Footer(palette: palette),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-```
-
-### 4.3 Hand-drawn mark library
-
-**File: `lib/composition/marks.dart`** (new)
-
-```dart
-/// Small vocabulary of hand-drawn editorial marks.
-/// Each has subtle deterministic variants seeded by the variation integer.
-class CompositionMarks {
-  /// A short pencil rule with hand wobble. 3 variants (0-2).
-  static CustomPainter shortRule(int variation, Color color);
-
-  /// A longer rule for wider compositions. 3 variants.
-  static CustomPainter longRule(int variation, Color color);
-
-  /// A single small ink dot.
-  static CustomPainter inkDot(Color color);
-
-  /// A tiny abstract ink mark. 3 variants.
-  static CustomPainter smallInkMark(int variation, Color color);
-
-  /// A very small terracotta-toned mark (for quietAccent family).
-  /// 3 variants. Uses clay500.
-  static CustomPainter tinyTerracottaMark(int variation);
-}
-```
-
-Each `CustomPainter` uses `Random(variation)` for seeded wobble. Reuses the existing `HandWobble` pattern from `hand_underline.dart`. Variations are extremely subtle — a 2-3px drift in a few control points.
-
-### 4.4 Update share flow
-
-**File: `lib/components/patterns/share_sheet.dart`**
-
-Change `showShareSheet()` signature from:
-
-```dart
-// OLD
-Future<void> showShareSheet({
-  required String text,
-  required Object seed,
-  ...
-})
-```
-
-To:
-
-```dart
-// NEW
-Future<void> showShareSheet({
-  required Observation observation,
-  required Object seed,
-  ...
-})
-```
-
-Update internal calls:
-- `ShareCard(text: ..., seed: ...)` → `ShareCard(observation: ..., seed: ...)`
-
-Update the caller in `today_screen.dart`:
-
-```dart
-// OLD:
-showShareSheet(context: context, text: observation.content, seed: observation.date, ...)
-
-// NEW:
-showShareSheet(context: context, observation: observation, seed: observation.date, ...)
-```
-
-### 4.5 Extend share card tests
-
-**File: `test/components/share_card_render_test.dart`**
-
-Add test groups:
-
-```dart
-group('composition families', () {
-  for (final family in CompositionFamily.values) {
-    testWidgets('$family renders without clipping', (tester) async {
-      final img = await capture(tester, observationWithPresentation(family));
-      expect(img.width, equals(1080));
-      // Verify no text overflow
-    });
-  }
-});
-
-group('dynamic height', () {
-  testWidgets('short observation produces near-square card', ...);
-  testWidgets('long observation produces tall portrait card', ...);
-});
-
-group('deterministic output', () {
-  testWidgets('same input produces identical pixels', ...);
-});
-
-group('fallback', () {
-  testWidgets('null presentation renders balanced family', ...);
-});
-```
-
----
-
-## Phase 5 — AI Classification & Content Migration
-
-### 5.1 Pilot: 20 representative observations
-
-Select observations covering:
-- 1-line (e.g., `"date": "2026-07-20"` — single sentence)
-- 2-line with `\n\n` pauses (e.g., `"date": "2026-07-26"`)
-- Multi-paragraph (e.g., `"date": "2026-07-19"` — 4 lines)
-- Long single sentence (e.g., `"date": "2026-07-22"` — 30+ words)
-- Short 3-word observations
-- Each category: notice, perspective, relief
-- Observations with long Malayalam words (compound characters)
-- Punctuation-heavy (chandrakkala, chillu combinations)
-
-For each, classify using the approved vocabulary. The prompt is:
-
-> Given this Changayi observation and the approved composition vocabulary, choose the most appropriate presentation metadata. Do not rewrite, summarize, interpret, or decorate the observation. Return only valid JSON.
-
-```json
-{
-  "family": "<one of 12>",
-  "density": "low|medium|high",
-  "scale": "small|medium|large",
-  "alignment": "left|centerLeft|center",
-  "position": "upper|center|lower|inset",
-  "lineSpacing": "tight|normal|loose|veryLoose",
-  "accent": "none|rule|shortMark|dot|terracottaWord",
-  "variation": 0-3
-}
-```
-
-After classifying the 20: render Home + Share for each. Review visually. Tune family template constants (`fontSizeFor`, margins, spacing) based on what looks right.
-
-### 5.2 Full 365 migration
-
-Process in batches of 30 (12 batches for 365 entries):
-1. Read 30 observation entries
-2. Classify each with AI
-3. Validate all returned JSON (field existence, enum membership, types)
-4. Append `presentation` field to each entry
-5. Write batch back, continue to next
-
-Generate final `assets/content.json` with all 365 entries having `presentation`.
-
-Validation report:
-```
-total: 365
-valid with presentation: 365
-fallback applied: 0
-unknown enums replaced: 0
-missing/invalid JSON: 0
-```
-
-Diff original vs new `content.json`: confirm only `presentation` field was added, no observation text changed.
-
-### 5.3 Persist to database
-
-For bundled content: the new `assets/content.json` ships with the app. On fresh install → `_importObservationsFromAssets()` includes presentation. On upgrade from v2 → `_backfillPresentationFromAssets()` updates existing rows.
-
-For remotely synced content: the hosted `content.json` at `changayiapp.web.app` will include `presentation` fields. `ContentSyncService._parse()` already handles them (Phase 1.5).
-
----
-
-## Phase 6 — Database Migration Execution
-
-### 6.1 Code changes
-
-Already detailed in Phase 1.4. Summary:
-- `schemaVersion` bump: 2 → 3
-- `onUpgrade`: add column + backfill from assets
-- `_importObservationsFromAssets`: include `presentation` Value
-- `_backfillPresentationFromAssets`: new method
-
-### 6.2 Generated code
-
-Run: `dart run build_runner build --delete-conflicting-outputs`
-
-This regenerates `database.g.dart` with:
-- `ObservationRow.presentation` (nullable String)
-- `ObservationsCompanion.presentation` (Value<String?>)
-
-### 6.3 Test migration
-
-Extend `test/data/database_test.dart`:
-
-```dart
-test('v2 to v3 adds presentation column', () async {
-  // Create v2 DB without presentation
-  // Upgrade to v3
-  // Verify column exists and existing observations have presentation populated
-});
-
-test('asset import includes presentation', () async {
-  // Fresh install
-  // Query observation with presentation
-  // Verify PresentationMetadata parses correctly
-});
-```
-
----
-
-## Phase 7 — Full QA
-
-### 7.1 Automated checks
-
-| Test | What it verifies |
-|---|---|
-| `presentation_test.dart` | `fromJson` accepts valid, rejects invalid, applies fallback |
-| `resolver_test.dart` | Each family → valid composition, determinism, text measurement |
-| `share_card_render_test.dart` | Each family renders at 1080×N, no clipping, deterministic |
-| `widget_test.dart` | Home screen renders with composition renderer |
-| `database_test.dart` | v2→v3 migration, asset import with presentation |
-| `network_allowlist_test.dart` | No new network imports introduced |
-
-### 7.2 Visual QA checklist
-
-Render 30 observations across families side by side and verify:
-
-- [ ] Observation remains the focal point in every composition
-- [ ] Whitespace feels intentional, not random
-- [ ] Variation is subtle — same family + different variation feels like the same "edition"
-- [ ] No two observations look template-identical unless they're in the same family + variation
-- [ ] No Malayalam text is clipped, truncated, or overflowed
-- [ ] Long observations are readable (not shrunken to illegibility)
-- [ ] Short observations have generous breathing room
-- [ ] The result looks like "30 pages from the same small Malayalam book"
-- [ ] It does NOT look like "30 Canva templates"
-- [ ] The share card is worth keeping even without knowing the app
-
-### 7.3 Accessibility
-
-- [ ] Large text accessibility scaling (1.5×): text re-measures and fits or scrolls
-- [ ] Screen reader reads observation content in correct order
-- [ ] High contrast is maintained within existing theme tokens
-- [ ] No text is clipped to preserve visual layout
-
-### 7.4 Platform checks
-
-- [ ] Android: share to WhatsApp, image renders correctly
-- [ ] iOS: share to WhatsApp, image renders correctly
-- [ ] Tablet: wider measure, composition adjusts to 720px max width
-- [ ] Phone (small): 375px screen, composition handles narrow width
-- [ ] Offline: sharing works without network
-
----
-
-## Phase 8 — Cleanup
-
-After the new renderer passes QA, remove dead code:
-
-**`lib/screens/today_screen.dart`:**
-- Remove old `FittedBox(BoxFit.scaleDown)` + `ConstrainedBox` statically-sized approach
-- Remove hardcoded `fontSize: 32/38, height: 1.55`
-- Remove `AppPrinciples.observationVhMin/Max` if no longer referenced (check before removing)
-
-**`lib/components/patterns/share_card.dart`:**
-- Remove old `_fittedObservationStyle()` method (the auto-shrink from 46→34)
-- Remove old width constants: `_sheetWidth = 880`, `_margin = 56`, `_measure`, `_minReadingHeight`
-- Remove old `ShareCard.text` property (replaced by `observation`)
-- Keep `_PaperSlipPainter`, `_GrainPainter`, `_ScratchPainter`, `_SharePalette`, `_Footer` — they are reused
-
-**`lib/components/patterns/share_sheet.dart`:**
-- Update `showShareSheet()` constructor (already done in Phase 4.4)
-
-**`lib/components/patterns/action_bar.dart`:**
-- No changes needed (passes `observation.date` as seed, unchanged)
-
-**`lib/theme/tokens.dart`:**
-- `AppPrinciples.observationVhMin/Max` may become unused — remove if confirmed
-
----
-
-## Files Summary
-
-### New files (8)
-
-| File | Purpose |
-|---|---|
-| `lib/models/presentation.dart` | `PresentationMetadata` class with `fromJson`/`toJson` + validation + fallback |
-| `lib/composition/vocabulary.dart` | 6 enums defining the composition language |
-| `lib/composition/resolved.dart` | `ResolvedComposition` data class + `RendererType` enum |
-| `lib/composition/resolver.dart` | `resolvePresentation()` — text measurement + composition calculation |
-| `lib/composition/families.dart` | 12 family template functions, each mapping metadata → `ResolvedComposition` |
-| `lib/composition/marks.dart` | Hand-drawn mark widget library (rule, dot, terracotta mark) |
-| `lib/composition/home_renderer.dart` | `CompositionRenderer` widget for Home screen |
-| `test/composition/resolver_test.dart` | Unit tests for composition engine |
-
-### Modified files (10)
-
-| File | Change |
-|---|---|
-| `lib/data/tables.dart` | +`presentation` TEXT nullable column |
-| `lib/data/database.dart` | Bump to `schemaVersion: 3`, v3 migration, `_backfillPresentationFromAssets()` |
-| `lib/data/database.g.dart` | Regenerated by Drift build_runner |
-| `lib/data/content_sync.dart` | Parse + pass `presentation` field |
-| `lib/data/daos/observation_dao.dart` | Include `presentation` in upsert `DoUpdate` |
-| `lib/models/observation.dart` | +`presentation` optional field |
-| `lib/screens/today_screen.dart` | Replace static layout with `CompositionRenderer` |
-| `lib/components/patterns/share_card.dart` | Major rewrite: 1080px, composition-driven, dynamic height |
-| `lib/components/patterns/share_sheet.dart` | Pass `Observation` instead of raw `String text` |
-| `assets/content.json` | +`presentation` on all 365 entries |
-| `test/components/share_card_render_test.dart` | Extend with all 12 families, dynamic height, determinism |
-
----
-
-## Implementation Order
-
-```
-Phase 1 (data layer)
-    ↓
-Phase 2 (composition engine)
-    ↓
-    ├── Phase 3 (Home integration)
-    └── Phase 4 (Share card renderer)
-    ↓
-Phase 5 (AI classification + migration)
-    ↓
-Phase 6 (database migration execution)
-    ↓
-Phase 7 (full QA)
-    ↓
-Phase 8 (cleanup)
-```
-
-Phases 3 and 4 can run in parallel after Phase 2. Phase 5 (AI classification) can overlap with Phases 1-4 development — classifying observations doesn't depend on the engine being built. Phase 6 awaits Phase 5's output (updated content.json).
-
----
+1. **Foundation:** module skeleton, formats, base spec system, paper painter, editorial-line model + text fitter, logo footer, both canvases.
+2. **താൾ canonical:** tune type scale, line-height (1.35–1.60), margins, greeting gap optically against 30+ observations. Do not start other styles until it feels like *the* Changayi page.
+3. **Remaining five styles** derived from the base spec, each visually differentiated but unmistakably same-family.
+4. **Picker UI + l10n + accessibility.**
+5. **Sharing polish:** PNG lifecycle (mostly exists), error handling, perf measurement.
+6. **QA:** full matrix, goldens committed, final side-by-side test — same observation in all six styles must read as one product with six personalities; observation first, logo last.
 
 ## Boundaries
 
 | In scope | Out of scope |
 |---|---|
-| Presentation metadata on every observation | Rewriting observations |
-| Deterministic composition engine (12 families) | AI-generated illustrations |
-| Shared rendering model for Home + Share | Random layouts |
-| Variant determinism (seed-based, not random) | User-selectable templates |
-| 1080×dynamic share canvas | Per-pixel coordinate storage |
-| Hand-drawn marks (rule, dot, ink) | Terracotta word accent (deferred) |
-| Text measurement + anti-clipping | Date on share card |
-| Golden/snapshot tests | Cloud/backend changes |
-| Safe fallback for all invalid metadata | Separate share design system |
-| Offline sharing | Redesigning the editorial pipeline |
+| Six user-selectable share-card styles on fixed canvases | Home-screen composition changes |
+| Editorial line-break preservation incl. pause gaps | Rewriting any observation content |
+| Deterministic renderer + golden references | Random variation, seeded jitter on glyphs |
+| Light/dark paper surfaces, real logo footer | Wordmark, hashtags, dates, CTA on cards |
+| Format + surface toggles in picker | Free-form card editing |
+| Local Canvas→PNG→Share Sheet (offline) | Any backend, remote rendering, AI image generation |
