@@ -25,13 +25,19 @@ import 'package:changayi/share_card/rendering/share_card_view.dart';
 /// Writes PNGs to build/share_card_qa/ (never committed) plus an
 /// `index.html` contact sheet grouping each observation's six styles.
 ///
-/// One [testWidgets] per observation: the whole matrix in a single test
-/// body outruns the default 10-minute ceiling, and per-observation tests
-/// keep failures isolated and progress visible. The sample is built
-/// synchronously in `main()` because tests must register from there —
-/// `setUpAll` runs far too late.
+/// Harness shape, learned the hard way: one capture per registered test.
+/// Repumping a fresh widget tree and recapturing inside one test body can
+/// deadlock the tester isolate; per-combo tests keep progress visible,
+/// failures isolated, and every capture on the proven path.
 
-/// Filled during the run; read by [tearDownAll] for the contact sheet.
+// Runtime check, not bool.fromEnvironment: the launch convention for the
+// other share-card gates (SHARE_PERF, SHARE_CARD_PNG) is plain env vars,
+// which never reach the compiler as --dart-define values.
+final _qaEnabled = Platform.environment['SHARE_CARD_QA'] == '1';
+
+/// Distinguishes our capture target from framework-inserted boundaries.
+const _captureKey = ValueKey('share-card-qa-capture');
+
 final _manifest = <Map<String, String>>[];
 
 List<Observation> _loadSorted() {
@@ -94,71 +100,85 @@ void main() {
     }
   }
 
-  for (final obs in observations) {
-    testWidgets(
-      'matrix ${_safeId(obs)} (${obs.category})',
-      (tester) async {
-        if (Platform.environment['SHARE_CARD_QA'] != '1') return;
+  Future<ui.Image> capture(WidgetTester tester, Observation obs,
+      ShareCardStyle style, ShareCardFormat format) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1.0;
 
-        tester.view.physicalSize = const Size(1200, 2200);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
-
-        final outDir = Directory('build/share_card_qa');
-        if (!outDir.existsSync()) outDir.createSync(recursive: true);
-
-        for (final style in ShareCardStyle.pickerOrder) {
-          for (final format in ShareCardFormat.values) {
-            await tester.pumpWidget(
-              MaterialApp(
-                home: SingleChildScrollView(
-                  child: Center(
-                    child: RepaintBoundary(
-                      child: ShareCardView(
-                        observation: obs,
-                        style: style,
-                        format: format,
-                        surface: ShareCardSurface.light,
-                      ),
-                    ),
-                  ),
-                ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SingleChildScrollView(
+          child: Center(
+            child: RepaintBoundary(
+              key: _captureKey,
+              child: ShareCardView(
+                observation: obs,
+                style: style,
+                format: format,
+                surface: ShareCardSurface.light,
               ),
-            );
-            await tester.pump();
-            await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 80)),
-            );
-            await tester.pump();
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
+    await tester.pump();
 
-            final boundary = tester.renderObject<RenderRepaintBoundary>(
-              find.byType(RepaintBoundary),
-            );
-            final image = await tester.runAsync(() => boundary.toImage());
-            expect(image!.width, format.pixelWidth);
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(_captureKey),
+    );
+    return (await tester.runAsync(() => boundary.toImage()))!;
+  }
+
+  for (final obs in observations) {
+    group('matrix ${_safeId(obs)} (${obs.category})', () {
+      final id = _safeId(obs);
+
+      setUp(() {
+        if (_qaEnabled) {
+          Directory('build/share_card_qa').createSync(recursive: true);
+        }
+      });
+
+      for (final style in ShareCardStyle.pickerOrder) {
+        for (final format in ShareCardFormat.values) {
+          testWidgets('${style.name} ${format.name}', (tester) async {
+            if (!_qaEnabled) return;
+
+            final image =
+                await capture(tester, obs, style, format);
+            expect(image.width, format.pixelWidth);
             expect(image.height, format.pixelHeight);
+
             final data = await tester.runAsync<ByteData?>(
               () => image.toByteData(format: ui.ImageByteFormat.png),
             );
-
-            final file = File(
-              '${outDir.path}/${_safeId(obs)}_${style.name}_${format.name}.png',
-            );
-            await file.writeAsBytes(data!.buffer.asUint8List(), flush: true);
             image.dispose();
-          }
-        }
 
+            // Sync write: async file IO stalls inside the test's fake-async
+            // zone — the same reason every harness here writes sync.
+            File(
+              'build/share_card_qa/${id}_${style.name}_${format.name}.png',
+            ).writeAsBytesSync(data!.buffer.asUint8List(), flush: true);
+          });
+        }
+      }
+
+      testWidgets('recorded', (tester) async {
+        if (!_qaEnabled) return;
         _manifest.add({
           'id': obs.id,
           'category': obs.category,
           'writtenLength': '${_writtenLength(obs.content)}',
         });
         // ignore: avoid_print
-        print('qa-matrix: done ${_safeId(obs)} (${_manifest.length}/30)');
-      },
-      timeout: const Timeout(Duration(minutes: 20)),
-    );
+        print('qa-matrix: done $id (${_manifest.length}/30)');
+      });
+    });
   }
 
   setUpAll(() async {
@@ -168,7 +188,7 @@ void main() {
   });
 
   tearDownAll(() {
-    if (Platform.environment['SHARE_CARD_QA'] != '1') return;
+    if (!_qaEnabled) return;
     if (_manifest.isEmpty) return;
 
     final buf = StringBuffer()
