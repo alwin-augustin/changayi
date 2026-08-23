@@ -39,9 +39,9 @@ class SavedCard extends StatelessWidget {
 
   String get text => observation.content;
 
-  /// The share sheet previews the slip and captures it only when the reader
-  /// commits — mounting a ShareCard per list card would rasterise thousands
-  /// of grain speckles for images nobody is looking at.
+  /// The share sheet previews the card and captures it only when the reader
+  /// commits — mounting a ShareCardView per list card would rasterise
+  /// thousands of grain speckles for images nobody is looking at.
   void _share(BuildContext context) {
     showShareSheet(
       context: context,
