@@ -18,16 +18,33 @@ String buildShareText(String observation) => '${observation.trim()}\n\n— ച�
 class ShareUtils {
   static File? _previousShareFile;
 
+  /// Shares [text] through the native sheet with no image attached — the
+  /// quiet fallback when a card capture fails, so the reader's words still
+  /// leave the app even when its paper does not.
+  static Future<void> shareText(String text) async {
+    try {
+      await SharePlus.instance.share(ShareParams(text: text));
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Error sharing text fallback: $e');
+      }
+    }
+  }
+
   /// Builds [widget] off-screen just for the duration of the capture, then
   /// shares it as a PNG. The widget is mounted in the root overlay (so it
   /// inherits Theme/Localizations), painted for one frame, captured, and
   /// removed — nothing stays resident in the tree between shares. This keeps
-  /// heavyweight compositions (the grainy ShareCard) from being laid out and
+  /// heavyweight compositions (the grainy share card) from being laid out and
   /// rasterised on every list build.
   ///
   /// [text] rides along as the share's text payload, so targets that cannot
   /// take an image still receive the observation.
-  static Future<void> shareBuiltWidget(
+  ///
+  /// Returns whether the image actually reached the share sheet; a false
+  /// return lets the caller fall back to a text-only share instead of the
+  /// reader tapping Share and watching nothing happen.
+  static Future<bool> shareBuiltWidget(
     BuildContext context,
     Widget widget, {
     String? text,
@@ -47,7 +64,8 @@ class ShareUtils {
       // definitely clean before toImage().
       await WidgetsBinding.instance.endOfFrame;
       await WidgetsBinding.instance.endOfFrame;
-      await shareWidgetAsImage(key, text: text);
+      final shared = await shareWidgetAsImage(key, text: text);
+      return shared;
     } finally {
       entry.remove();
     }
@@ -55,11 +73,14 @@ class ShareUtils {
 
   /// Captures the widget inside the RepaintBoundary as a PNG image and opens
   /// the native share sheet. [pixelRatio] multiplies the boundary's logical
-  /// size; the ShareCard is laid out in output pixels, so the default 1.0
+  /// size; the share card is laid out in output pixels, so the default 1.0
   /// captures it exactly (with transparency preserved). The previous share's PNG is cleared
   /// before writing a new one; the current file remains available after the
   /// sheet closes so Android targets can finish reading it.
-  static Future<void> shareWidgetAsImage(
+  ///
+  /// Returns false when anything along capture → encode → hand-off fails;
+  /// every failure is logged here and handled by the caller, never thrown.
+  static Future<bool> shareWidgetAsImage(
     GlobalKey key, {
     double pixelRatio = 1.0,
     String? text,
@@ -68,7 +89,7 @@ class ShareUtils {
       await _removePreviousShareFile();
       final boundary =
           key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-      if (boundary == null) return;
+      if (boundary == null) return false;
 
       final ui.Image image = await boundary.toImage(pixelRatio: pixelRatio);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -77,7 +98,7 @@ class ShareUtils {
       // Dispose the image to free native GPU memory
       image.dispose();
 
-      if (pngBytes == null) return;
+      if (pngBytes == null) return false;
 
       // Save to temporary directory with a unique name to avoid stale caches.
       final tempDir = await getTemporaryDirectory();
@@ -90,10 +111,12 @@ class ShareUtils {
       await SharePlus.instance.share(
         ShareParams(files: [XFile(file.path)], text: text),
       );
+      return true;
     } catch (e) {
       if (kDebugMode) {
         debugPrint('Error sharing image: $e');
       }
+      return false;
     }
   }
 

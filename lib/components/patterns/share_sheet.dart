@@ -63,7 +63,7 @@ Future<void> showShareSheet({
 
   switch (choice.action) {
     case _ShareAction.image:
-      await ShareUtils.shareBuiltWidget(
+      final shared = await ShareUtils.shareBuiltWidget(
         context,
         RepaintBoundary(
           child: ShareCardView(
@@ -75,6 +75,10 @@ Future<void> showShareSheet({
         ),
         text: buildShareText(text),
       );
+      if (!shared && context.mounted) {
+        // The paper never made it out of the app; the words still can.
+        await ShareUtils.shareText(buildShareText(text));
+      }
     case _ShareAction.copy:
       await Clipboard.setData(ClipboardData(text: buildShareText(text)));
       if (!context.mounted) return;
@@ -363,6 +367,10 @@ class _StyleTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      // One spoken node per tile: role, state, and the Malayalam name. The
+      // live preview below is decorative — TalkBack must never read the
+      // whole observation six times over.
+      excludeSemantics: true,
       label: '${l.shareStyleLabel}: $label',
       child: InkWell(
         onTap: onTap,
@@ -417,6 +425,11 @@ class _StyleTile extends StatelessWidget {
 
 /// One of the format/surface choices. Selection rides the ink fill, the
 /// same way the theme list marks the surface in use.
+///
+/// The visual chip stays small and quiet, but the tap target extends to
+/// the 44px accessibility minimum via transparent outer padding — the
+/// expanded area is part of this chip alone, so neighbours stay out of
+/// finger reach of each other.
 class _ToggleChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -432,11 +445,23 @@ class _ToggleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       selected: selected,
-      child: AppButton(
-        label: label,
-        variant: selected ? AppButtonVariant.ink : AppButtonVariant.outline,
-        size: AppButtonSize.sm,
-        onPressed: onPressed,
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: Padding(
+          // (44 − 32) / 2 on every side of the sm AppButton's 32px box.
+          padding: const EdgeInsets.all(6.0),
+          child: AppButton(
+            label: label,
+            variant:
+                selected ? AppButtonVariant.ink : AppButtonVariant.outline,
+            size: AppButtonSize.sm,
+            // The padded wrapper owns the tap; keep the inner button from
+            // handling it twice.
+            onPressed: null,
+          ),
+        ),
       ),
     );
   }
