@@ -19,7 +19,10 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "9.3.1" apply false
+    // 9.3.2 is the first 9.3 patch whose bundled lint no longer crashes under
+    // JDK 17 (lintVitalAnalyzeRelease called the JDK 21 API
+    // List.removeLast(); issuetracker.google.com/issues/522845800).
+    id("com.android.application") version "9.3.2" apply false
     id("com.google.gms.google-services") version "4.4.4" apply false
 }
 

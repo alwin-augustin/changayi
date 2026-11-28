@@ -31,7 +31,7 @@ import 'package:changayi/share_card/rendering/share_card_view.dart';
 /// failures isolated, and every capture on the proven path.
 
 // Runtime check, not bool.fromEnvironment: the launch convention for the
-// other share-card gates (SHARE_PERF, SHARE_CARD_PNG) is plain env vars,
+// other share-card gate (SHARE_PERF) is plain env vars,
 // which never reach the compiler as --dart-define values.
 final _qaEnabled = Platform.environment['SHARE_CARD_QA'] == '1';
 
