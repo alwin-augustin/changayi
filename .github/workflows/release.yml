@@ -14,7 +14,7 @@ permissions:
   contents: write   # required by softprops/action-gh-release to publish
 
 env:
-  FLUTTER_VERSION: "3.41.4"
+  FLUTTER_VERSION: "3.50.1"
   JAVA_VERSION: "17"
 
 jobs:

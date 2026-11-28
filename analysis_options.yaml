@@ -11,6 +11,10 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+  errors:
+    # package:flutter/material.dart is deprecated in Flutter 3.50+ in favour of
+    # package:material_ui/material_ui.dart. Suppress until we migrate all imports.
+    deprecated_member_use: ignore
 
 linter:
   rules:
