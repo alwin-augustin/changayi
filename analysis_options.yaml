@@ -8,6 +8,9 @@ analyzer:
     # Build output and vendored package sources pulled in by CocoaPods;
     # analyzing them fails `flutter analyze` on third-party code.
     - build/**
+    - android/**
+    - ios/**
+    - web/**
 
 linter:
   rules:

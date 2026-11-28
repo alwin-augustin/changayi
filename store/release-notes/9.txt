@@ -1,0 +1,15 @@
+[en-IN]
+Under-the-hood refinements.
+• Fixed animation memory leaks across motion components.
+• Smoother day rollover — reading state resets cleanly at midnight.
+• Hand-drawn line motifs accompany each daily observation.
+• Painter caches capped to keep memory steady over long sessions.
+Everything stays on your phone.
+
+[ml-IN]
+അകത്തെ മിനുക്കുപണികൾ.
+• ആനിമേഷൻ ഘടകങ്ങളിലെ മെമ്മറി ചോർച്ചകൾ പരിഹരിച്ചു.
+• അർദ്ധരാത്രിയിൽ വായന വൃത്തിയായി പുനരാരംഭിക്കും.
+• ഓരോ ദിനനിരീക്ഷണത്തിനും കൈവരയ്ക്കൽ ചിത്രം.
+• ദീർഘനേരം ഉപയോഗിച്ചാലും മെമ്മറി സ്ഥിരമായി നിൽക്കും.
+എല്ലാം ഫോണിൽ തന്നെ.

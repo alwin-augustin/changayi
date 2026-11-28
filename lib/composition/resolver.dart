@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 
 import 'families.dart';
 import 'marks.dart';
+import 'motifs.dart';
 import 'resolved.dart';
 import 'vocabulary.dart';
 import '../models/presentation.dart';
@@ -9,6 +10,7 @@ import '../models/presentation.dart';
 const _minHomeFontSize = 18.0;
 const _minShareFontSize = 24.0;
 const _minLineHeight = 1.4;
+const _homeMotifHeight = 88.0;
 
 ResolvedComposition resolvePresentation({
   required String malayalamText,
@@ -16,10 +18,18 @@ ResolvedComposition resolvePresentation({
   required double availableWidth,
   required double availableHeight,
   required RendererType rendererType,
+  List<String> tags = const [],
+  String? category,
 }) {
   final family = _parseFamily(meta.family);
   final scale = _parseScale(meta.scale);
   final variation = meta.variation.clamp(0, 3);
+  final motif = resolveMotifFor(
+    tags: tags,
+    content: malayalamText,
+    category: category,
+    explicitMotif: meta.motif,
+  );
 
   final composed = buildFamilyTemplate(
     family: family,
@@ -42,16 +52,19 @@ ResolvedComposition resolvePresentation({
   int fontSize = composed.fontSize.round();
 
   // The home renderer stacks a vertical-position spacer above the text and,
-  // when the family has an accent, a paragraph gap plus the mark below it.
+  // when a motif or accent is present, a paragraph gap plus the mark below it.
   // Reserve that room so the fit check matches what is actually laid out.
   final reservedTop = rendererType == RendererType.home
       ? composed.verticalPosition * availableHeight * 0.3
       : 0.0;
+  final hasMark = motif != null || composed.accent != CompositionAccent.none;
+  final markHeight = motif != null
+      ? _homeMotifHeight
+      : _accentHeightFor(composed.accent);
+  final markGap =
+      composed.paragraphSpacing > 0 ? composed.paragraphSpacing : 14.0;
   final reservedBottom =
-      rendererType == RendererType.home &&
-          composed.accent != CompositionAccent.none
-      ? composed.paragraphSpacing + _accentHeightFor(composed.accent)
-      : 0.0;
+      rendererType == RendererType.home && hasMark ? markGap + markHeight : 0.0;
   final fitHeight = (availableHeight - reservedTop - reservedBottom)
       .clamp(0.0, availableHeight);
 
@@ -95,7 +108,9 @@ ResolvedComposition resolvePresentation({
     accent: composed.accent,
     accentVariation: composed.accentVariation,
     paragraphSpacing: composed.paragraphSpacing,
+    tailGap: hasMark ? markGap : 0.0,
     overflowAllowed: overflowAllowed,
+    motif: motif,
   );
 }
 
@@ -120,7 +135,9 @@ double _measureText({
     textDirection: TextDirection.ltr,
     maxLines: null,
   )..layout(maxWidth: maxWidth);
-  return tp.height;
+  final height = tp.height;
+  tp.dispose();
+  return height;
 }
 
 double _accentHeightFor(CompositionAccent accent) => switch (accent) {

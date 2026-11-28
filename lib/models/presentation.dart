@@ -19,6 +19,7 @@ class PresentationMetadata {
   final String lineSpacing;
   final String accent;
   final int variation;
+  final String? motif;
 
   const PresentationMetadata({
     required this.version,
@@ -30,6 +31,7 @@ class PresentationMetadata {
     required this.lineSpacing,
     required this.accent,
     required this.variation,
+    this.motif,
   });
 
   factory PresentationMetadata.fromJson(Map<String, dynamic>? json) {
@@ -73,6 +75,7 @@ class PresentationMetadata {
         fallback.accent,
       ),
       variation: _clampInt(json['variation'], 0, 3),
+      motif: _readString(json, 'motif'),
     );
   }
 
@@ -86,6 +89,7 @@ class PresentationMetadata {
         'lineSpacing': lineSpacing,
         'accent': accent,
         'variation': variation,
+        if (motif != null) 'motif': motif,
       };
 
   String toJsonString() => jsonEncode(toJson());
@@ -111,7 +115,9 @@ class PresentationMetadata {
 
   static String? _readString(Map<String, dynamic> json, String key) {
     final v = json[key];
-    return v is String ? v : null;
+    if (v is! String) return null;
+    final trimmed = v.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   static int? _readInt(Map<String, dynamic> json, String key) {

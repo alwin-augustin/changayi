@@ -56,7 +56,7 @@ void driftStoneToCairn(
       end: end,
       seed: seed,
       onDone: () {
-        entry.remove();
+        if (entry.mounted) entry.remove();
         land();
       },
     ),
@@ -74,6 +74,13 @@ void _pulse(ValueNotifier<bool> pulse) {
     _pulseTimer = null;
     pulse.value = false;
   });
+}
+
+/// Cancels any active cairn pulse timer (e.g. when [MainScreen] disposes
+/// its `stonesPulse` notifier).
+void cancelStoneDriftPulse() {
+  _pulseTimer?.cancel();
+  _pulseTimer = null;
 }
 
 class _StoneDriftOverlay extends StatefulWidget {
@@ -109,12 +116,15 @@ class _StoneDriftOverlayState extends State<_StoneDriftOverlay>
     _controller = AnimationController(vsync: this, duration: AppMotion.drift);
     // Settles, never bounces — one eased pass from hand to cairn.
     _eased = CurvedAnimation(parent: _controller, curve: AppMotion.standard);
-    _controller.forward().whenComplete(widget.onDone);
+    _controller.forward().whenComplete(() {
+      if (mounted) widget.onDone();
+    });
   }
 
   @override
   void dispose() {
     _StoneDriftOverlay.inFlight = false;
+    _eased.dispose();
     _controller.dispose();
     super.dispose();
   }

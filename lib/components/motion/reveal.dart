@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 import 'motion_scope.dart';
@@ -31,22 +33,36 @@ class Reveal extends StatefulWidget {
 
 class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late CurvedAnimation _eased;
+  Timer? _delayTimer;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: widget.duration);
+    _eased = CurvedAnimation(parent: _controller, curve: widget.curve);
     if (widget.delay == Duration.zero) {
       _controller.forward();
     } else {
-      Future.delayed(widget.delay, () {
+      _delayTimer = Timer(widget.delay, () {
         if (mounted) _controller.forward();
       });
     }
   }
 
   @override
+  void didUpdateWidget(Reveal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.curve != widget.curve) {
+      _eased.dispose();
+      _eased = CurvedAnimation(parent: _controller, curve: widget.curve);
+    }
+  }
+
+  @override
   void dispose() {
+    _delayTimer?.cancel();
+    _eased.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -55,15 +71,14 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     if (context.reduceMotion) return widget.child;
 
-    final eased = CurvedAnimation(parent: _controller, curve: widget.curve);
     return FadeTransition(
-      opacity: eased,
+      opacity: _eased,
       child: widget.shift == 0
           ? widget.child
           : AnimatedBuilder(
-              animation: eased,
+              animation: _eased,
               builder: (context, child) => Transform.translate(
-                offset: Offset(0, widget.shift * (1 - eased.value)),
+                offset: Offset(0, widget.shift * (1 - _eased.value)),
                 child: child,
               ),
               child: widget.child,

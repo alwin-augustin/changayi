@@ -1,4 +1,5 @@
 import 'package:flutter/painting.dart';
+import 'motifs.dart';
 import 'vocabulary.dart';
 
 enum RendererType { home, share }
@@ -14,7 +15,9 @@ class ResolvedComposition {
   final CompositionAccent accent;
   final int accentVariation;
   final double paragraphSpacing;
+  final double tailGap;
   final bool overflowAllowed;
+  final ObservationMotif? motif;
 
   const ResolvedComposition({
     required this.family,
@@ -27,6 +30,8 @@ class ResolvedComposition {
     required this.accent,
     required this.accentVariation,
     required this.paragraphSpacing,
+    this.tailGap = 0.0,
     this.overflowAllowed = false,
+    this.motif,
   });
 }

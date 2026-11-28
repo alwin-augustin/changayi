@@ -10,10 +10,11 @@ import '../components/motion/stone_drift.dart';
 import '../components/patterns/action_bar.dart';
 import '../components/patterns/share_sheet.dart';
 import '../composition/home_renderer.dart';
+import '../models/observation.dart';
 import '../state/app_state.dart';
 import '../utils/analytics_service.dart';
 
-class TodayScreen extends StatefulWidget {
+class TodayScreen extends StatelessWidget {
   final VoidCallback onSettings;
   final AnalyticsService analytics;
 
@@ -23,30 +24,10 @@ class TodayScreen extends StatefulWidget {
     this.analytics = const NoOpAnalyticsService(),
   });
 
-  @override
-  State<TodayScreen> createState() => _TodayScreenState();
-}
-
-class _TodayScreenState extends State<TodayScreen> {
-  final GlobalKey _bookmarkKey = GlobalKey();
-
-  /// Last observation id reported as viewed, so rebuilds don't double-count.
-  String? _viewLoggedFor;
-
-  /// Pause principle — actions stay hidden until the observation is fully
-  /// written, so reading is never followed immediately by interaction.
-  final ValueNotifier<bool> _readingDone = ValueNotifier<bool>(false);
-
-  @override
-  void dispose() {
-    _readingDone.dispose();
-    super.dispose();
-  }
-
   /// The signature moment: saving sends a stone drifting into the cairn.
   /// Un-saving is silent — the label settling back is the acknowledgment.
-  void _toggleSave() {
-    final appState = AppStateProvider.of(context);
+  void _toggleSave(BuildContext context, GlobalKey bookmarkKey) {
+    final appState = AppStateProvider.read(context);
     final wasSaved = appState.isCurrentSaved;
     appState.toggleSave();
     if (wasSaved) return;
@@ -54,9 +35,9 @@ class _TodayScreenState extends State<TodayScreen> {
     final l = AppLocalizations.of(context)!;
     driftStoneToCairn(
       context,
-      from: _bookmarkKey,
+      from: bookmarkKey,
       onLanded: () {
-        if (mounted) showMarginNote(context, text: l.stoneAddedNote);
+        if (context.mounted) showMarginNote(context, text: l.stoneAddedNote);
       },
     );
   }
@@ -91,21 +72,68 @@ class _TodayScreenState extends State<TodayScreen> {
     final observation = appState.currentObservation;
     if (observation == null) return const SizedBox();
 
-    if (_viewLoggedFor != observation.id) {
-      _viewLoggedFor = observation.id;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          widget.analytics.observationViewed(
-            date: observation.publishDate,
-            category: observation.category,
-          );
-        }
-      });
-    }
+    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
 
-    final saved = appState.isCurrentSaved;
-    final size = MediaQuery.sizeOf(context);
-    final isTablet = size.width >= 600.0;
+    return _TodayObservationView(
+      key: ValueKey<String>(observation.id),
+      observation: observation,
+      saved: appState.isCurrentSaved,
+      isTablet: isTablet,
+      analytics: analytics,
+      onToggleSave: (bookmarkKey) => _toggleSave(context, bookmarkKey),
+    );
+  }
+}
+
+class _TodayObservationView extends StatefulWidget {
+  final Observation observation;
+  final bool saved;
+  final bool isTablet;
+  final AnalyticsService analytics;
+  final ValueChanged<GlobalKey> onToggleSave;
+
+  const _TodayObservationView({
+    super.key,
+    required this.observation,
+    required this.saved,
+    required this.isTablet,
+    required this.analytics,
+    required this.onToggleSave,
+  });
+
+  @override
+  State<_TodayObservationView> createState() => _TodayObservationViewState();
+}
+
+class _TodayObservationViewState extends State<_TodayObservationView> {
+  final GlobalKey _bookmarkKey = GlobalKey();
+
+  /// Pause principle — actions and motif reveal wait until the observation is
+  /// fully written, resetting cleanly whenever the active observation changes.
+  final ValueNotifier<bool> _readingDone = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.analytics.observationRead(
+          date: widget.observation.publishDate,
+          category: widget.observation.category,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _readingDone.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final observation = widget.observation;
 
     return Stack(
       children: [
@@ -115,9 +143,9 @@ class _TodayScreenState extends State<TodayScreen> {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  isTablet ? 56.0 : AppSpacing.gutter,
-                  isTablet ? 20.0 : 10.0,
-                  isTablet ? 56.0 : AppSpacing.gutter,
+                  widget.isTablet ? 56.0 : AppSpacing.gutter,
+                  widget.isTablet ? 20.0 : 10.0,
+                  widget.isTablet ? 56.0 : AppSpacing.gutter,
                   0,
                 ),
                 child: Column(
@@ -129,11 +157,12 @@ class _TodayScreenState extends State<TodayScreen> {
                       size: 26.0,
                       color: ChangayiLogo.variantFor(context),
                     ),
-                    SizedBox(height: isTablet ? 32.0 : 22.0),
+                    SizedBox(height: widget.isTablet ? 32.0 : 22.0),
 
                     CompositionRenderer(
                       observation: observation,
                       seed: observation.date,
+                      readingDone: _readingDone,
                       onComplete: () {
                         if (!_readingDone.value) {
                           _readingDone.value = true;
@@ -156,7 +185,7 @@ class _TodayScreenState extends State<TodayScreen> {
                               excluding: !isDone,
                               child: ActionBar(
                                 onShare: () {
-                                  widget.analytics.shareTapped(
+                                  widget.analytics.shareStarted(
                                     category: observation.category,
                                     date: observation.publishDate,
                                   );
@@ -169,8 +198,9 @@ class _TodayScreenState extends State<TodayScreen> {
                                     analytics: widget.analytics,
                                   );
                                 },
-                                onBookmark: _toggleSave,
-                                isBookmarked: saved,
+                                onBookmark: () =>
+                                    widget.onToggleSave(_bookmarkKey),
+                                isBookmarked: widget.saved,
                                 bookmarkKey: _bookmarkKey,
                               ),
                             ),

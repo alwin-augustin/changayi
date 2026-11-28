@@ -69,7 +69,7 @@ class _NotesScreenState extends State<NotesScreen> {
     }
 
     final now = DateTime.now();
-    AppStateProvider.of(context).addNote(
+    AppStateProvider.read(context).addNote(
       Note(
         id: now.microsecondsSinceEpoch.toString(),
         content: raw,
@@ -85,7 +85,7 @@ class _NotesScreenState extends State<NotesScreen> {
 
   void _deleteNote(Note note) {
     final l = AppLocalizations.of(context)!;
-    final appState = AppStateProvider.of(context);
+    final appState = AppStateProvider.read(context);
 
     final originalIndex =
         appState.notes.indexWhere((item) => item.id == note.id);

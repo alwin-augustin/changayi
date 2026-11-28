@@ -78,26 +78,22 @@ Built with care for Malayalam typography (Manjari and Chilanka fonts).
 
 Play Console caps each language at 500 characters.
 
-### en-US
+### [en-IN]
 
 A quieter way to share.
+• Six hand-set card styles: താൾ, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
+• 4:5 portrait or 9:16 story — paper or charcoal.
+• Preview the real card before sending.
+• Updating clears leftover test rows from older installs.
+Everything stays on your phone.
 
-- Six hand-set card styles: താൾ, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
-- Portrait 4:5 or story 9:16, on paper or charcoal.
-- Preview the real card before anything leaves.
-- Updating clears leftover test rows from older installs.
+### [ml-IN]
 
-Everything stays on your device.
-
-### ml-IN
-
-പങ്കിടാൻ പുതിയ ശൈലികൾ.
-
-- ആറ് കാർഡ് രീതികൾ: താൾ, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
-- 4:5 അല്ലെങ്കിൽ 9:16 — കടലാസിലോ കരിയിലോ.
-- അയക്കും മുൻപേ യഥാർത്ഥ കാർഡ് കണ്ടുനോക്കാം.
-
-എല്ലാം നിങ്ങളുടെ ഫോണിൽ തന്നെ.
+പങ്കിടാൻ കൂടുതൽ ശാന്തമായ വഴി.
+• ആറ് കാർഡ് ശൈലികൾ: താൾ, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
+• 4:5 അല്ലെങ്കിൽ 9:16 — കടലാസിലോ കരിയിലോ.
+• അയക്കും മുൻപേ കാർഡ് കണ്ടുനോക്കാം.
+എല്ലാം ഫോണിൽ തന്നെ.
 
 ## What's new — 1.3.1 (build 7)
 

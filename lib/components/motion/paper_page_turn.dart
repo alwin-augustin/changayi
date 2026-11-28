@@ -14,10 +14,9 @@ Widget paperPageTurn(
   Animation<double> primaryAnimation,
   Animation<double> secondaryAnimation,
 ) {
-  final incoming =
-      CurvedAnimation(parent: primaryAnimation, curve: AppMotion.standard);
+  final incoming = primaryAnimation.drive(CurveTween(curve: AppMotion.standard));
   final outgoing =
-      CurvedAnimation(parent: secondaryAnimation, curve: AppMotion.standard);
+      secondaryAnimation.drive(CurveTween(curve: AppMotion.standard));
 
   return AnimatedBuilder(
     animation: Listenable.merge([incoming, outgoing]),

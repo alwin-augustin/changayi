@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/observation.dart';
 import '../theme/tokens.dart';
@@ -8,18 +9,21 @@ import 'resolver.dart';
 import 'resolved.dart';
 import 'vocabulary.dart';
 import 'marks.dart';
+import 'motifs.dart';
 import '../components/patterns/typewriter_handwritten_text.dart';
 
 class CompositionRenderer extends StatefulWidget {
   final Observation observation;
   final Object seed;
   final VoidCallback onComplete;
+  final ValueListenable<bool>? readingDone;
 
   const CompositionRenderer({
     super.key,
     required this.observation,
     required this.seed,
     required this.onComplete,
+    this.readingDone,
   });
 
   @override
@@ -29,12 +33,15 @@ class CompositionRenderer extends StatefulWidget {
 class _CompositionRendererState extends State<CompositionRenderer> {
   ResolvedComposition? _resolved;
   double _availableHeight = 0;
+  double _availableWidth = 0;
 
   @override
   void didUpdateWidget(CompositionRenderer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.observation.content != widget.observation.content ||
-        oldWidget.observation.presentation != widget.observation.presentation) {
+        oldWidget.observation.category != widget.observation.category ||
+        oldWidget.observation.presentation != widget.observation.presentation ||
+        !listEquals(oldWidget.observation.tags, widget.observation.tags)) {
       _resolved = null;
     }
   }
@@ -53,6 +60,7 @@ class _CompositionRendererState extends State<CompositionRenderer> {
       constraints.maxWidth,
     );
 
+    _availableWidth = constraints.maxWidth;
     _availableHeight = constraints.maxHeight;
 
     final meta = widget.observation.presentation;
@@ -60,10 +68,46 @@ class _CompositionRendererState extends State<CompositionRenderer> {
     return resolvePresentation(
       malayalamText: widget.observation.content,
       meta: meta,
+      tags: widget.observation.tags,
+      category: widget.observation.category,
       availableWidth: availableWidth,
       availableHeight: _availableHeight,
       rendererType: RendererType.home,
     );
+  }
+
+  Widget? _buildTailDecoration(ResolvedComposition resolved, Color inkColor) {
+    final motif = resolved.motif;
+    if (motif != null) {
+      final listenable = widget.readingDone;
+      if (listenable == null) {
+        return ObservationMotifWidget(
+          motif: motif,
+          variation: resolved.accentVariation,
+          color: inkColor,
+        );
+      }
+      return ValueListenableBuilder<bool>(
+        valueListenable: listenable,
+        builder: (context, isDone, _) {
+          return ObservationMotifWidget(
+            motif: motif,
+            variation: resolved.accentVariation,
+            color: inkColor,
+            animate: true,
+            revealed: isDone,
+          );
+        },
+      );
+    }
+    if (resolved.accent != CompositionAccent.none) {
+      return CompositionAccentWidget(
+        accent: resolved.accent,
+        variation: resolved.accentVariation,
+        color: inkColor,
+      );
+    }
+    return null;
   }
 
   @override
@@ -73,7 +117,9 @@ class _CompositionRendererState extends State<CompositionRenderer> {
     return Expanded(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          if (_resolved == null || _availableHeight != constraints.maxHeight) {
+          if (_resolved == null ||
+              _availableHeight != constraints.maxHeight ||
+              _availableWidth != constraints.maxWidth) {
             _resolved = _resolve(constraints);
           }
 
@@ -82,6 +128,10 @@ class _CompositionRendererState extends State<CompositionRenderer> {
             fontSize: resolved.fontSize,
             height: resolved.lineHeight,
           ).copyWith(color: theme.text);
+          final tailDecoration = _buildTailDecoration(
+            resolved,
+            resolved.motif != null ? theme.text : theme.textSecondary,
+          );
 
           return resolved.overflowAllowed
               ? SingleChildScrollView(
@@ -90,12 +140,24 @@ class _CompositionRendererState extends State<CompositionRenderer> {
                     alignment: Alignment.centerLeft,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: resolved.maxWidth),
-                      child: TypewriterHandwrittenText(
-                        text: widget.observation.content,
-                        seed: widget.seed,
-                        onComplete: widget.onComplete,
-                        style: textStyle,
-                        textAlign: resolved.alignment,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: crossAxisAlignmentFor(
+                          resolved.alignment,
+                        ),
+                        children: [
+                          TypewriterHandwrittenText(
+                            text: widget.observation.content,
+                            seed: widget.seed,
+                            onComplete: widget.onComplete,
+                            style: textStyle,
+                            textAlign: resolved.alignment,
+                          ),
+                          if (tailDecoration != null) ...[
+                            SizedBox(height: resolved.tailGap),
+                            tailDecoration,
+                          ],
+                        ],
                       ),
                     ),
                   ),
@@ -125,13 +187,9 @@ class _CompositionRendererState extends State<CompositionRenderer> {
                             style: textStyle,
                             textAlign: resolved.alignment,
                           ),
-                          if (resolved.accent != CompositionAccent.none) ...[
-                            SizedBox(height: resolved.paragraphSpacing),
-                            CompositionAccentWidget(
-                              accent: resolved.accent,
-                              variation: resolved.accentVariation,
-                              color: theme.textSecondary,
-                            ),
+                          if (tailDecoration != null) ...[
+                            SizedBox(height: resolved.tailGap),
+                            tailDecoration,
                           ],
                         ],
                       ),

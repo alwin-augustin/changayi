@@ -17,6 +17,7 @@ String buildShareText(String observation) => '${observation.trim()}\n\n— ച�
 
 class ShareUtils {
   static File? _previousShareFile;
+  static bool _sharing = false;
 
   /// Shares [text] through the native sheet with no image attached — the
   /// quiet fallback when a card capture fails, so the reader's words still
@@ -49,6 +50,8 @@ class ShareUtils {
     Widget widget, {
     String? text,
   }) async {
+    if (_sharing) return false;
+    _sharing = true;
     final overlay = Overlay.of(context, rootOverlay: true);
     final key = GlobalKey();
     final entry = OverlayEntry(
@@ -67,7 +70,8 @@ class ShareUtils {
       final shared = await shareWidgetAsImage(key, text: text);
       return shared;
     } finally {
-      entry.remove();
+      if (entry.mounted) entry.remove();
+      _sharing = false;
     }
   }
 

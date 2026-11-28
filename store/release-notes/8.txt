@@ -1,7 +1,14 @@
+[en-IN]
 A quieter way to share.
 • Six hand-set card styles: താള്, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
 • 4:5 portrait or 9:16 story — paper or charcoal.
-• Preview the real card before anything leaves.
+• Preview the real card before sending.
 • Updating clears leftover test rows from older installs.
+Everything stays on your phone.
 
-പങ്കിടാൻ പുതിയ ശൈലികൾ. അയക്കും മുൻപ് കാർഡ് കാണാം. എല്ലാമ് നിങ്ങളുടെ ഫോണിൽ തന്നെ.
+[ml-IN]
+പങ്കിടാൻ കൂടുതൽ ശാന്തമായ വഴി.
+• ആറ് കാർഡ് ശൈലികൾ: താള്, ശാന്തം, കുറിപ്പ്, ഇടവേള, ഒഴുക്ക്, ഓർമ്മ.
+• 4:5 അല്ലെങ്കിൽ 9:16 — കടലാസില෋ കരിയില෋.
+• അയക്കും മുൻപ് കാർഡ് കണ്ടുനോക്കാം.
+എല്ലാം ഫോണിൽ തന്നെ.

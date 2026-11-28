@@ -13,6 +13,7 @@ import 'components/motion/motion_coordinator.dart';
 import 'components/motion/motion_scope.dart';
 import 'components/motion/paper_page_turn.dart';
 import 'components/motion/paper_scroll_behavior.dart';
+import 'components/motion/stone_drift.dart';
 import 'components/navigation/app_navigation_rail.dart';
 import 'components/navigation/app_tab_bar.dart';
 import 'components/patterns/surface_texture.dart';
@@ -27,6 +28,7 @@ import 'data/content_sync.dart';
 import 'data/database.dart';
 import 'utils/analytics_service.dart';
 import 'utils/dev_seeder.dart';
+import 'utils/home_widget_service.dart';
 import 'utils/notification_primer.dart';
 import 'utils/notification_service.dart';
 
@@ -235,12 +237,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.analytics.appOpen();
+    HomeWidgetService.checkAndTrackWidgetLaunch(widget.analytics);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      AppStateProvider.of(context).refreshForCurrentDay();
+      widget.analytics.appOpen();
+      AppStateProvider.read(context).refreshForCurrentDay();
     }
   }
 
@@ -301,6 +306,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    cancelStoneDriftPulse();
+    HomeWidgetService.disposeWidgetClickListener();
     _stonesPulse.dispose();
     super.dispose();
   }

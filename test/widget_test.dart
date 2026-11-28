@@ -4,17 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:changayi/components/motion/reveal.dart';
 import 'package:changayi/components/navigation/app_navigation_rail.dart';
 import 'package:changayi/components/navigation/app_tab_bar.dart';
+import 'package:changayi/components/patterns/action_bar.dart';
 import 'package:changayi/components/patterns/handwritten_text.dart';
+import 'package:changayi/composition/motifs.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import 'package:changayi/main.dart';
 import 'package:changayi/models/note.dart';
 import 'package:changayi/models/observation.dart';
 import 'package:changayi/models/saved_stone.dart';
 import 'package:changayi/repositories/app_repository.dart';
+import 'package:changayi/screens/today_screen.dart';
 import 'package:changayi/state/app_state.dart';
 import 'package:changayi/theme/theme_controller.dart';
+import 'package:changayi/utils/home_widget_service.dart';
 
 class _FakeRepository implements AppRepository {
   final List<Observation> _obs;
@@ -307,6 +312,142 @@ void main() {
         const maxRad = 0.4 * math.pi / 180.0;
         expect(angle, inInclusiveRange(-maxRad - 1e-9, maxRad + 1e-9));
       }
+    });
+  });
+
+  group('Lifecycle & leak regressions', () {
+    testWidgets(
+      'TodayScreen keeps revealed state on save toggle and resets on day rollover',
+      (tester) async {
+        var day = DateTime(2026, 6, 15, 12);
+        final obsDay1 = Observation(
+          id: '2026-06-15',
+          publishDate: '2026-06-15',
+          content: 'ഒരു ചെറിയ വരി',
+          category: 'notice',
+          tags: const ['rain'],
+          createdAt: DateTime(2026, 6, 15),
+          updatedAt: DateTime(2026, 6, 15),
+        );
+        final obsDay2 = Observation(
+          id: '2026-06-16',
+          publishDate: '2026-06-16',
+          content: 'അടുത്ത ദിവസത്തെ വരി',
+          category: 'notice',
+          tags: const ['lamp'],
+          createdAt: DateTime(2026, 6, 16),
+          updatedAt: DateTime(2026, 6, 16),
+        );
+
+        final controller = AppStateController(
+          repository: _FakeRepository([obsDay1, obsDay2]),
+          clock: () => day,
+        );
+        final theme = ThemeController();
+        addTearDown(controller.dispose);
+        addTearDown(theme.dispose);
+
+        await tester.pumpWidget(
+          _wrap(
+            Theme(
+              data: theme.themeData,
+              child: AppStateProvider(
+                controller: controller,
+                child: Scaffold(
+                  body: TodayScreen(onSettings: () {}),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('ഒരു ചെറിയ വരി'), findsOneWidget);
+        Finder actionOpacityFinder() => find.ancestor(
+              of: find.byType(ActionBar),
+              matching: find.byType(AnimatedOpacity),
+            );
+        expect(
+          tester.widget<AnimatedOpacity>(actionOpacityFinder()).opacity,
+          1.0,
+        );
+        expect(
+          tester
+              .widget<ObservationMotifWidget>(
+                find.byType(ObservationMotifWidget),
+              )
+              .revealed,
+          isTrue,
+        );
+
+        // Bookmarking toggles save state without resetting reading completion.
+        await controller.toggleSave();
+        await tester.pump();
+        expect(
+          tester.widget<AnimatedOpacity>(actionOpacityFinder()).opacity,
+          1.0,
+        );
+
+        // Rolling over to the next day constructs a fresh observation view
+        // whose ActionBar and motif start hidden until reading completes.
+        day = DateTime(2026, 6, 16, 12);
+        expect(controller.refreshForCurrentDay(), isTrue);
+        await tester.pump();
+
+        expect(find.text('അടുത്ത ദിവസത്തെ വരി'), findsOneWidget);
+        expect(
+          tester.widget<AnimatedOpacity>(actionOpacityFinder()).opacity,
+          0.0,
+        );
+        expect(
+          tester
+              .widget<ObservationMotifWidget>(
+                find.byType(ObservationMotifWidget),
+              )
+              .revealed,
+          isFalse,
+        );
+
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<AnimatedOpacity>(actionOpacityFinder()).opacity,
+          1.0,
+        );
+        expect(
+          tester
+              .widget<ObservationMotifWidget>(
+                find.byType(ObservationMotifWidget),
+              )
+              .revealed,
+          isTrue,
+        );
+      },
+    );
+
+    testWidgets('Reveal cancels pending delay timer cleanly when unmounted',
+        (tester) async {
+      final theme = ThemeController();
+      addTearDown(theme.dispose);
+
+      await tester.pumpWidget(
+        _wrap(
+          Theme(
+            data: theme.themeData,
+            child: const Reveal(
+              delay: Duration(seconds: 5),
+              child: Text('delayed'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pumpWidget(_wrap(const SizedBox.shrink()));
+      await tester.pump();
+    });
+
+    test('HomeWidgetService.disposeWidgetClickListener completes cleanly',
+        () async {
+      await HomeWidgetService.disposeWidgetClickListener();
     });
   });
 }

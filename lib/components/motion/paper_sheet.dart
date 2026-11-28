@@ -30,8 +30,7 @@ Future<T?> showPaperSheet<T>({
       );
     },
     transitionBuilder: (dialogContext, animation, _, child) {
-      final eased =
-          CurvedAnimation(parent: animation, curve: AppMotion.standard);
+      final eased = animation.drive(CurveTween(curve: AppMotion.standard));
       return FadeTransition(
         opacity: eased,
         child: AnimatedBuilder(

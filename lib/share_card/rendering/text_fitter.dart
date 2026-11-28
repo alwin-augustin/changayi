@@ -28,6 +28,14 @@ class FittedComposition {
   /// observations never set this; tests assert it stays false.
   final bool overflowed;
 
+  /// Vertical pixels left between the bottom edge of the text block (including
+  /// any downward group offsets) and the start of the footer safe area.
+  final double spaceBelow;
+
+  /// Largest positive vertical group offset in pixels, used when placing
+  /// content below the final group without overlapping translated lines.
+  final double extraBottomShift;
+
   const FittedComposition({
     required this.fontSize,
     required this.lineHeight,
@@ -36,6 +44,8 @@ class FittedComposition {
     required this.gaps,
     required this.groupOffsets,
     required this.overflowed,
+    this.spaceBelow = 0.0,
+    this.extraBottomShift = 0.0,
   });
 }
 
@@ -73,6 +83,7 @@ FittedComposition fitShareCard({
       gaps: const [],
       groupOffsets: const [],
       overflowed: false,
+      spaceBelow: zoneHeight,
     );
   }
 
@@ -149,6 +160,13 @@ FittedComposition fitShareCard({
             ),
         ];
 
+  final extraBottomShift = offsets.fold<double>(
+    0.0,
+    (maxShift, offset) => offset.dy > maxShift ? offset.dy : maxShift,
+  );
+  final spaceBelow = (zoneBottom - (blockTop + total + extraBottomShift))
+      .clamp(0.0, zoneHeight);
+
   return FittedComposition(
     fontSize: fontSize,
     lineHeight: lineHeight,
@@ -157,6 +175,8 @@ FittedComposition fitShareCard({
     gaps: _gapsFor(layout, spec, pauseScale, fontSize, lineHeight),
     groupOffsets: offsets,
     overflowed: overflowed,
+    spaceBelow: spaceBelow,
+    extraBottomShift: extraBottomShift,
   );
 }
 

@@ -45,6 +45,7 @@ class AppStateController extends ChangeNotifier {
   final WriteQueue _stoneWrites = WriteQueue();
   final WriteQueue _noteWrites = WriteQueue();
 
+  Timer? _retryTimer;
   bool _disposed = false;
   bool _syncRetried = false;
 
@@ -62,6 +63,8 @@ class AppStateController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
+    _retryTimer = null;
     _disposed = true;
     super.dispose();
   }
@@ -213,7 +216,9 @@ class AppStateController extends ChangeNotifier {
       await _reloadObservations();
     } else if (result.status == SyncStatus.failed && !_syncRetried) {
       _syncRetried = true;
-      Future.delayed(const Duration(seconds: 30), () {
+      _retryTimer?.cancel();
+      _retryTimer = Timer(const Duration(seconds: 30), () {
+        _retryTimer = null;
         if (!_disposed) unawaited(_runSync(forceRetry: true));
       });
     }
@@ -347,7 +352,7 @@ class AppStateController extends ChangeNotifier {
   }
 
   Future<void> addNote(Note note) async {
-    _analytics.noteAdded(linkedToObservation: note.observationId != null);
+    _analytics.noteCreated(linkedToObservation: note.observationId != null);
     _notes.insert(0, note);
     _publishNotes();
 

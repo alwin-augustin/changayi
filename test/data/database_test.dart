@@ -147,7 +147,7 @@ void main() {
     await db.close();
   });
 
-  test('presentation column exists in v3 schema', () async {
+  test('presentation column exists in current schema', () async {
     final db = createDb();
     final rows = await db.observationDao.getAll();
     expect(rows, isNotEmpty);

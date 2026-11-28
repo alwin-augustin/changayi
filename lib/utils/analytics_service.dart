@@ -4,13 +4,15 @@ import 'package:flutter/foundation.dart';
 /// Event taxonomy. Custom names stay snake_case; params carry metadata only —
 /// never note text, stone text, or anything identifying a user.
 class AnalyticsEvents {
-  static const observationViewed = 'observation_viewed';
+  static const appOpen = 'app_open';
+  static const observationRead = 'observation_read';
   static const stoneSaved = 'stone_saved';
   static const stoneRemoved = 'stone_removed';
-  static const noteAdded = 'note_added';
+  static const noteCreated = 'note_created';
   static const noteDeleted = 'note_deleted';
-  static const shareTapped = 'share_tapped';
+  static const shareStarted = 'share_started';
   static const shareCompleted = 'share_completed';
+  static const widgetOpened = 'widget_opened';
   static const themeChanged = 'theme_changed';
   static const notificationPermission = 'notification_permission';
   static const contentSync = 'content_sync';
@@ -28,22 +30,24 @@ class AnalyticsEvents {
 abstract class AnalyticsService {
   const AnalyticsService();
 
-  void observationViewed({required String date, required String category});
+  void appOpen();
+  void observationRead({required String date, required String category});
   void stoneSaved({required String category});
   void stoneRemoved({required String category});
-  void noteAdded({required bool linkedToObservation});
+  void noteCreated({required bool linkedToObservation});
   void noteDeleted();
-  void shareTapped({required String category, required String date});
+  void shareStarted({required String category, required String date});
 
   /// Fired when the share sheet is actually acted on. [method] is `image`
   /// or `copy`; style/format/surface describe the card that left —
-  /// [shareTapped] only says the sheet was opened.
+  /// [shareStarted] only says the sheet was opened.
   void shareCompleted({
     required String method,
     required String style,
     required String format,
     required String surface,
   });
+  void widgetOpened();
   void themeChanged({required String theme});
   void notificationPermission({required bool granted});
   void contentSync({required String result, int? entryCount});
@@ -72,8 +76,11 @@ class FirebaseAnalyticsService extends AnalyticsService {
   }
 
   @override
-  void observationViewed({required String date, required String category}) =>
-      _log(AnalyticsEvents.observationViewed, {
+  void appOpen() => _log(AnalyticsEvents.appOpen, const {});
+
+  @override
+  void observationRead({required String date, required String category}) =>
+      _log(AnalyticsEvents.observationRead, {
         'date': date,
         'category': category,
       });
@@ -87,8 +94,8 @@ class FirebaseAnalyticsService extends AnalyticsService {
       _log(AnalyticsEvents.stoneRemoved, {'category': category});
 
   @override
-  void noteAdded({required bool linkedToObservation}) =>
-      _log(AnalyticsEvents.noteAdded, {
+  void noteCreated({required bool linkedToObservation}) =>
+      _log(AnalyticsEvents.noteCreated, {
         'linked_to_observation': linkedToObservation ? 1 : 0,
       });
 
@@ -96,8 +103,8 @@ class FirebaseAnalyticsService extends AnalyticsService {
   void noteDeleted() => _log(AnalyticsEvents.noteDeleted, const {});
 
   @override
-  void shareTapped({required String category, required String date}) =>
-      _log(AnalyticsEvents.shareTapped, {
+  void shareStarted({required String category, required String date}) =>
+      _log(AnalyticsEvents.shareStarted, {
         'category': category,
         'date': date,
       });
@@ -115,6 +122,9 @@ class FirebaseAnalyticsService extends AnalyticsService {
         'format': format,
         'surface': surface,
       });
+
+  @override
+  void widgetOpened() => _log(AnalyticsEvents.widgetOpened, const {});
 
   @override
   void themeChanged({required String theme}) =>
@@ -145,17 +155,19 @@ class NoOpAnalyticsService extends AnalyticsService {
   const NoOpAnalyticsService();
 
   @override
-  void observationViewed({required String date, required String category}) {}
+  void appOpen() {}
+  @override
+  void observationRead({required String date, required String category}) {}
   @override
   void stoneSaved({required String category}) {}
   @override
   void stoneRemoved({required String category}) {}
   @override
-  void noteAdded({required bool linkedToObservation}) {}
+  void noteCreated({required bool linkedToObservation}) {}
   @override
   void noteDeleted() {}
   @override
-  void shareTapped({required String category, required String date}) {}
+  void shareStarted({required String category, required String date}) {}
   @override
   void shareCompleted({
     required String method,
@@ -163,6 +175,8 @@ class NoOpAnalyticsService extends AnalyticsService {
     required String format,
     required String surface,
   }) {}
+  @override
+  void widgetOpened() {}
   @override
   void themeChanged({required String theme}) {}
   @override

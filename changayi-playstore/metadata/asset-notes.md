@@ -90,6 +90,20 @@ paper.
 
 ---
 
+## icon/changayi-store-icon.png
+
+- Built by tools/make_store_icon.py from assets/logo/changayi_logo_green.png
+  (the same stone as the in-app launcher icon).
+- 512 × 512, 32-bit RGB PNG, ~21 KB (Play cap is 1024 KB).
+- Full-square paper ground #EEE9DD — the exact ic_launcher_background colour,
+  so the listing icon matches the installed app icon.
+- Stone centred on the keyline area at ~56% of canvas height (margins
+  100 px left/right, 111 px top/bottom); nothing approaches Play's dynamic
+  30%-radius mask or its drop shadow.
+- No baked corners/shadow (Play applies both), no text, badges or ranking
+  symbols — metadata-policy clean. changayi-store-icon-masked-preview.png
+  simulates Play's rendering for eyeballing only — upload the unmasked one.
+
 ## Honesty ledger (what was touched, and why)
 
 1. **System chrome removal** — status bar and gesture pill cropped out of phone captures (Play asks for clean status bars; these are OS elements, not app UI).

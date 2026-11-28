@@ -5,18 +5,20 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:changayi/composition/motifs.dart';
 import 'package:changayi/models/observation.dart';
 import 'package:changayi/share_card/domain/share_card_format.dart';
-import 'package:changayi/share_card/domain/share_card_spec.dart';
 import 'package:changayi/share_card/domain/share_card_style.dart';
 import 'package:changayi/share_card/rendering/share_card_view.dart';
+import 'package:changayi/share_card/rendering/text_fitter.dart';
+import 'package:changayi/share_card/styles/share_card_styles.dart';
 
-Observation _obs(String content) => Observation(
+Observation _obs(String content, {List<String> tags = const []}) => Observation(
       id: '2026-08-22',
       publishDate: '2026-08-22',
       content: content,
       category: 'notice',
-      tags: const [],
+      tags: tags,
       createdAt: DateTime(2026, 8, 22),
       updatedAt: DateTime(2026, 8, 22),
     );
@@ -163,5 +165,68 @@ void main() {
         image.dispose();
       }
     }
+  });
+
+  testWidgets('renders motif on ShareCardView when vertical whitespace allows',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SingleChildScrollView(
+          child: Center(
+            child: ShareCardView(
+              observation: _obs(
+                'മഴ തോർന്നാലുടനെ\n\nഉറുമ്പുകൾ വീണ്ടും\n\nവരി കെട്ടിത്തുടങ്ങും.',
+                tags: const ['ants', 'rain', 'continuity'],
+              ),
+              style: ShareCardStyle.thaal,
+              format: ShareCardFormat.portrait4x5,
+              surface: ShareCardSurface.light,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(ObservationMotifWidget), findsOneWidget);
+  });
+
+  testWidgets('omits motif when content crowds footer safe area',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final dense = List.filled(
+      20,
+      'നീണ്ട നിരീക്ഷണം പലവരികളിലേക്ക് ഒഴുകി പോകുന്നു.',
+    ).join('\n');
+    final fitted = fitShareCard(
+      content: dense,
+      spec: specFor(ShareCardStyle.thaal),
+      format: ShareCardFormat.portrait4x5,
+    );
+    expect(fitted.overflowed, isFalse);
+    expect(fitted.spaceBelow, lessThan(200.0));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SingleChildScrollView(
+          child: Center(
+            child: ShareCardView(
+              observation: _obs(dense, tags: const ['ants']),
+              style: ShareCardStyle.thaal,
+              format: ShareCardFormat.portrait4x5,
+              surface: ShareCardSurface.light,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(ObservationMotifWidget), findsNothing);
   });
 }

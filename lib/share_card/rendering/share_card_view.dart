@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/core/changayi_logo.dart';
+import '../../composition/motifs.dart';
 import '../../models/observation.dart';
 import '../../theme/tokens.dart';
 import '../domain/share_card_format.dart';
@@ -48,6 +49,15 @@ class ShareCardView extends StatelessWidget {
     // The mark rests in the upper half of its reserved strip — anchored,
     // never crowded against the canvas edge.
     final logoBottom = spec.footerSafeArea.pxOf(format.height) * 0.55;
+    final motif = resolveMotifFor(
+      tags: observation.tags,
+      content: observation.content,
+      category: observation.category,
+      explicitMotif: observation.presentation.motif,
+    );
+    final showMotif = motif != null &&
+        !fitted.overflowed &&
+        fitted.spaceBelow >= 200.0;
 
     return SizedBox(
       width: format.width,
@@ -94,6 +104,23 @@ class ShareCardView extends StatelessWidget {
                             ),
                           ),
                         ],
+                        if (showMotif)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: 36.0 + fitted.extraBottomShift,
+                            ),
+                            child: ObservationMotifWidget(
+                              motif: motif,
+                              variation: observation.id.hashCode.abs() % 8,
+                              color: palette.ink,
+                              width: 216.0,
+                              height: 148.0,
+                              opacity: 0.72,
+                              strokeWidth: 1.8,
+                              animate: false,
+                              revealed: true,
+                            ),
+                          ),
                       ],
                     ),
                   ),

@@ -129,7 +129,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
 
     final isTablet = size.width >= 600.0;
 

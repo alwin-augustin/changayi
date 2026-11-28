@@ -109,16 +109,22 @@ class _AppHandIconPainter extends CustomPainter {
   }
 
   /// The wobbled paths for a glyph, baked once per (icon, seed, rough) and
-  /// cached for the lifetime of the app. Painting is then a plain path replay
-  /// with no bezier resampling — so the hand-drawn look costs nothing per frame.
+  /// cached (FIFO-capped so native `Path` handles stay bounded). Painting then
+  /// replays the cached path without bezier resampling.
+  static const int _maxCacheEntries = 256;
   static final Map<String, List<Path>> _cache = {};
 
   List<Path> _wobbledPaths(AppHandIconData g, int seed, double rough) {
     final key = '${g.name}|$seed|$rough';
-    return _cache.putIfAbsent(key, () {
-      final wobble = HandWobble(seed, rough);
-      return [for (final p in _glyph(g)) wobble.apply(p)];
-    });
+    final cached = _cache[key];
+    if (cached != null) return cached;
+    if (_cache.length >= _maxCacheEntries) {
+      _cache.remove(_cache.keys.first);
+    }
+    final wobble = HandWobble(seed, rough);
+    final baked = [for (final p in _glyph(g)) wobble.apply(p)];
+    _cache[key] = baked;
+    return baked;
   }
 
   /// Returns the raw (clean) sub-paths for a glyph, transcribed from

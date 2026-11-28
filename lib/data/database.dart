@@ -34,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +55,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.addColumn(observations, observations.presentation);
             await _backfillPresentationFromAssets();
+          }
+          if (from < 4) {
+            // Import the 365-day bundled feed for existing installs. Additive:
+            // saved stones keep their original observation rows.
+            await _importObservationsFromAssets();
           }
         },
         beforeOpen: (details) async {

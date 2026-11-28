@@ -23,8 +23,8 @@ class NotificationService {
     if (_initialized || !isSupportedPlatform) return;
     tz.initializeTimeZones();
     try {
-      final String timeZoneName = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(timeZoneName));
+      final timezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timezone.identifier));
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to set local timezone location: $e');
     }

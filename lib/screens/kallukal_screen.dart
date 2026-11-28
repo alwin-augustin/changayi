@@ -49,7 +49,7 @@ class _KallukalScreenState extends State<KallukalScreen> {
 
   void _remove(BuildContext context, SavedStoneWithObservation stone) {
     final l = AppLocalizations.of(context)!;
-    final appState = AppStateProvider.of(context);
+    final appState = AppStateProvider.read(context);
 
     final originalIndex =
         appState.savedStones.indexWhere((s) => s.id == stone.id);

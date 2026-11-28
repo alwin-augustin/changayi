@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:changayi/data/content_sync.dart';
 import 'package:changayi/models/note.dart';
 import 'package:changayi/models/observation.dart';
 import 'package:changayi/models/saved_stone.dart';
@@ -280,4 +281,38 @@ void main() {
     expect(c.stonesTimeIndex, isEmpty);
     c.dispose();
   });
+
+  testWidgets('dispose cancels pending 30s sync retry timer', (tester) async {
+    final sync = _FailingSyncService();
+    final c = AppStateController(
+      repository: _FakeRepo(const []),
+      syncService: sync,
+    );
+
+    await tester.pump();
+    expect(sync.calls, 1);
+
+    c.dispose();
+    await tester.pump(const Duration(seconds: 31));
+    expect(sync.calls, 1);
+  });
+}
+
+class _FailingSyncService implements ContentSyncService {
+  int calls = 0;
+
+  @override
+  String get contentUrl => 'https://example.com/content.json';
+
+  @override
+  Duration get minInterval => const Duration(hours: 6);
+
+  @override
+  void close() {}
+
+  @override
+  Future<SyncResult?> sync({bool force = false}) async {
+    calls++;
+    return const SyncResult(SyncStatus.failed);
+  }
 }

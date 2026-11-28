@@ -10,6 +10,8 @@ release build v1.3.1 running on a Pixel 9 emulator (Android 16), captured with
 ```
 screenshots/   01-notice.png … 06-return.png   1080×1920 · 9:16 · PNG RGB (no alpha)
 feature/       changayi-feature-graphic.png  1024×500 · PNG RGB (no alpha)
+icon/          changayi-store-icon.png        512×512 · 32-bit PNG · Play listing icon
+               (+ masked preview: what Play renders with its own 30% mask)
 raw/           the actual emulator captures (ground truth, untouched UI)
 share/         actual-generated-share-card.png  ← pulled from the app's own cache
                after invoking the real in-app share flow (style താൾ, 4:5, light)

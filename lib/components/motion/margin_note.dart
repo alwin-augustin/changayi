@@ -36,7 +36,6 @@ void showMarginNote(
 
 class _MarginNote {
   static OverlayEntry? _entry;
-  static final GlobalKey<_MarginNoteBodyState> _bodyKey = GlobalKey();
 
   static void show(
     BuildContext context, {
@@ -48,12 +47,12 @@ class _MarginNote {
   }) {
     // Never two margin notes: the previous one vanishes as the new
     // one is written.
-    _entry?.remove();
+    final prev = _entry;
     _entry = null;
+    if (prev != null && prev.mounted) prev.remove();
 
     final entry = OverlayEntry(
       builder: (context) => _MarginNoteBody(
-        key: _bodyKey,
         text: text,
         icon: icon,
         actionLabel: actionLabel,
@@ -67,8 +66,9 @@ class _MarginNote {
   }
 
   static void _dismiss() {
-    _entry?.remove();
+    final current = _entry;
     _entry = null;
+    if (current != null && current.mounted) current.remove();
   }
 }
 
@@ -81,7 +81,6 @@ class _MarginNoteBody extends StatefulWidget {
   final VoidCallback onDismissed;
 
   const _MarginNoteBody({
-    super.key,
     required this.text,
     required this.icon,
     required this.actionLabel,
@@ -155,10 +154,11 @@ class _MarginNoteBodyState extends State<_MarginNoteBody>
       child: IgnorePointer(
         ignoring: widget.actionLabel == null,
         child: FadeTransition(
-          opacity: CurvedAnimation(
-            parent: _fade,
-            // Linear on the way out — a fade that must not "arrive".
-            curve: _leaving ? AppMotion.linear : AppMotion.standard,
+          opacity: _fade.drive(
+            CurveTween(
+              // Linear on the way out — a fade that must not "arrive".
+              curve: _leaving ? AppMotion.linear : AppMotion.standard,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

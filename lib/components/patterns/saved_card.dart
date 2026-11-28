@@ -43,11 +43,18 @@ class SavedCard extends StatelessWidget {
   /// commits — mounting a ShareCardView per list card would rasterise
   /// thousands of grain speckles for images nobody is looking at.
   void _share(BuildContext context) {
+    final analytics = AppStateProvider.of(context).analytics;
+    analytics.shareStarted(
+      category: observation.category,
+      date: observation.publishDate.isNotEmpty
+          ? observation.publishDate
+          : observation.id,
+    );
     showShareSheet(
       context: context,
       observation: observation,
       seed: shareSeed ?? text,
-      analytics: AppStateProvider.of(context).analytics,
+      analytics: analytics,
     );
   }
 

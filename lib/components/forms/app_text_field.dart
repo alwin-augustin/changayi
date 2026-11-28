@@ -35,6 +35,7 @@ class _AppTextFieldState extends State<AppTextField> {
   }
 
   void _handleFocusChange() {
+    if (!mounted) return;
     setState(() {
       _isFocused = _focusNode.hasFocus;
     });
