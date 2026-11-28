@@ -108,6 +108,19 @@ jobs:
             exit 1
           fi
 
+      # Saved before the Play upload so a rejected upload (e.g. service-account
+      # permissions) still leaves the signed bundle downloadable from the run
+      # and uploadable by hand in Play Console.
+      - name: Upload signed AAB artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-aab-${{ env.VERSION_CODE }}
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Resolve release notes
         run: |
           VERSIONED="store/release-notes/${{ env.VERSION_CODE }}.txt"
