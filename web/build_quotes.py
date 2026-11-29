@@ -59,20 +59,21 @@ for item in quotes_data:
     title_text = desc_text[:60] + '...' if len(desc_text) > 60 else desc_text
     title_text = f"{title_text} | ചങ്ങായി"
 
-    quote_url = f"{BASE_URL}/quotes/{date_str}.html"
+    # Clean URL matching Vercel cleanUrls: true
+    quote_url = f"{BASE_URL}/quotes/{date_str}"
 
     # Replace placeholders
     html_out = template.replace('{{title}}', escape_html(title_text))
-    html_out = template.replace('{{title}}', escape_html(title_text)) # if multiple
     html_out = html_out.replace('{{description}}', escape_html(desc_text))
     html_out = html_out.replace('{{url}}', escape_html(quote_url))
+    html_out = html_out.replace('{{date}}', escape_html(date_str))
     html_out = html_out.replace('{{quote_content}}', escape_html(raw_content))
 
     out_file = os.path.join(QUOTES_OUT_DIR, f"{date_str}.html")
     with open(out_file, 'w', encoding='utf-8') as f:
         f.write(html_out)
-    
-    sitemap_urls.append(f"/quotes/{date_str}.html")
+
+    sitemap_urls.append(f"/quotes/{date_str}")
 
 print(f"Generated {len(quotes_data)} quote pages.")
 
@@ -87,10 +88,10 @@ def add_url(path, priority="0.5"):
     sitemap_content.append(f'    <priority>{priority}</priority>')
     sitemap_content.append('  </url>')
 
-# Main pages
+# Main pages (clean URLs)
 add_url('/', priority="1.0")
-add_url('/about.html', priority="0.8")
-add_url('/privacy.html', priority="0.8")
+add_url('/about', priority="0.8")
+add_url('/privacy', priority="0.8")
 
 # Quote pages
 for url_path in sitemap_urls:

@@ -1,176 +1,443 @@
-<!DOCTYPE html><html lang="ml"><head>
+<!DOCTYPE html>
+<html lang="ml" data-surface="paper">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ചങ്ങായി · ദിവസവും ഒരു ചെറിയ കാഴ്ച</title>
-  <meta name="description" content="ചങ്ങായി നിങ്ങളുടെ ദിവസേനയുള്ള ഒരു കൂട്ടുകാരനാണ്. എല്ലാ ദിവസവും രാവിലെ ഒരു ചെറിയ കാഴ്ച. നിങ്ങളെ സ്വാധീനിച്ചവ സൂക്ഷിക്കുക, സ്വന്തമായി കുറിപ്പുകൾ എഴുതുക, എല്ലാം തികച്ചും സ്വകാര്യവും ഓഫ്‌ലൈനുമായി സൂക്ഷിക്കുക.">
-
-  <meta property="og:title" content="ചങ്ങായി">
-  <meta property="og:description" content="ദിവസവും ഒരു ചെറിയ കാഴ്ച.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://changayi.vercel.app/">
-  <meta property="og:image" content="/assets/icon.png">
-  <meta name="theme-color" content="#F8F4ED">
+  <title>ചങ്ങായി (Changayi) · ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ</title>
+  <meta name="description" content="Changayi (ചങ്ങായി) is a quiet Malayalam daily observation app for Android. ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം — ഉപദേശങ്ങളില്ല, പരസ്യങ്ങളില്ല, പൂർണ്ണമായും ഓഫ്‌ലൈൻ.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Alchamentry Studios">
+  <meta name="theme-color" content="#F2EDE0">
 
   <link rel="canonical" href="https://changayi.vercel.app/">
+  <link rel="alternate" hreflang="ml" href="https://changayi.vercel.app/">
+  <link rel="alternate" hreflang="x-default" href="https://changayi.vercel.app/">
   <link rel="icon" type="image/png" href="/assets/icon.png">
+  <link rel="apple-touch-icon" href="/assets/icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/Chilanka-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  
-  
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
-  <style id="splash-screen-style">
-    html {
-      height: 100%
-    }
 
-    body {
-      margin: 0;
-      min-height: 100%;
-      background-color: #EEE9DD;
-          background-size: 100% 100%;
-    }
+  <meta property="og:site_name" content="ചങ്ങായി — Changayi">
+  <meta property="og:locale" content="ml_IN">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ചങ്ങായി (Changayi) — ദിവസവും ഒരു ചെറിയ കാഴ്ച">
+  <meta property="og:description" content="ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ. മലയാളത്തിൽ ദിവസവും ഒരൊറ്റ നിരീക്ഷണം — ഉപദേശങ്ങളില്ല, പരസ്യങ്ങളില്ല.">
+  <meta property="og:url" content="https://changayi.vercel.app/">
+  <meta property="og:image" content="https://changayi.vercel.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="ചങ്ങായി — ദിവസവും ഒരു ചെറിയ കുറിപ്പ്">
 
-    .center {
-      margin: 0;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      -ms-transform: translate(-50%, -50%);
-      transform: translate(-50%, -50%);
-    }
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ചങ്ങായി (Changayi) — ദിവസവും ഒരു ചെറിയ കാഴ്ച">
+  <meta name="twitter:description" content="ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ. മലയാളത്തിൽ ദിവസവും ഒരൊറ്റ നിരീക്ഷണം.">
+  <meta name="twitter:image" content="https://changayi.vercel.app/assets/og-cover.png">
+  <meta name="twitter:image:alt" content="ചങ്ങായി — ദിവസവും ഒരു ചെറിയ കുറിപ്പ്">
 
-    .contain {
-      display:block;
-      width:100%; height:100%;
-      object-fit: contain;
-    }
-
-    .stretch {
-      display:block;
-      width:100%; height:100%;
-    }
-
-    .cover {
-      display:block;
-      width:100%; height:100%;
-      object-fit: cover;
-    }
-
-    .bottom {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      -ms-transform: translate(-50%, 0);
-      transform: translate(-50%, 0);
-    }
-
-    .bottomLeft {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-    }
-
-    .bottomRight {
-      position: absolute;
-      bottom: 0;
-      right: 0;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      body {
-        background-color: #2B2723;
-          }
-    }
-  </style>
-  <script id="splash-screen-script">
-    function removeSplashFromWeb() {
-      document.getElementById("splash")?.remove();
-      document.getElementById("splash-branding")?.remove();
-      document.body.style.background = "transparent";
-    }
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://changayi.vercel.app/#organization",
+        "name": "Alchamentry Studios",
+        "url": "https://alchamentry.com",
+        "email": "hello@alchamentry.com"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://changayi.vercel.app/#website",
+        "url": "https://changayi.vercel.app/",
+        "name": "ചങ്ങായി — Changayi",
+        "inLanguage": "ml",
+        "publisher": { "@id": "https://changayi.vercel.app/#organization" }
+      },
+      {
+        "@type": "MobileApplication",
+        "name": "Changayi",
+        "alternateName": "ചങ്ങായി",
+        "operatingSystem": "ANDROID",
+        "applicationCategory": "LifestyleApplication",
+        "inLanguage": "ml",
+        "url": "https://changayi.vercel.app/",
+        "downloadUrl": "https://play.google.com/store/apps/details?id=com.alchamentry.changayi",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.alchamentry.changayi",
+        "image": "https://changayi.vercel.app/assets/icon.png",
+        "screenshot": [
+          "https://changayi.vercel.app/assets/shot_today.png",
+          "https://changayi.vercel.app/assets/shot_stones.png",
+          "https://changayi.vercel.app/assets/shot_notes.png",
+          "https://changayi.vercel.app/assets/shot_share.png"
+        ],
+        "description": "A Malayalam-first daily observation app delivering one quiet line every morning. Save favorite lines as stones, write private notes, and share hand-set calligraphy cards completely offline.",
+        "author": { "@id": "https://changayi.vercel.app/#organization" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      }
+    ]
+  }
   </script>
 </head>
 <body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
-  
-  <header class="wrap">
-    <div class="topbar">
-      <div class="brand">
+
+  <!-- TOP BAR -->
+  <header class="topbar-wrap">
+    <div class="wrap topbar">
+      <a class="brand" href="#top" aria-label="ചങ്ങായി ഹോം">
+        <img class="stone-mark stone-mark--green" src="/assets/logo-green.png" alt="" width="30" height="28">
+        <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png" alt="" width="30" height="28">
         <span class="wordmark">ചങ്ങായി</span>
+      </a>
+
+      <div class="topbar-right">
+        <nav aria-label="പ്രധാന ലിങ്കുകൾ">
+          <a href="#reading-room">വായനാമുറി</a>
+          <a href="#experience">ആപ്പ്</a>
+          <a href="#styles">കാർഡുകൾ</a>
+          <a href="/about">എന്താണ് ചങ്ങായി?</a>
+          <a href="/privacy">സ്വകാര്യത</a>
+        </nav>
+
+        <div class="surface-dots" role="group" aria-label="കടലാസ് നിറം മാറ്റുക">
+          <button type="button" class="surface-dot" data-swatch="paper" data-surface-set="paper" aria-label="കടലാസ് (Paper)" aria-pressed="true" title="കടലാസ്"></button>
+          <button type="button" class="surface-dot" data-swatch="clay" data-surface-set="clay" aria-label="കളിമണ്ണ് (Clay)" aria-pressed="false" title="കളിമണ്ണ്"></button>
+          <button type="button" class="surface-dot" data-swatch="cotton" data-surface-set="cotton" aria-label="പരുത്തി (Cotton)" aria-pressed="false" title="പരുത്തി"></button>
+          <button type="button" class="surface-dot" data-swatch="charcoal" data-surface-set="charcoal" aria-label="കരി (Charcoal)" aria-pressed="false" title="കരി"></button>
+        </div>
       </div>
-      <nav>
-        <a href="about.html">എന്താണ് ചങ്ങായി?</a>
-        <a href="#features">സവിശേഷതകൾ</a>
-        <a href="#privacy">സ്വകാര്യത</a>
-        <a href="privacy.html">സ്വകാര്യതാ നയം</a>
-      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="top">
     <!-- HERO -->
     <section class="wrap hero">
       <div class="hero-copy">
-        <h1>ചങ്ങായി</h1>
-        <p class="tagline">ദിവസവും ഒരു ചെറിയ കാഴ്ച.</p>
-        <p class="lede">
-          ദിവസവും രാവിലെ 7 മണിക്ക് ഒരു ചെറിയ കാഴ്ച. അന്ന് മുഴുവൻ കൂടെ കൊണ്ടുനടക്കാൻ ഒരു വരി.
+        <p class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>മലയാളം കുറിപ്പുകൾ</span>
         </p>
-        <div class="store-badges">
-          <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" aria-label="Google Play-ൽ ലഭ്യമാണ്">
-            <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
-              <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"></path>
-            </svg>
-            <span class="badge-text"><small>ഇവിടെ ഡൗൺലോഡ് ചെയ്യാം</small>Google Play</span>
-          </a>
+
+        <div class="hero-title-wrap">
+          <h1>ചങ്ങായി</h1>
+          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
         </div>
+
+        <p class="tagline">ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ.</p>
+        <p class="lede">
+          ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം. ഉപദേശങ്ങളില്ല, പ്രൊഡക്ടിവിറ്റി ബഹളങ്ങളില്ല — ദിവസം മുഴുവൻ കൂടെ കൊണ്ടുനടക്കാൻ ചെറിയൊരു വരി മാത്രം.
+        </p>
+
+        <div class="hero-actions">
+          <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">
+            <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
+              <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"/>
+            </svg>
+            <span class="badge-text">
+              <small>Android ആപ്പ്</small>
+              Google Play-ൽ ലഭ്യമാണ്
+            </span>
+          </a>
+
+          <a class="ghost-link" href="#reading-room">ഒരു വരി വായിക്കൂ ↓</a>
+        </div>
+
+        <ul class="hero-assurances">
+          <li>പരസ്യങ്ങളില്ല</li>
+          <li>അക്കൗണ്ടില്ല</li>
+          <li>പൂർണ്ണമായും ഓഫ്‌ലൈൻ</li>
+        </ul>
       </div>
 
-      <div class="hero-shots">
-        <img class="phone back" src="/assets/shot_night.png" alt="ചങ്ങായി ആപ്പ് നൈറ്റ് തീമിൽ">
-        <img class="phone front" src="/assets/shot_today.png" alt="ചങ്ങായി ആപ്പ് ഇന്നത്തെ കാഴ്ച">
+      <div class="hero-stage">
+        <div class="phone-frame">
+          <img id="hero-phone-img" src="/assets/shot_today.png" alt="ചങ്ങായി ആപ്പിലെ ഇന്നത്തെ വരി സ്ക്രീൻ" width="1080" height="2265">
+        </div>
+        <div class="hero-card-flip-wrap">
+          <button type="button" class="hero-card-3d" id="hero-card-btn" aria-label="ഷെയർ കാർഡ് കടലാസും കരിയും മാറ്റുക" aria-pressed="false">
+            <span class="hero-card-face hero-card-face--front">
+              <img src="/assets/share_card_sample.png" alt="ചങ്ങായി ഷെയർ കാർഡ് മാതൃക — ഒരേ ആകാശമാണ്" width="1080" height="1350">
+              <span class="hero-card-sheen" aria-hidden="true"></span>
+            </span>
+            <span class="hero-card-face hero-card-face--back" aria-hidden="true">
+              <p class="hero-card-back-quote">ചങ്ങായി,<br><br>ഒരേ ആകാശമാണ്.<br><br>എന്നാലും<br>ഓരോ ജനാലയ്ക്കും<br>അതിന്റേതായ കാഴ്ചയുണ്ട്.</p>
+              <span class="hero-card-back-foot">
+                <span>താൾ · കരി</span>
+                <img src="/assets/logo-charcoal.png" alt="" width="16" height="15">
+              </span>
+              <span class="hero-card-sheen" aria-hidden="true"></span>
+            </span>
+          </button>
+          <p class="hero-card-hint" id="hero-card-hint">തിരിക്കാൻ തൊടുക · കടലാസ്</p>
+        </div>
       </div>
     </section>
 
-    <!-- FEATURES -->
-    <section id="features" class="wrap section">
-      <h2 class="section-title">ശാന്തമായ ഒരു ദിനചര്യ</h2>
-      <p class="section-sub">ദിവസവും ഒരു കാഴ്ച. നിങ്ങളുടെ സ്വന്തം വാക്കുകളിൽ സൂക്ഷിക്കാൻ.</p>
-
-      <div class="features">
-        <div class="feature">
-          <div class="ficon">
-            <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
-          </div>
-          <h3>ദിവസവും ഒരു കാഴ്ച</h3>
-          <p>ദിവസവും രാവിലെ 7 മണിക്ക് ഒരു ചെറിയ വരി — കൂടുതൽ വായിക്കാനോ സ്ക്രോൾ ചെയ്യാനോ ഒന്നുമില്ല.</p>
+    <!-- INTERACTIVE READING ROOM -->
+    <section id="reading-room" class="section reading-room-section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">വായനാമുറി</h2>
+          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p class="section-sub">ആപ്പ് തുറക്കുന്നതുപോലെ, തിരക്കില്ലാതെ ഒരു വരിയും അതിന്റെ കടലാസും അനുഭവിച്ചുനോക്കൂ.</p>
         </div>
 
-        <div class="feature">
-          <div class="ficon">
-            <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"></path></svg>
+        <div class="material-bar">
+          <div class="segmented-control" role="group" aria-label="നാല് കടലാസ് പ്രതലങ്ങൾ">
+            <button type="button" class="seg-btn" data-surface-set="paper" aria-pressed="true">കടലാസ്</button>
+            <button type="button" class="seg-btn" data-surface-set="clay" aria-pressed="false">കളിമണ്ണ്</button>
+            <button type="button" class="seg-btn" data-surface-set="cotton" aria-pressed="false">പരുത്തി</button>
+            <button type="button" class="seg-btn" data-surface-set="charcoal" aria-pressed="false">കരി</button>
           </div>
-          <h3>കല്ലുകൾ സൂക്ഷിക്കുക</h3>
-          <p>നിങ്ങൾക്ക് പ്രിയപ്പെട്ടവ കല്ലുകളായി സൂക്ഷിക്കുക — എപ്പോഴും തിരിഞ്ഞുനോക്കാൻ കഴിയുന്ന ശാന്തമായ നിമിഷങ്ങളുടെ ഒരു ശേഖരം.</p>
         </div>
 
-        <div class="feature">
-          <div class="ficon">
-            <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M8 9h8M8 13h6"></path></svg>
+        <div class="reading-stage">
+          <div class="desk-stack">
+            <article class="desk-sheet" id="desk-sheet" aria-live="polite">
+              <div class="desk-top">
+                <img class="stone-mark stone-mark--green" src="/assets/logo-green.png" alt="ചങ്ങായി അടയാളം" width="26" height="24">
+                <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png" alt="ചങ്ങായി അടയാളം" width="26" height="24">
+                <span class="desk-meta" id="obs-meta">നിരീക്ഷണം · 1 / 6</span>
+              </div>
+
+              <div class="desk-body" id="desk-body">
+                <p class="obs-text" id="obs-text">ചങ്ങായി,
+
+ഒരേ ആകാശമാണ്.
+
+എന്നാലും
+
+ഓരോ ജനാലയ്ക്കും
+
+അതിന്റേതായ കാഴ്ചയുണ്ട്.</p>
+                <div class="obs-motif" id="obs-motif" aria-hidden="true"></div>
+              </div>
+
+              <div class="desk-actions">
+                <div class="desk-btn-group">
+                  <button type="button" class="paper-action" id="stone-toggle-btn" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path id="stone-bookmark-path" d="M7.2 4.6 C7.2 4.1, 7.6 3.7, 8.1 3.7 L15.9 3.7 C16.5 3.7, 16.9 4.2, 16.8 4.8 L16.7 19.9 C16.7 20.4, 16.2 20.6, 15.8 20.2 L12 16.7 L8.2 20.2 C7.8 20.6, 7.3 20.4, 7.3 19.9 Z"/>
+                    </svg>
+                    <span id="stone-toggle-label">സൂക്ഷിക്കൂ</span>
+                  </button>
+
+                  <button type="button" class="paper-action" id="next-obs-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h13M13 6l6 6-6 6"/>
+                    </svg>
+                    <span>മറ്റൊരു വരി</span>
+                  </button>
+                </div>
+
+                <span class="desk-quote-link" id="obs-category">കാഴ്ച</span>
+              </div>
+            </article>
           </div>
-          <h3>കുറിപ്പുകൾ എഴുതുക</h3>
-          <p>നിങ്ങളുടെ സ്വന്തം ചിന്തകൾ മലയാളത്തിൽ കുറിക്കുക — നിങ്ങളുടെ പ്രതിഫലനങ്ങൾ, നിങ്ങളുടെ വാക്കുകളിൽ.</p>
+
+          <aside class="cairn-pedestal" aria-label="കല്ലുകളുടെ ശേഖരം">
+            <div class="cairn-stage" id="cairn-stage">
+              <svg class="cairn-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3.4 C14.4 3.3, 15.8 4.4, 15.6 5.7 C15.4 7, 13.7 7.6, 11.9 7.5 C9.9 7.4, 8.6 6.5, 8.8 5.3 C9 4.1, 10.2 3.5, 12 3.4 Z"/>
+                <path d="M11.7 8.2 C14.8 8, 16.8 9, 16.7 10.4 C16.6 11.8, 14.3 12.5, 11.8 12.4 C9.2 12.3, 7.4 11.3, 7.6 9.9 C7.8 8.7, 9.3 8.3, 11.7 8.2 Z"/>
+                <path d="M11.9 13.1 C15.6 12.9, 18.2 14, 18 15.6 C17.8 17.2, 14.8 18.1, 11.7 18 C8.4 17.9, 6 16.7, 6.2 15 C6.4 13.6, 8.5 13.2, 11.9 13.1 Z"/>
+              </svg>
+              <canvas id="cairn-canvas" class="cairn-canvas" aria-hidden="true"></canvas>
+            </div>
+            <div>
+              <p class="cairn-count" id="cairn-count">3 കല്ലുകൾ</p>
+              <p class="cairn-caption">സൂക്ഷിക്കുന്ന ഓരോ വരിയും മുകളിലൊരു കല്ലായി ചേരും.</p>
+            </div>
+          </aside>
         </div>
 
-        <div class="feature">
-          <div class="ficon">
-            <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg>
+        <div class="margin-note-wrap">
+          <div class="margin-note" id="margin-note" role="status" aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M4.6 13.4 C4.2 10.5, 6.8 8.3, 10.2 7.8 C13.8 7.3, 18.2 7.5, 19.5 10.3 C20.7 12.7, 19 15.5, 15.8 16.4 C12.3 17.4, 6.9 17.2, 5.4 15.1 C4.9 14.6, 4.6 14, 4.6 13.4 Z"/>
+            </svg>
+            <span id="margin-note-text">കല്ലുകളിൽ ചേർത്തു.</span>
           </div>
-          <h3>നാല് തീമുകൾ</h3>
-          <p>കണ്ണുകൾക്ക് കുളിർമയേകുന്ന കടലാസ്, കളിമണ്ണ്, പരുത്തി, കരി എന്നീ നാല് തീമുകളിൽ വായിക്കാം — മഞ്ജരി, ചിലങ്ക എന്നീ മനോഹരമായ ഫോണ്ടുകളിൽ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSIDE THE APP -->
+    <section id="experience" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">നാല് ശാന്തമായ താളുകൾ</h2>
+          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p class="section-sub">വായിക്കാനും, സൂക്ഷിക്കാനും, എഴുതാനും വേണ്ടത് മാത്രം.</p>
+        </div>
+
+        <div class="tour-grid">
+          <div class="tour-tabs" role="tablist" aria-label="ആപ്പിലെ പ്രധാന ഭാഗങ്ങൾ">
+            <button type="button" class="tour-tab" role="tab" aria-selected="true"
+              data-shot="/assets/shot_today.png"
+              data-caption="ഇന്ന് — ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം."
+              data-alt="ചങ്ങായി ആപ്പിലെ ഇന്ന് സ്ക്രീൻ">
+              <span class="tour-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20 L12 11.5"/>
+                  <path d="M12 12.4 C9.6 12.8, 6.4 11.4, 5.4 8.6 C8.2 7.8, 11.2 9, 12 11.8"/>
+                  <path d="M12 11.2 C14 11, 17.2 9.4, 17.8 6.4 C15 6, 12.4 7.6, 12 10.6"/>
+                </svg>
+              </span>
+              <span class="tour-copy">
+                <h3>ഇന്ന് — ഒരൊറ്റ വരി</h3>
+                <p>കടലാസിൽ മഷി പതിയുന്നതുപോലെ വാക്കുകൾ പതുക്കെ തെളിയും. സ്ക്രോൾ ചെയ്യാനോ തിരക്കൂട്ടാനോ ഒന്നുമില്ല — കൂടെ ഹോം സ്ക്രീൻ വിഡ്ജറ്റും.</p>
+              </span>
+            </button>
+
+            <button type="button" class="tour-tab" role="tab" aria-selected="false"
+              data-shot="/assets/shot_stones.png"
+              data-caption="കല്ലുകൾ — ഇഷ്ടപ്പെട്ട വരികൾ കൂടെ സൂക്ഷിക്കാം."
+              data-alt="ചങ്ങായി ആപ്പിലെ കല്ലുകൾ സ്ക്രീൻ">
+              <span class="tour-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.4 C14.4 3.3, 15.8 4.4, 15.6 5.7 C15.4 7, 13.7 7.6, 11.9 7.5 C9.9 7.4, 8.6 6.5, 8.8 5.3 C9 4.1, 10.2 3.5, 12 3.4 Z"/>
+                  <path d="M11.7 8.2 C14.8 8, 16.8 9, 16.7 10.4 C16.6 11.8, 14.3 12.5, 11.8 12.4 C9.2 12.3, 7.4 11.3, 7.6 9.9 C7.8 8.7, 9.3 8.3, 11.7 8.2 Z"/>
+                  <path d="M11.9 13.1 C15.6 12.9, 18.2 14, 18 15.6 C17.8 17.2, 14.8 18.1, 11.7 18 C8.4 17.9, 6 16.7, 6.2 15 C6.4 13.6, 8.5 13.2, 11.9 13.1 Z"/>
+                </svg>
+              </span>
+              <span class="tour-copy">
+                <h3>കല്ലുകൾ — ഓർമ്മകളുടെ ശേഖരം</h3>
+                <p>ഹൃദയത്തിൽ തങ്ങിയ നിരീക്ഷണങ്ങൾ കല്ലുകളായി എടുത്തുവെക്കാം. മാസവും വർഷവും തിരിച്ചുള്ള ടൈം ട്രെയിലിലൂടെ പഴയവ വീണ്ടും കാണാം.</p>
+              </span>
+            </button>
+
+            <button type="button" class="tour-tab" role="tab" aria-selected="false"
+              data-shot="/assets/shot_notes.png"
+              data-caption="കുറിപ്പുകൾ — നിന്റെ ചിന്തകൾ, നിന്റെ വാക്കുകളിൽ."
+              data-alt="ചങ്ങായി ആപ്പിലെ കുറിപ്പുകൾ സ്ക്രീൻ">
+              <span class="tour-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 6.2 C9.8 4.7, 7.2 4.4, 4.6 4.9 L4.6 17.4 C7.2 16.9, 9.8 17.2, 12 18.7 C14.2 17.2, 16.8 16.9, 19.4 17.4 L19.4 4.9 C16.8 4.4, 14.2 4.7, 12 6.2 Z"/>
+                  <path d="M12 6.4 L12 18.4"/>
+                </svg>
+              </span>
+              <span class="tour-copy">
+                <h3>കുറിപ്പുകൾ — സ്വകാര്യ നോട്ടുപുസ്തകം</h3>
+                <p>മനസ്സിൽ തോന്നുന്ന ചെറിയ ചിന്തകൾ സ്വന്തം കൈപ്പടയിൽ കുറിക്കാം. എല്ലാം നിങ്ങളുടെ ഫോണിൽ തന്നെ സുരക്ഷിതമായി ഇരിക്കും.</p>
+              </span>
+            </button>
+
+            <button type="button" class="tour-tab" role="tab" aria-selected="false"
+              data-shot="/assets/shot_share.png"
+              data-caption="പങ്കിടൽ — ആറ് കാർഡ് ശൈലികളും നാല് കടലാസുകളും."
+              data-alt="ചങ്ങായി ആപ്പിലെ ഷെയർ കാർഡ് തിരഞ്ഞെടുപ്പ് സ്ക്രീൻ">
+              <span class="tour-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 4.4 L4.6 11.2 C4 11.5, 4 12.2, 4.7 12.4 L10.4 14 L12.3 19.6 C12.5 20.2, 13.2 20.2, 13.5 19.6 Z"/>
+                  <path d="M20 4.4 L10.4 14"/>
+                </svg>
+              </span>
+              <span class="tour-copy">
+                <h3>പങ്കിടൽ — കൈയെഴുത്ത് കാർഡുകൾ</h3>
+                <p>ആറ് ശൈലികളിൽ, 4:5 അല്ലെങ്കിൽ 9:16 വലുപ്പത്തിൽ, കടലാസിലോ കരിയിലോ അയക്കും മുൻപ് തന്നെ കണ്ടുനോക്കി പങ്കിടാം.</p>
+              </span>
+            </button>
+          </div>
+
+          <div class="tour-preview">
+            <div class="phone-frame" id="tour-phone-frame">
+              <img id="tour-phone-img" src="/assets/shot_today.png" alt="ചങ്ങായി ആപ്പിലെ ഇന്ന് സ്ക്രീൻ" width="1080" height="2265">
+            </div>
+            <p class="tour-caption" id="tour-caption">ഇന്ന് — ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARE CARD STYLES & CRAFT -->
+    <section id="styles" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">ആറ് കാർഡ് ശൈലികൾ</h2>
+          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p class="section-sub">വാക്കുകളുടെ നീളവും താളവും നോക്കി ഓരോ താളും സ്വയം ഒരുങ്ങുന്നു.</p>
+        </div>
+
+        <div class="styles-grid">
+          <div class="style-slip style-slip--warm">
+            <p class="specimen-quote">ചങ്ങായി,<br><br>ഒരേ ആകാശമാണ്.</p>
+            <div class="style-slip-foot">
+              <span>താൾ</span>
+              <img class="style-slip-mark" src="/assets/logo-green.png" alt="" width="14" height="13">
+            </div>
+          </div>
+
+          <div class="style-slip style-slip--quiet style-slip--center">
+            <p class="specimen-quote">മഴ തോർന്നാലുടനെ<br>ഉറുമ്പുകൾ വീണ്ടും…</p>
+            <div class="style-slip-foot">
+              <span>ശാന്തം</span>
+              <img class="style-slip-mark" src="/assets/logo-green.png" alt="" width="14" height="13">
+            </div>
+          </div>
+
+          <div class="style-slip style-slip--note">
+            <p class="specimen-quote">മേശപ്പുറത്തെ പേനയിൽ<br>തീരാറായ മഷി…</p>
+            <div class="style-slip-foot">
+              <span>കുറിപ്പ്</span>
+              <img class="style-slip-mark" src="/assets/logo-green.png" alt="" width="14" height="13">
+            </div>
+          </div>
+
+          <div class="style-slip style-slip--pause">
+            <p class="specimen-quote">വരിയിൽ മുന്നിൽ<br><br>നിൽക്കുന്നവരും…</p>
+            <div class="style-slip-foot">
+              <span>ഇടവേള</span>
+              <img class="style-slip-mark" src="/assets/logo-green.png" alt="" width="14" height="13">
+            </div>
+          </div>
+
+          <div class="style-slip style-slip--flow style-slip--drift">
+            <p class="specimen-quote">പാലത്തിന്റെ നടുവിൽ<span>കാറ്റിന് അല്പം തണുപ്പ്.</span></p>
+            <div class="style-slip-foot">
+              <span>ഒഴുക്ക്</span>
+              <img class="style-slip-mark" src="/assets/logo-green.png" alt="" width="14" height="13">
+            </div>
+          </div>
+
+          <div class="style-slip style-slip--memory">
+            <p class="specimen-quote">ചെറുതെന്ന് തോന്നിയ<br>ഒരോർമ്മ…</p>
+            <div class="style-slip-foot">
+              <span>ഓർമ്മ</span>
+              <img class="style-slip-mark" src="/assets/logo-green.png" alt="" width="14" height="13">
+            </div>
+          </div>
+        </div>
+
+        <div class="craft-trio">
+          <div class="craft-card">
+            <h3>ചിലങ്ക കൈപ്പട</h3>
+            <p>കൈകൊണ്ട് എഴുതിയതുപോലുള്ള ചിലങ്ക അക്ഷരരൂപം. ഓരോ ദിവസവും നേരിയ താളവ്യത്യാസത്തോടെ വാക്കുകൾ കടലാസിൽ തെളിയുന്നു.</p>
+          </div>
+          <div class="craft-card">
+            <h3>ഹോം സ്ക്രീൻ വിഡ്ജറ്റ്</h3>
+            <p>ആപ്പ് തുറക്കാതെ തന്നെ ഇന്നത്തെ വരി നിങ്ങളുടെ ഫോണിന്റെ ഹോം സ്ക്രീനിൽ ശാന്തമായി വായിക്കാം.</p>
+          </div>
+          <div class="craft-card">
+            <h3>യാത്രയിലും ഓഫ്‌ലൈൻ</h3>
+            <p>365 ദിവസത്തെ നിരീക്ഷണങ്ങൾ ഫോണിൽ തന്നെ സൂക്ഷിച്ചിരിക്കുന്നു. നെറ്റ്‌വർക്ക് ഇല്ലാതെയും പൂർണ്ണമായി പ്രവർത്തിക്കും.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -178,11 +445,33 @@
     <!-- PRIVACY STRIP -->
     <section id="privacy" class="section privacy-strip">
       <div class="readable">
+        <span class="privacy-pill">സ്വകാര്യം · പ്രാദേശിക സംഭരണം</span>
         <h2 class="section-title">എല്ലാം നിങ്ങളുടെ ഫോണിൽ മാത്രം</h2>
-        <p class="section-sub" style="color:var(--ink-700);max-width:50ch;margin:0 auto 8px;">
-          നിങ്ങളുടെ ചിന്തകൾ നിങ്ങൾക്ക് മാത്രമുള്ളതാണ്. അതുകൊണ്ട് അക്കൗണ്ടുകളില്ല, പരസ്യങ്ങളില്ല, വ്യക്തിഗത വിവരശേഖരണവുമില്ല. നിങ്ങളുടെ ഡാറ്റ നിങ്ങളുടെ ഫോണിൽ മാത്രം.
+        <p class="privacy-copy">
+          നിങ്ങൾ സൂക്ഷിച്ച കല്ലുകളും എഴുതിയ കുറിപ്പുകളും ഫോണിലെ ലോക്കൽ SQLite ഡാറ്റാബേസിൽ (<code>app.sqlite</code>) മാത്രം സൂക്ഷിക്കുന്നു. അക്കൗണ്ടുകളോ പരസ്യങ്ങളോ ക്ലൗഡ് ബാക്കപ്പോ ഇല്ല; പുതിയ വരികൾ പുതുക്കാനും പേരറിയാത്ത അടിസ്ഥാന ഉപയോഗ കണക്കുകൾക്കും മാത്രമാണ് ഇന്റർനെറ്റ് ഉപയോഗിക്കുന്നത്.
         </p>
-        <p style="margin-top:22px;"><a href="privacy.html">സ്വകാര്യതാ നയം പൂർണ്ണമായി വായിക്കുക →</a></p>
+        <div class="privacy-links">
+          <a href="/privacy">സ്വകാര്യതാ നയം പൂർണ്ണമായി വായിക്കുക →</a>
+          <a href="/about">ചങ്ങായിയെക്കുറിച്ച് →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING INVITATION -->
+    <section class="wrap closing-section">
+      <div class="closing-card">
+        <img src="/assets/logo-charcoal.png" alt="" width="34" height="32">
+        <h2>നാളെ രാവിലെയും ഒരു ചെറിയ വരി കാത്തിരിക്കും.</h2>
+        <p>നിങ്ങളുടെ ദിവസത്തിലെ ശാന്തമായ ഒരു നിമിഷത്തിനായി ചങ്ങായി ഡൗൺലോഡ് ചെയ്യുക.</p>
+        <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">
+          <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
+            <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"/>
+          </svg>
+          <span class="badge-text">
+            <small>Google Play-ൽ നിന്ന്</small>
+            ഡൗൺലോഡ് ചെയ്യുക
+          </span>
+        </a>
       </div>
     </section>
   </main>
@@ -191,19 +480,291 @@
   <footer>
     <div class="wrap">
       <div class="frow">
-        <span class="wordmark">ചങ്ങായി</span>
-        <nav>
-          <a href="about.html">എന്താണ് ചങ്ങായി?</a>
-          <a href="#features">സവിശേഷതകൾ</a>
-          <a href="privacy.html">സ്വകാര്യതാ നയം</a>
+        <div class="fbrand">
+          <img src="/assets/logo-charcoal.png" alt="" width="24" height="22">
+          <span class="wordmark">ചങ്ങായി</span>
+        </div>
+        <nav aria-label="ഫൂട്ടർ ലിങ്കുകൾ">
+          <a href="/about">എന്താണ് ചങ്ങായി?</a>
+          <a href="#reading-room">വായനാമുറി</a>
+          <a href="#experience">ആപ്പ്</a>
+          <a href="/privacy">സ്വകാര്യതാ നയം</a>
           <a href="mailto:hello@alchamentry.com">ബന്ധപ്പെടുക</a>
         </nav>
       </div>
-      <p class="madein">മലയാളം അക്ഷരങ്ങളോടുള്ള സ്നേഹത്തോടെ തയ്യാറാക്കിയത്. © <span id="yr"></span> ചങ്ങായി.</p>
+      <p class="madein">മലയാളം അക്ഷരങ്ങളോടുള്ള സ്നേഹത്തോടെ <a href="https://alchamentry.com" target="_blank" rel="noopener noreferrer" style="color:#C3BAAB;">Alchamentry Studios</a> ഒരുക്കിയത്. © <span id="yr"></span> ചങ്ങായി.</p>
     </div>
   </footer>
 
-  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+  <script>
+    (function () {
+      document.getElementById("yr").textContent = new Date().getFullYear();
 
+      // 1. Surface material switching (കടലാസ്, കളിമണ്ണ്, പരുത്തി, കരി)
+      const root = document.documentElement;
+      const heroPhoneImg = document.getElementById("hero-phone-img");
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const surfaceColors = {
+        paper: "#F2EDE0",
+        clay: "#EDE0D2",
+        cotton: "#FAF7F0",
+        charcoal: "#2B2723"
+      };
+      const surfaceButtons = document.querySelectorAll("[data-surface-set]");
 
-</body></html>
+      let currentSurface = "paper";
+      let cairnController = null;
+      const baseCairnCount = 3;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function setSurface(surface) {
+        if (!surfaceColors[surface]) return;
+        currentSurface = surface;
+        root.setAttribute("data-surface", surface);
+        if (themeMeta) themeMeta.setAttribute("content", surfaceColors[surface]);
+        surfaceButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.surfaceSet === surface));
+        });
+        if (heroPhoneImg) {
+          const wantSrc = surface === "charcoal" ? "/assets/shot_night.png" : "/assets/shot_today.png";
+          if (!heroPhoneImg.src.endsWith(wantSrc)) {
+            heroPhoneImg.src = wantSrc;
+          }
+        }
+        if (cairnController) {
+          cairnController.setSurface(surface);
+        }
+      }
+
+      surfaceButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setSurface(btn.dataset.surfaceSet));
+      });
+
+      // 1b. Hero 3D Share Card tilt, paper sheen, and flip (കടലാസ് ↔ കരി)
+      const heroCardBtn = document.getElementById("hero-card-btn");
+      const heroCardHint = document.getElementById("hero-card-hint");
+      if (heroCardBtn) {
+        heroCardBtn.addEventListener("click", () => {
+          const flipped = heroCardBtn.classList.toggle("is-flipped");
+          heroCardBtn.setAttribute("aria-pressed", String(flipped));
+          if (heroCardHint) {
+            heroCardHint.textContent = flipped ? "തിരിക്കാൻ തൊടുക · കരി" : "തിരിക്കാൻ തൊടുക · കടലാസ്";
+          }
+        });
+
+        if (!reducedMotion) {
+          heroCardBtn.addEventListener("pointermove", (e) => {
+            const rect = heroCardBtn.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width;
+            const ny = (e.clientY - rect.top) / rect.height;
+            const rx = ((0.5 - ny) * 9).toFixed(2) + "deg";
+            const ry = ((nx - 0.5) * 11).toFixed(2) + "deg";
+            heroCardBtn.classList.add("is-tilting");
+            heroCardBtn.style.setProperty("--rx", rx);
+            heroCardBtn.style.setProperty("--ry", ry);
+            heroCardBtn.style.setProperty("--gx", (nx * 100).toFixed(1) + "%");
+            heroCardBtn.style.setProperty("--gy", (ny * 100).toFixed(1) + "%");
+          });
+          heroCardBtn.addEventListener("pointerleave", () => {
+            heroCardBtn.classList.remove("is-tilting");
+            heroCardBtn.style.setProperty("--rx", "0deg");
+            heroCardBtn.style.setProperty("--ry", "0deg");
+          });
+        }
+      }
+
+      // 1c. Subtle 3D tilt on the 6 Share Card style specimens
+      if (!reducedMotion) {
+        document.querySelectorAll(".style-slip").forEach((slip) => {
+          slip.addEventListener("pointermove", (e) => {
+            const r = slip.getBoundingClientRect();
+            const nx = (e.clientX - r.left) / r.width - 0.5;
+            const ny = (e.clientY - r.top) / r.height - 0.5;
+            slip.style.setProperty("--rx", (-ny * 6.5).toFixed(2) + "deg");
+            slip.style.setProperty("--ry", (nx * 6.5).toFixed(2) + "deg");
+          });
+          slip.addEventListener("pointerleave", () => {
+            slip.style.setProperty("--rx", "0deg");
+            slip.style.setProperty("--ry", "0deg");
+          });
+        });
+      }
+
+      // 2. Interactive Reading Room (real observations + hand-drawn motifs from motif_paths.dart)
+      const motifs = {
+        window: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M36 14 L92 14 L92 72 L36 72 Z"/><path d="M64 14 L64 72"/><path d="M36 43 L92 43"/><path d="M26 72 L102 72"/></svg>',
+        teaCup: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 36 C40 41, 84 41, 84 36 C84 31.6, 40 31.6, 40 36"/><path d="M41 37 C42 58, 47 69, 52 70 L72 70 C77 69, 82 58, 83 37"/><path d="M83 43 C95 42, 96 58, 81 59"/><path d="M30 75 C52 77, 74 77, 94 75"/><path d="M54 27 C51 21, 59 17, 55 10"/><path d="M70 25 C67 19, 74 15, 71 9"/></svg>',
+        rainDrops: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M39.7 21.8 C44 29.8, 41 33.8, 36.8 33.4 C33 33.6, 35.4 27.4, 39.7 21.8 Z"/><path d="M65.8 14.2 C70.5 23, 67.2 27.5, 62.7 26.8 C58.5 27.1, 61.1 20.4, 65.8 14.2 Z"/><path d="M89.6 24 C93.8 31.7, 90.9 35.6, 86.8 35.2 C83.2 35.4, 85.5 29.4, 89.6 24 Z"/><path d="M28 66 C28 72, 74 72, 74 66 C74 61.5, 28 61.5, 28 66"/><path d="M62 72 C62 77, 102 77, 102 72 C102 68, 62 68, 62 72"/></svg>',
+        leaf: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 72 C48 60, 72 42, 94 20"/><path d="M46 61 C42 38, 66 20, 94 20 C94 46, 74 66, 46 61"/><path d="M60 50 L64 36"/><path d="M70 41 L82 40"/></svg>',
+        openBook: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 28 L64 70"/><path d="M64 28 C50 21, 34 21, 22 26 L22 66 C34 61, 50 63, 64 70"/><path d="M64 28 C78 21, 94 21, 106 26 L106 66 C94 61, 78 63, 64 70"/><path d="M32 39 C40 37, 48 37, 54 39.6"/><path d="M32 49 C40 47, 48 47.6, 54 50"/></svg>',
+        lamp: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 58 L88 58 C84 69, 74 73, 64 73 C54 73, 44 69, 40 58"/><path d="M52 76 L76 76"/><path d="M64 53 C57 44, 59 32, 64 21 C69 32, 71 44, 64 53"/><path d="M48 30 L53 33"/><path d="M80 30 L75 33"/></svg>'
+      };
+
+      const observations = [
+        {
+          text: "ചങ്ങായി,\n\nഒരേ ആകാശമാണ്.\n\nഎന്നാലും\n\nഓരോ ജനാലയ്ക്കും\n\nഅതിന്റേതായ കാഴ്ചയുണ്ട്.",
+          category: "കാഴ്ച · ജനാല",
+          motif: "window"
+        },
+        {
+          text: "രാവിലെ വെറുതെ\nതണുത്ത കൈകൾ ചായഗ്ലാസ്സിനോട് ചേർക്കുമ്പോൾ\n\nചൂട് പതുക്കെ പടരും.",
+          category: "ശ്രദ്ധ · ചായ",
+          motif: "teaCup"
+        },
+        {
+          text: "മഴ തോർന്നാലുടനെ\n\nഉറുമ്പുകൾ വീണ്ടും\n\nവരി കെട്ടിത്തുടങ്ങും.",
+          category: "തുടർച്ച · മഴ",
+          motif: "rainDrops"
+        },
+        {
+          text: "ചങ്ങായി,\n\nമഞ്ഞളിച്ച് വീഴുന്ന ഇല\n\nമരത്തിന്റെ തോൽവിയല്ല.\n\nവരാനിരിക്കുന്ന തളിരിനുള്ള ഇടമാണ്.",
+          category: "വീക്ഷണം · ഇല",
+          motif: "leaf"
+        },
+        {
+          text: "പാതി വായിച്ചു വെച്ച പുസ്തകം മടക്കി വെച്ചാലും\n\nരാവിലെ വായിച്ച പേജുകൾ അവിടെത്തന്നെയുണ്ട്.",
+          category: "ആശ്വാസം · പുസ്തകം",
+          motif: "openBook"
+        },
+        {
+          text: "ചങ്ങായി,\n\nനാളത്തെ പകലിന്\n\nനമ്മൾ ആലോചിച്ചതിലുമപ്പുറം\n\nഎന്തെങ്കിലുമുണ്ടാകാം.",
+          category: "അത്ഭുതം · നാളെ",
+          motif: "lamp"
+        }
+      ];
+
+      let currentObs = 0;
+      const savedSet = new Set();
+      let noteTimer = null;
+
+      const deskSheet = document.getElementById("desk-sheet");
+      const deskBody = document.getElementById("desk-body");
+      const obsText = document.getElementById("obs-text");
+      const obsMeta = document.getElementById("obs-meta");
+      const obsCat = document.getElementById("obs-category");
+      const obsMotif = document.getElementById("obs-motif");
+      const stoneBtn = document.getElementById("stone-toggle-btn");
+      const stoneLabel = document.getElementById("stone-toggle-label");
+      const stonePath = document.getElementById("stone-bookmark-path");
+      const nextBtn = document.getElementById("next-obs-btn");
+      const marginNote = document.getElementById("margin-note");
+      const marginNoteText = document.getElementById("margin-note-text");
+      const cairnCountEl = document.getElementById("cairn-count");
+
+      function updateCairn() {
+        const total = baseCairnCount + savedSet.size;
+        if (cairnCountEl) cairnCountEl.textContent = total + " കല്ലുകൾ";
+        if (cairnController) cairnController.setCount(total);
+      }
+
+      function showMarginNote(msg) {
+        marginNoteText.textContent = msg;
+        marginNote.classList.add("visible");
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => marginNote.classList.remove("visible"), 3200);
+      }
+
+      function renderObservation(animate) {
+        const item = observations[currentObs];
+        const update = () => {
+          obsText.textContent = item.text;
+          obsMeta.textContent = "നിരീക്ഷണം · " + (currentObs + 1) + " / " + observations.length;
+          obsCat.textContent = item.category;
+          obsMotif.innerHTML = motifs[item.motif] || "";
+          const isSaved = savedSet.has(currentObs);
+          stoneBtn.setAttribute("aria-pressed", String(isSaved));
+          stoneLabel.textContent = isSaved ? "സൂക്ഷിച്ചു" : "സൂക്ഷിക്കൂ";
+          stonePath.setAttribute("fill", isSaved ? "currentColor" : "none");
+        };
+
+        if (!animate || reducedMotion) {
+          update();
+          return;
+        }
+        deskSheet.classList.add("is-turning");
+        setTimeout(() => {
+          update();
+          deskSheet.classList.remove("is-turning");
+        }, 210);
+      }
+
+      nextBtn.addEventListener("click", () => {
+        currentObs = (currentObs + 1) % observations.length;
+        renderObservation(true);
+      });
+
+      stoneBtn.addEventListener("click", () => {
+        if (savedSet.has(currentObs)) {
+          savedSet.delete(currentObs);
+          renderObservation(false);
+          updateCairn();
+          showMarginNote("കല്ലുകളിൽ നിന്ന് നീക്കി.");
+        } else {
+          savedSet.add(currentObs);
+          renderObservation(false);
+          updateCairn();
+          showMarginNote("കല്ലുകളിൽ ചേർത്തു.");
+        }
+      });
+
+      renderObservation(false);
+      updateCairn();
+
+      // Lazy-load 3D Cairn when Reading Room approaches viewport
+      const cairnStage = document.getElementById("cairn-stage");
+      const cairnCanvas = document.getElementById("cairn-canvas");
+      if (cairnStage && cairnCanvas && !reducedMotion) {
+        let cairnLoaded = false;
+        const loadCairn = async () => {
+          if (cairnLoaded) return;
+          cairnLoaded = true;
+          try {
+            const mod = await import("/cairn-3d.js");
+            cairnController = await mod.initCairn3D({
+              container: cairnStage,
+              canvas: cairnCanvas,
+              initialSurface: currentSurface,
+              baseCount: baseCairnCount + savedSet.size
+            });
+          } catch {
+            // SVG cairn fallback remains visible seamlessly
+          }
+        };
+
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              io.disconnect();
+              loadCairn();
+            }
+          }, { rootMargin: "240px" });
+          io.observe(cairnStage);
+        } else {
+          loadCairn();
+        }
+      }
+
+      // 3. Interactive 4-Page App Tour
+      const tourTabs = document.querySelectorAll(".tour-tab");
+      const tourFrame = document.getElementById("tour-phone-frame");
+      const tourImg = document.getElementById("tour-phone-img");
+      const tourCaption = document.getElementById("tour-caption");
+
+      tourTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          if (tab.getAttribute("aria-selected") === "true") return;
+          tourTabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+          tab.setAttribute("aria-selected", "true");
+          tourFrame.classList.add("is-fading");
+          setTimeout(() => {
+            tourImg.src = tab.dataset.shot;
+            tourImg.alt = tab.dataset.alt;
+            tourCaption.textContent = tab.dataset.caption;
+            tourFrame.classList.remove("is-fading");
+          }, 140);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

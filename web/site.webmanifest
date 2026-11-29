@@ -1,0 +1,18 @@
+{
+  "name": "ചങ്ങായി — Changayi",
+  "short_name": "ചങ്ങായി",
+  "description": "ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ. മലയാളത്തിൽ ദിവസവും ഒരൊറ്റ നിരീക്ഷണം.",
+  "lang": "ml",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2EDE0",
+  "theme_color": "#F2EDE0",
+  "icons": [
+    {
+      "src": "/assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
