@@ -9,8 +9,10 @@
   <meta name="theme-color" content="#F2EDE0">
 
   <link rel="canonical" href="{{url}}">
+  <link rel="alternate" hreflang="ml" href="{{url}}">
   <link rel="icon" type="image/png" href="/assets/icon.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
 
   <meta property="og:site_name" content="ചങ്ങായി — Changayi">
@@ -32,11 +34,11 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "{{title}}",
-    "description": "{{description}}",
-    "datePublished": "{{date}}",
+    "headline": {{headline_json}},
+    "description": {{description_json}},
+    "datePublished": {{date_json}},
     "inLanguage": "ml",
-    "mainEntityOfPage": "{{url}}",
+    "mainEntityOfPage": {{url_json}},
     "publisher": {
       "@type": "Organization",
       "name": "Alchamentry Studios",

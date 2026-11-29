@@ -4,12 +4,15 @@ Static site (no build step). Deployed on Vercel.
 
 ## Files
 
-- `index.html` — landing page (hero, features, Play badge, footer)
-- `privacy.html` — privacy policy (served at `/privacy` via `cleanUrls`)
-- `styles.css` — shared styles, tokens ported from the app design system
+- `index.html` — landing page (hero with 3D flip card, interactive Reading Room, 4-tab app tour, card styles, privacy strip, structured data)
+- `about.html` — Malayalam about page (`/about` via `cleanUrls`)
+- `privacy.html` — privacy policy (`/privacy` via `cleanUrls`)
+- `cairn-3d.js` — lazy-loaded Three.js 3D stone cairn for the Reading Room (SVG fallback included)
+- `styles.css` — shared styles and 4-material surface tokens ported from the app design system
+- `quotes/` + `quote_template.html` + `build_quotes.py` — per-quote static pages (`/quotes/YYYY-MM-DD`) and `sitemap.xml` generator
 - `fonts/` — Manjari + Chilanka (same fonts as the app; OFL license files included)
-- `assets/` — app icon + store screenshots
-- `vercel.json` — clean URLs + caching headers
+- `assets/` — app icon, brand marks, OG cover, share card sample, and store screenshots
+- `robots.txt`, `sitemap.xml`, `site.webmanifest`, `vercel.json` — SEO metadata, manifest, clean URLs, and caching/security headers
 
 ## Deploy to Vercel
 

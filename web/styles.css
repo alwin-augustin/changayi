@@ -24,38 +24,15 @@
 }
 
 :root {
-  /* Core brand palette (kept for about.html, privacy.html, quote pages) */
+  /* Core brand palette tokens */
   --paper-50: #FCFAF4;
-  --paper-100: #F8F4ED;
-  --paper-200: #F1EBDF;
-  --paper-300: #E9E1D2;
-  --paper-400: #DBD0BD;
-  --paper-500: #C9BDA6;
-
-  --ink-900: #211D17;
-  --ink-700: #423C32;
-  --ink-500: #6E665A;
-  --ink-400: #8C8475;
-  --ink-300: #ABA28F;
-  --ink-200: #C7BFAE;
-
-  --clay-700: #8E5230;
-  --clay-600: #A6633B;
-  --clay-500: #C07A4B;
-  --clay-400: #D49A6E;
-  --clay-300: #DDB78C;
-  --clay-200: #ECD6BC;
-  --clay-100: #F4E8D8;
-
   --leaf-500: #7C8A63;
-  --leaf-200: #D7DCC9;
 
   /* Active surface tokens — Paper (കടലാസ്) default */
   --bg: #F2EDE0;
   --bg-elevated: #F8F4E9;
   --surface: #F7F3E8;
   --surface-quiet: #EAE3D2;
-  --surface-clay: #EDDFD0;
 
   --text: #26221B;
   --text-secondary: #5C554A;
@@ -65,7 +42,6 @@
 
   --accent: #C07A4B;
   --accent-deep: #8E5230;
-  --accent-soft: #DDB78C;
   --accent-wash: #EDDFD0;
 
   --border: #DDD5C2;
@@ -100,7 +76,6 @@
   --bg-elevated: #F4EADE;
   --surface: #F3E8DC;
   --surface-quiet: #E4D4C2;
-  --surface-clay: #E8D2BE;
 
   --text: #2B211C;
   --text-secondary: #615147;
@@ -110,7 +85,6 @@
 
   --accent: #A85D3B;
   --accent-deep: #8E4C30;
-  --accent-soft: #D8A98D;
   --accent-wash: #E8D2BE;
 
   --border: #D8C4B0;
@@ -127,7 +101,6 @@
   --bg-elevated: #FFFFFD;
   --surface: #FFFFFD;
   --surface-quiet: #F1EDE2;
-  --surface-clay: #F3E4D8;
 
   --text: #211E19;
   --text-secondary: #57534B;
@@ -137,7 +110,6 @@
 
   --accent: #C07A4B;
   --accent-deep: #8E5230;
-  --accent-soft: #DDB78C;
   --accent-wash: #F3E4D8;
 
   --border: #E6E1D4;
@@ -154,7 +126,6 @@
   --bg-elevated: #35302B;
   --surface: #36312B;
   --surface-quiet: #3E3831;
-  --surface-clay: #453729;
 
   --text: #F0EBE0;
   --text-secondary: #C3BAAB;
@@ -164,7 +135,6 @@
 
   --accent: #D49A6E;
   --accent-deep: #DDB78C;
-  --accent-soft: #96603C;
   --accent-wash: #453729;
 
   --border: #474038;
@@ -1261,14 +1231,6 @@ footer .madein {
   padding: 2px 6px;
   border-radius: 6px;
   font-size: 0.9em;
-}
-.doc .callout {
-  background: var(--leaf-200);
-  border-left: 4px solid var(--leaf-500);
-  border-radius: 8px;
-  padding: 16px 18px;
-  margin: 24px 0;
-  color: var(--ink-700);
 }
 .backlink {
   display: inline-block;
