@@ -13,6 +13,21 @@
   <link rel="icon" type="image/png" href="/assets/icon.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/Manjari-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/Chilanka-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("changayi-surface");
+        var colors = { paper: "#F2EDE0", clay: "#EDE0D2", cotton: "#FAF7F0", charcoal: "#2B2723" };
+        if (s && colors[s]) {
+          document.documentElement.setAttribute("data-surface", s);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", colors[s]);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/styles.css">
 
   <meta property="og:site_name" content="ചങ്ങായി — Changayi">
@@ -52,6 +67,7 @@
     <div class="wrap topbar">
       <a href="/" class="brand">
         <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="" width="30" height="28">
+        <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="" width="30" height="28">
         <span class="wordmark">ചങ്ങായി</span>
       </a>
       <nav aria-label="പ്രധാന ലിങ്കുകൾ">
@@ -61,19 +77,31 @@
     </div>
   </header>
 
-  <main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 36px 20px;">
-    <section class="wrap" style="text-align: center; max-width: 600px;">
-      <p class="obs-text" style="white-space: pre-wrap;">ചങ്ങായി,
+  <main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 20px;">
+    <div class="desk-stack" style="width: 100%; max-width: 640px;">
+      <article class="desk-sheet">
+        <div class="desk-top">
+          <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="ചങ്ങായി അടയാളം" width="26" height="24">
+          <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="ചങ്ങായി അടയാളം" width="26" height="24">
+          <span class="desk-meta">8 സെപ്റ്റംബർ 2026</span>
+        </div>
+
+        <div class="desk-body" style="min-height: 160px;">
+          <p class="obs-text" style="white-space: pre-wrap;">ചങ്ങായി,
 
 വീട്ടിലേക്ക് മടങ്ങുമ്പോൾ
 
 അറിയാതെ തന്നെ
 
 നടപ്പിന്റെ വേഗം കൂടും.</p>
-      <p style="margin-top: 40px; font-size: 0.94rem; color: var(--text-muted);">
-        <a href="/">ചങ്ങായി</a> — ദിവസവും ഒരു ചെറിയ കാഴ്ച.
-      </p>
-    </section>
+        </div>
+
+        <div class="desk-actions" style="margin-top: 32px;">
+          <a href="/" class="backlink" style="margin-top: 0;">← ഹോം താളിലേക്ക്</a>
+          <span class="desk-quote-link"><a href="/">ചങ്ങായി</a> — ദിവസവും ഒരു ചെറിയ കാഴ്ച</span>
+        </div>
+      </article>
+    </div>
   </main>
 
   <footer>
@@ -89,10 +117,20 @@
           <a href="/privacy">സ്വകാര്യതാ നയം</a>
         </nav>
       </div>
-      <p class="madein">മലയാളം അക്ഷരങ്ങളോടുള്ള സ്നേഹത്തോടെ തയ്യാറാക്കിയത്. © <span id="yr"></span> ചങ്ങായി.</p>
+      <p class="madein">മലയാളം അക്ഷരങ്ങളോടുള്ള സ്നേഹത്തോടെ <a href="https://alchamentry.com" target="_blank" rel="noopener noreferrer" style="color:#C3BAAB;">Alchamentry Studios</a> തയ്യാറാക്കിയത്. © <span id="yr"></span> ചങ്ങായി.</p>
     </div>
   </footer>
 
-  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById("yr").textContent = new Date().getFullYear();
+    document.querySelectorAll("img").forEach(function (img) {
+      img.addEventListener("error", function () {
+        if (img.dataset.retried) return;
+        img.dataset.retried = "1";
+        var sep = img.src.indexOf("?") !== -1 ? "&" : "?";
+        setTimeout(function () { img.src = img.src + sep + "retry=" + Date.now(); }, 250);
+      });
+    });
+  </script>
 </body>
 </html>

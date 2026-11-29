@@ -15,7 +15,21 @@
   <link rel="icon" type="image/png" href="/assets/icon.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/Manjari-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/fonts/Chilanka-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("changayi-surface");
+        var colors = { paper: "#F2EDE0", clay: "#EDE0D2", cotton: "#FAF7F0", charcoal: "#2B2723" };
+        if (s && colors[s]) {
+          document.documentElement.setAttribute("data-surface", s);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", colors[s]);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/styles.css">
 
   <meta property="og:site_name" content="ചങ്ങായി — Changayi">
@@ -203,9 +217,9 @@
           </div>
         </div>
 
-        <div class="reading-stage">
+        <div class="reading-stage" id="reading-stage">
           <div class="desk-stack">
-            <article class="desk-sheet" id="desk-sheet" aria-live="polite">
+            <article class="desk-sheet" id="desk-sheet" aria-live="polite" tabindex="0">
               <div class="desk-top">
                 <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="ചങ്ങായി അടയാളം" width="26" height="24">
                 <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="ചങ്ങായി അടയാളം" width="26" height="24">
@@ -213,15 +227,10 @@
               </div>
 
               <div class="desk-body" id="desk-body">
-                <p class="obs-text" id="obs-text">ചങ്ങായി,
+                <p class="obs-text" id="obs-text">രാവിലെ വെറുതെ
+തണുത്ത കൈകൾ ചായഗ്ലാസ്സിനോട് ചേർക്കുമ്പോൾ
 
-ഒരേ ആകാശമാണ്.
-
-എന്നാലും
-
-ഓരോ ജനാലയ്ക്കും
-
-അതിന്റേതായ കാഴ്ചയുണ്ട്.</p>
+ചൂട് പതുക്കെ പടരും.</p>
                 <div class="obs-motif" id="obs-motif" aria-hidden="true"></div>
               </div>
 
@@ -234,6 +243,13 @@
                     <span id="stone-toggle-label">സൂക്ഷിക്കൂ</span>
                   </button>
 
+                  <button type="button" class="paper-action" id="prev-obs-btn" aria-label="മുമ്പത്തെ വരി">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H6M11 6l-6 6 6 6"/>
+                    </svg>
+                    <span>മുമ്പത്തെ വരി</span>
+                  </button>
+
                   <button type="button" class="paper-action" id="next-obs-btn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M5 12h13M13 6l6 6-6 6"/>
@@ -242,7 +258,7 @@
                   </button>
                 </div>
 
-                <span class="desk-quote-link" id="obs-category">കാഴ്ച</span>
+                <span class="desk-quote-link" id="obs-category">ശ്രദ്ധ · ചായ</span>
               </div>
             </article>
           </div>
@@ -377,7 +393,14 @@
           <p class="section-sub">വാക്കുകളുടെ നീളവും താളവും നോക്കി ഓരോ താളും സ്വയം ഒരുങ്ങുന്നു.</p>
         </div>
 
-        <div class="styles-grid">
+        <div class="material-bar">
+          <div class="segmented-control" role="group" aria-label="കാർഡ് പ്രതലം">
+            <button type="button" class="seg-btn" data-card-surface-set="paper" aria-pressed="true">കടലാസ്</button>
+            <button type="button" class="seg-btn" data-card-surface-set="charcoal" aria-pressed="false">കരി</button>
+          </div>
+        </div>
+
+        <div class="styles-grid" id="styles-grid" data-card-surface="paper">
           <div class="style-slip style-slip--warm">
             <p class="specimen-quote">ചങ്ങായി,<br><br>ഒരേ ആകാശമാണ്.</p>
             <div class="style-slip-foot">
@@ -411,7 +434,7 @@
           </div>
 
           <div class="style-slip style-slip--flow style-slip--drift">
-            <p class="specimen-quote">പാലത്തിന്റെ നടുവിൽ<span>കാറ്റിന് അല്പം തണുപ്പ്.</span></p>
+            <p class="specimen-quote"><span>പാലത്തിന്റെ</span><span>നടുവിൽ കാറ്റിന്</span><span>അല്പം തണുപ്പ്.</span></p>
             <div class="style-slip-foot">
               <span>ഒഴുക്ക്</span>
               <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
@@ -526,6 +549,8 @@
       const root = document.documentElement;
       const heroPhoneImg = document.getElementById("hero-phone-img");
       const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const stylesGrid = document.getElementById("styles-grid");
+      const cardSurfaceButtons = document.querySelectorAll("[data-card-surface-set]");
       const surfaceColors = {
         paper: "#F2EDE0",
         clay: "#EDE0D2",
@@ -534,26 +559,56 @@
       };
       const surfaceButtons = document.querySelectorAll("[data-surface-set]");
 
-      let currentSurface = "paper";
+      let currentSurface = root.getAttribute("data-surface") || "paper";
+      if (!surfaceColors[currentSurface]) currentSurface = "paper";
       let cairnController = null;
       const baseCairnCount = 3;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      function setSurface(surface) {
+      function setCardSurface(mode) {
+        if (mode !== "paper" && mode !== "charcoal") return;
+        if (stylesGrid) stylesGrid.setAttribute("data-card-surface", mode);
+        cardSurfaceButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.cardSurfaceSet === mode));
+        });
+      }
+
+      cardSurfaceButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setCardSurface(btn.dataset.cardSurfaceSet));
+      });
+
+      function setSurface(surface, { persist = true } = {}) {
         if (!surfaceColors[surface]) return;
         currentSurface = surface;
         root.setAttribute("data-surface", surface);
         if (themeMeta) themeMeta.setAttribute("content", surfaceColors[surface]);
+        if (persist) {
+          try { localStorage.setItem("changayi-surface", surface); } catch (_) {}
+        }
         surfaceButtons.forEach((btn) => {
           btn.setAttribute("aria-pressed", String(btn.dataset.surfaceSet === surface));
         });
+        const todaySrc = (surface === "charcoal" ? "/assets/shot_night.png" : "/assets/shot_today.png") + "?v=2";
         if (heroPhoneImg) {
           const wantPath = surface === "charcoal" ? "/assets/shot_night.png" : "/assets/shot_today.png";
           const curPath = new URL(heroPhoneImg.src, location.origin).pathname;
           if (curPath !== wantPath) {
-            heroPhoneImg.src = wantPath + "?v=2";
+            heroPhoneImg.src = todaySrc;
           }
         }
+        const firstTourTab = document.querySelector(".tour-tab");
+        const tourPhoneImgEl = document.getElementById("tour-phone-img");
+        if (firstTourTab) {
+          firstTourTab.dataset.shot = todaySrc;
+          if (firstTourTab.getAttribute("aria-selected") === "true" && tourPhoneImgEl) {
+            const wantPath = surface === "charcoal" ? "/assets/shot_night.png" : "/assets/shot_today.png";
+            const curPath = new URL(tourPhoneImgEl.src, location.origin).pathname;
+            if (curPath !== wantPath) {
+              tourPhoneImgEl.src = todaySrc;
+            }
+          }
+        }
+        setCardSurface(surface === "charcoal" ? "charcoal" : "paper");
         if (cairnController) {
           cairnController.setSurface(surface);
         }
@@ -562,6 +617,7 @@
       surfaceButtons.forEach((btn) => {
         btn.addEventListener("click", () => setSurface(btn.dataset.surfaceSet));
       });
+      setSurface(currentSurface, { persist: false });
 
       // 1b. Hero 3D Share Card tilt, paper sheen, and flip (കടലാസ് ↔ കരി)
       const heroCardBtn = document.getElementById("hero-card-btn");
@@ -625,11 +681,6 @@
 
       const observations = [
         {
-          text: "ചങ്ങായി,\n\nഒരേ ആകാശമാണ്.\n\nഎന്നാലും\n\nഓരോ ജനാലയ്ക്കും\n\nഅതിന്റേതായ കാഴ്ചയുണ്ട്.",
-          category: "കാഴ്ച · ജനാല",
-          motif: "window"
-        },
-        {
           text: "രാവിലെ വെറുതെ\nതണുത്ത കൈകൾ ചായഗ്ലാസ്സിനോട് ചേർക്കുമ്പോൾ\n\nചൂട് പതുക്കെ പടരും.",
           category: "ശ്രദ്ധ · ചായ",
           motif: "teaCup"
@@ -653,6 +704,11 @@
           text: "ചങ്ങായി,\n\nനാളത്തെ പകലിന്\n\nനമ്മൾ ആലോചിച്ചതിലുമപ്പുറം\n\nഎന്തെങ്കിലുമുണ്ടാകാം.",
           category: "അത്ഭുതം · നാളെ",
           motif: "lamp"
+        },
+        {
+          text: "ചങ്ങായി,\n\nഒരേ ആകാശമാണ്.\n\nഎന്നാലും\n\nഓരോ ജനാലയ്ക്കും\n\nഅതിന്റേതായ കാഴ്ചയുണ്ട്.",
+          category: "കാഴ്ച · ജനാല",
+          motif: "window"
         }
       ];
 
@@ -660,6 +716,7 @@
       const savedSet = new Set();
       let noteTimer = null;
 
+      const readingStage = document.getElementById("reading-stage");
       const deskSheet = document.getElementById("desk-sheet");
       const deskBody = document.getElementById("desk-body");
       const obsText = document.getElementById("obs-text");
@@ -669,6 +726,7 @@
       const stoneBtn = document.getElementById("stone-toggle-btn");
       const stoneLabel = document.getElementById("stone-toggle-label");
       const stonePath = document.getElementById("stone-bookmark-path");
+      const prevBtn = document.getElementById("prev-obs-btn");
       const nextBtn = document.getElementById("next-obs-btn");
       const marginNote = document.getElementById("margin-note");
       const marginNoteText = document.getElementById("margin-note-text");
@@ -708,13 +766,31 @@
         setTimeout(() => {
           update();
           deskSheet.classList.remove("is-turning");
-        }, 210);
+        }, 180);
       }
 
-      nextBtn.addEventListener("click", () => {
-        currentObs = (currentObs + 1) % observations.length;
+      function stepObs(delta) {
+        currentObs = (currentObs + delta + observations.length) % observations.length;
         renderObservation(true);
-      });
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => stepObs(-1));
+      }
+
+      nextBtn.addEventListener("click", () => stepObs(1));
+
+      if (readingStage) {
+        readingStage.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            stepObs(-1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            stepObs(1);
+          }
+        });
+      }
 
       stoneBtn.addEventListener("click", () => {
         if (savedSet.has(currentObs)) {

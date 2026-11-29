@@ -12,6 +12,21 @@
   <link rel="icon" type="image/png" href="/assets/icon.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/Manjari-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/Chilanka-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("changayi-surface");
+        var colors = { paper: "#F2EDE0", clay: "#EDE0D2", cotton: "#FAF7F0", charcoal: "#2B2723" };
+        if (s && colors[s]) {
+          document.documentElement.setAttribute("data-surface", s);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", colors[s]);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/styles.css">
 
   <meta property="og:site_name" content="ചങ്ങായി — Changayi">
@@ -50,6 +65,7 @@
     <div class="wrap topbar">
       <a class="brand" href="/">
         <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="" width="30" height="28">
+        <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="" width="30" height="28">
         <span class="wordmark">ചങ്ങായി</span>
       </a>
       <nav aria-label="Main navigation">
@@ -135,10 +151,20 @@
           <a href="mailto:hello@alchamentry.com">Contact</a>
         </nav>
       </div>
-      <p class="madein">Made with care for Malayalam typography. © <span id="yr"></span> Changayi.</p>
+      <p class="madein">Made with care for Malayalam typography by <a href="https://alchamentry.com" target="_blank" rel="noopener noreferrer" style="color:#C3BAAB;">Alchamentry Studios</a>. © <span id="yr"></span> Changayi.</p>
     </div>
   </footer>
 
-  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById("yr").textContent = new Date().getFullYear();
+    document.querySelectorAll("img").forEach(function (img) {
+      img.addEventListener("error", function () {
+        if (img.dataset.retried) return;
+        img.dataset.retried = "1";
+        var sep = img.src.indexOf("?") !== -1 ? "&" : "?";
+        setTimeout(function () { img.src = img.src + sep + "retry=" + Date.now(); }, 250);
+      });
+    });
+  </script>
 </body>
 </html>

@@ -57,6 +57,31 @@ def load_existing_items():
     return items
 
 
+_ML_MONTHS = [
+    'ജനുവരി',
+    'ഫെബ്രുവരി',
+    'മാർച്ച്',
+    'ഏപ്രിൽ',
+    'മേയ്',
+    'ജൂൺ',
+    'ജൂലൈ',
+    'ഓഗസ്റ്റ്',
+    'സെപ്റ്റംബർ',
+    'ഒക്ടോബർ',
+    'നവംബർ',
+    'ഡിസംബർ',
+]
+
+
+def format_ml_date(date_str):
+    """Format YYYY-MM-DD as '18 ജൂലൈ 2026' matching ml_date.dart."""
+    try:
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        return f"{dt.day} {_ML_MONTHS[dt.month - 1]} {dt.year}"
+    except ValueError:
+        return date_str
+
+
 def render_quote_page(template, date_str, raw_content):
     """Render a single daily observation HTML page from quote_template.html."""
     clean_content = raw_content
@@ -73,6 +98,7 @@ def render_quote_page(template, date_str, raw_content):
     out = template.replace('{{title}}', html.escape(title_text, quote=True))
     out = out.replace('{{description}}', html.escape(desc_text, quote=True))
     out = out.replace('{{url}}', html.escape(quote_url, quote=True))
+    out = out.replace('{{date}}', html.escape(format_ml_date(date_str), quote=False))
     out = out.replace('{{quote_content}}', html.escape(raw_content, quote=False))
     out = out.replace('{{headline_json}}', json_string(title_text))
     out = out.replace('{{description_json}}', json_string(desc_text))
