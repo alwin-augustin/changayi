@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import '../../theme/tokens.dart';
+import '../core/app_button.dart';
 import '../core/app_hand_icon.dart';
-import '../core/app_icon.dart';
 import '../core/app_icon_button.dart';
 import '../motion/paper_sheet.dart';
 
 /// A full-bleed modal sheet for reading something at hero scale — a saved
 /// stone or a kept note. Calm chrome: a top action row (close + secondary
-/// actions like share/delete), then the content. No illustrations.
+/// actions like edit/share/delete), then the content. No illustrations.
 ///
 /// Opens with the Lift verb — the page rises 8dp and fades in; barrier tap
 /// or the close action puts it down. Not draggable.
@@ -18,12 +18,14 @@ Future<void> showReadingSheet({
   required BuildContext context,
   required Widget child,
   VoidCallback? onShare,
+  VoidCallback? onEdit,
   VoidCallback? onDelete,
 }) {
   return showPaperSheet<void>(
     context: context,
     builder: (sheetContext) => _ReadingSheet(
       onShare: onShare,
+      onEdit: onEdit,
       onDelete: onDelete,
       child: child,
     ),
@@ -33,11 +35,13 @@ Future<void> showReadingSheet({
 class _ReadingSheet extends StatelessWidget {
   final Widget child;
   final VoidCallback? onShare;
+  final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   const _ReadingSheet({
     required this.child,
     this.onShare,
+    this.onEdit,
     this.onDelete,
   });
 
@@ -74,40 +78,62 @@ class _ReadingSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.gutterTight,
-                12.0,
+                10.0,
                 AppSpacing.gutterTight,
                 4.0,
               ),
               child: Row(
                 children: [
-                  AppIconButton(
-                    handIcon: AppHandIconData.x,
-                    size: AppIconButtonSize.sm,
-                    variant: AppIconButtonVariant.ghost,
-                    onPressed: () => Navigator.of(context).maybePop(),
+                  Semantics(
+                    button: true,
+                    label: l.actionClose,
+                    child: AppIconButton(
+                      handIcon: AppHandIconData.x,
+                      size: AppIconButtonSize.sm,
+                      variant: AppIconButtonVariant.ghost,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
                   ),
                   const Spacer(),
-                  if (onShare != null)
-                    AppIconButton(
-                      icon: AppIconData.share,
-                      size: AppIconButtonSize.sm,
-                      variant: AppIconButtonVariant.ghost,
+                  if (onEdit != null)
+                    AppButton(
+                      label: l.actionEdit,
+                      variant: AppButtonVariant.ghost,
+                      size: AppButtonSize.sm,
                       onPressed: () {
                         Navigator.of(context).maybePop();
-                        onShare!();
+                        onEdit!();
                       },
                     ),
-                  if (onShare != null && onDelete != null)
-                    const SizedBox(width: 4.0),
+                  if (onShare != null)
+                    Semantics(
+                      button: true,
+                      label: l.actionShareStone,
+                      child: AppIconButton(
+                        handIcon: AppHandIconData.share,
+                        size: AppIconButtonSize.sm,
+                        variant: AppIconButtonVariant.ghost,
+                        onPressed: () {
+                          Navigator.of(context).maybePop();
+                          onShare!();
+                        },
+                      ),
+                    ),
+                  if ((onShare != null || onEdit != null) && onDelete != null)
+                    const SizedBox(width: 2.0),
                   if (onDelete != null)
-                    AppIconButton(
-                      handIcon: AppHandIconData.trash,
-                      size: AppIconButtonSize.sm,
-                      variant: AppIconButtonVariant.ghost,
-                      onPressed: () {
-                        Navigator.of(context).maybePop();
-                        onDelete!();
-                      },
+                    Semantics(
+                      button: true,
+                      label: l.actionDelete,
+                      child: AppIconButton(
+                        handIcon: AppHandIconData.trash,
+                        size: AppIconButtonSize.sm,
+                        variant: AppIconButtonVariant.ghost,
+                        onPressed: () {
+                          Navigator.of(context).maybePop();
+                          onDelete!();
+                        },
+                      ),
                     ),
                 ],
               ),
@@ -123,12 +149,6 @@ class _ReadingSheet extends StatelessWidget {
                 ),
                 child: child,
               ),
-            ),
-            // Hint: close label for accessibility/discoverability
-            Semantics(
-              label: l.actionClose,
-              container: true,
-              child: const SizedBox.shrink(),
             ),
           ],
         ),

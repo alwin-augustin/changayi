@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:changayi/l10n/app_localizations.dart';
 import '../../models/observation.dart';
 import '../../state/app_state.dart';
 import '../../theme/tokens.dart';
@@ -61,6 +62,7 @@ class SavedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
+    final l = AppLocalizations.of(context);
 
     return AppCard(
       variant: AppCardVariant.raised,
@@ -74,23 +76,25 @@ class SavedCard extends StatelessWidget {
           // a square colour here would poke past the wobbled corners.
           Container(
               width: double.infinity,
-              // Right inset clears the share/delete glyphs overlaid top-right.
-              padding: const EdgeInsets.fromLTRB(20.0, 18.0, 92.0, 16.0),
+              padding: const EdgeInsets.fromLTRB(20.0, 18.0, 20.0, 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Same hand as the expanded reading sheet
-                  // (_StoneSheetContent) — the card is a preview of that page.
-                  HandwrittenText(
-                    text: text,
-                    seed: shareSeed ?? text,
-                    rotate: false,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.hand(
-                      fontSize: 17.0,
-                      height: 1.6,
-                    ).copyWith(color: theme.text),
+                  // Top text clears the share/delete glyphs overlaid top-right,
+                  // while the footer row spans the full card width.
+                  Padding(
+                    padding: const EdgeInsets.only(right: 84.0),
+                    child: HandwrittenText(
+                      text: text,
+                      seed: shareSeed ?? text,
+                      rotate: false,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.hand(
+                        fontSize: 17.0,
+                        height: 1.6,
+                      ).copyWith(color: theme.text),
+                    ),
                   ),
                   const SizedBox(height: 14.0),
                   Row(
@@ -98,22 +102,27 @@ class SavedCard extends StatelessWidget {
                       AppIcon(
                         AppIconData.heart,
                         size: 14.0,
-                        color: theme.accentSoft,
+                        color: theme.accent,
                         fill: true,
                       ),
                       if (shareDate != null) ...[
                         const SizedBox(width: 10.0),
-                        Text(
-                          formatMlDate(shareDate!),
-                          style: AppTypography.caption
-                              .copyWith(color: theme.textFaint),
+                        Expanded(
+                          child: Text(
+                            formatMlDate(shareDate!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption
+                                .copyWith(color: theme.textMuted),
+                          ),
                         ),
-                      ],
-                      const Spacer(),
+                      ] else
+                        const Spacer(),
+                      const SizedBox(width: 8.0),
                       Text(
                         '— ചങ്ങായി',
                         style: AppTypography.caption
-                            .copyWith(color: theme.textFaint),
+                            .copyWith(color: theme.textMuted),
                       ),
                     ],
                   ),
@@ -121,34 +130,34 @@ class SavedCard extends StatelessWidget {
               ),
           ),
           Positioned(
-            top: 8.0,
-            right: 8.0,
+            top: 4.0,
+            right: 4.0,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 _GhostTap(
+                  label: l?.actionShareStone ?? 'പങ്കിടുക',
                   onTap: () => _share(context),
                   child: AppHandIcon(
                     AppHandIconData.share,
                     size: 18.0,
-                    color: theme.textFaint,
+                    color: theme.textSecondary,
                     rough: 1.1,
                     seed: 57,
                   ),
                 ),
-                if (onDelete != null) ...[
-                  const SizedBox(width: 2.0),
+                if (onDelete != null)
                   _GhostTap(
+                    label: l?.actionDelete ?? 'നീക്കം ചെയ്യുക',
                     onTap: onDelete!,
                     child: AppHandIcon(
                       AppHandIconData.trash,
                       size: 18.0,
-                      color: theme.textFaint,
+                      color: theme.textSecondary,
                       rough: 1.1,
                       seed: 57,
                     ),
                   ),
-                ],
               ],
             ),
           ),
@@ -159,18 +168,27 @@ class SavedCard extends StatelessWidget {
 }
 
 class _GhostTap extends StatelessWidget {
+  final String label;
   final Widget child;
   final VoidCallback onTap;
-  const _GhostTap({required this.child, required this.onTap});
+  const _GhostTap({
+    required this.label,
+    required this.child,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: child,
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44.0, minHeight: 44.0),
+          child: Center(child: child),
+        ),
       ),
     );
   }

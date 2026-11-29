@@ -110,7 +110,7 @@ class _DayTrailViewState extends State<DayTrailView> {
               padding: const EdgeInsets.only(left: 51.0),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: TrailLink(color: theme.textFaint),
+                child: TrailLink(color: theme.textMuted.withAlpha(140)),
               ),
             ),
         ],

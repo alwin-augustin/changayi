@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#EEE9DD</color>
-    <color name="widget_bg">#1E1B18</color>
-    <color name="widget_border">#2E2A25</color>
-    <color name="widget_text_primary">#E7E0D1</color>
-    <color name="widget_text_secondary">#C9A66B</color>
-    <color name="widget_badge_bg">#2A2520</color>
+    <color name="widget_bg">#2B2723</color>
+    <color name="widget_border">#474038</color>
+    <color name="widget_text_primary">#F0EBE0</color>
+    <color name="widget_text_secondary">#D49A6E</color>
+    <color name="widget_badge_bg">#3E3831</color>
 </resources>

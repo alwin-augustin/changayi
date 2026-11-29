@@ -46,16 +46,27 @@ class AppNavigationRail extends StatelessWidget {
           children: [
             const SizedBox(height: 20.0),
             // Hand-lettered brand head 'ച' at top of the rail
-            Text(
-              'ച',
-              style: AppTypography.wordmark.copyWith(
-                color: theme.text,
-                fontSize: 26.0,
-                height: 1.1,
+            ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'ച',
+                    style: AppTypography.wordmark.copyWith(
+                      color: theme.text,
+                      fontSize: 26.0,
+                      height: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 4.0),
+                  HandUnderline(
+                    width: 38.0,
+                    color: theme.accent.withValues(alpha: 0.72),
+                    strokeWidth: 1.8,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 2.0),
-            HandUnderline(width: 38.0, color: theme.text),
             const SizedBox(height: 32.0),
 
             // Navigation Destinations
@@ -139,36 +150,37 @@ class _RailTab extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: context.motion(AppMotion.normal),
-          curve: AppMotion.standard,
-          width: 84.0,
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 6.0),
-          decoration: BoxDecoration(
-            color: selected ? theme.accentWash : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              icon,
-              const SizedBox(height: 6.0),
-              AnimatedDefaultTextStyle(
-                duration: context.motion(AppMotion.normal),
-                curve: AppMotion.standard,
-                style: AppTypography.micro.copyWith(
-                  color: selected ? theme.text : theme.textMuted,
-                  fontSize: 13.0,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        child: ExcludeSemantics(
+          child: AnimatedContainer(
+            duration: context.motion(AppMotion.normal),
+            curve: AppMotion.standard,
+            width: 84.0,
+            padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 6.0),
+            decoration: BoxDecoration(
+              color: selected ? theme.accentWash : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                icon,
+                const SizedBox(height: 6.0),
+                AnimatedDefaultTextStyle(
+                  duration: context.motion(AppMotion.normal),
+                  curve: AppMotion.standard,
+                  style: AppTypography.micro.copyWith(
+                    color: selected ? theme.text : theme.textMuted,
+                    fontSize: 13.0,
+                  ),
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.visible,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.visible,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

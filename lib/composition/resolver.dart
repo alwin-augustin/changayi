@@ -20,6 +20,8 @@ ResolvedComposition resolvePresentation({
   required RendererType rendererType,
   List<String> tags = const [],
   String? category,
+  TextScaler textScaler = TextScaler.noScaling,
+  double fontScaleMultiplier = 1.0,
 }) {
   final family = _parseFamily(meta.family);
   final scale = _parseScale(meta.scale);
@@ -49,7 +51,7 @@ ResolvedComposition resolvePresentation({
     composed.maxWidth,
   );
 
-  int fontSize = composed.fontSize.round();
+  int fontSize = (composed.fontSize * fontScaleMultiplier).round();
 
   // The home renderer stacks a vertical-position spacer above the text and,
   // when a motif or accent is present, a paragraph gap plus the mark below it.
@@ -78,6 +80,7 @@ ResolvedComposition resolvePresentation({
       fontSize: fontSize.toDouble(),
       lineHeight: composed.lineHeight,
       maxWidth: measuredWidth,
+      textScaler: textScaler,
     );
 
     if (height + fitSafetyPad <= fitHeight ||
@@ -119,6 +122,7 @@ double _measureText({
   required double fontSize,
   required double lineHeight,
   required double maxWidth,
+  TextScaler textScaler = TextScaler.noScaling,
 }) {
   // HandwrittenText nudges line-height (+0.03) and letter-spacing (+0.3) per
   // seed; measure at the wobble ceiling so the fit check never underestimates.
@@ -133,6 +137,7 @@ double _measureText({
       ),
     ),
     textDirection: TextDirection.ltr,
+    textScaler: textScaler,
     maxLines: null,
   )..layout(maxWidth: maxWidth);
   final height = tp.height;

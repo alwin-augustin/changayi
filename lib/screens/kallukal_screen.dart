@@ -14,11 +14,14 @@ import '../components/patterns/hand_underline.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/reading_sheet.dart';
 import '../components/patterns/saved_card.dart';
+import '../components/patterns/share_sheet.dart';
+import '../models/note.dart';
 import '../models/saved_stone.dart';
 import '../state/app_state.dart';
 import '../time_index/time_index_mode.dart';
 import '../time_index/time_trail_button.dart';
 import '../time_index/widgets/time_index_panel.dart';
+import '../utils/ml_date.dart';
 
 const int _kKallukalInitial = 10;
 const int _kKallukalStep = 12;
@@ -84,12 +87,29 @@ class _KallukalScreenState extends State<KallukalScreen> {
   }
 
   void _open(BuildContext context, SavedStoneWithObservation stone) {
+    final appState = AppStateProvider.read(context);
+    final linkedNotes = appState.notesForObservation(stone.id);
+
     showReadingSheet(
       context: context,
+      onShare: () {
+        appState.analytics.shareStarted(
+          category: stone.observation.category,
+          date: stone.observation.publishDate,
+        );
+        showShareSheet(
+          context: context,
+          observation: stone.observation,
+          seed: stone.id,
+          analytics: appState.analytics,
+        );
+      },
       onDelete: () => _remove(context, stone),
       child: _StoneSheetContent(
         text: stone.text,
         seed: stone.id,
+        savedAt: stone.savedAt,
+        linkedNotes: linkedNotes,
       ),
     );
   }
@@ -103,15 +123,10 @@ class _KallukalScreenState extends State<KallukalScreen> {
     final l = AppLocalizations.of(context)!;
     final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
 
-    // Primary listing: current month only, paginated like the time trail.
-    final now = DateTime.now();
-    final currentMonthStones = saved.where((s) {
-      final local = s.savedAt.toLocal();
-      return local.year == now.year && local.month == now.month;
-    }).toList();
-    final shownCount = math.min(_visibleCount, currentMonthStones.length);
-    final visibleStones = currentMonthStones.take(shownCount).toList();
-    final hasMore = shownCount < currentMonthStones.length;
+    // Primary listing: newest saved stones first across months, paginated.
+    final shownCount = math.min(_visibleCount, saved.length);
+    final visibleStones = saved.take(shownCount).toList();
+    final hasMore = shownCount < saved.length;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -123,51 +138,61 @@ class _KallukalScreenState extends State<KallukalScreen> {
       children: [
         // Editorial header, same shape as Notes — but no `+` here: stones
         // are gathered on the Today page. Only the trail looks backward.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.stonesTitle.replaceAll('.', ''),
-                    style: AppTypography.title.copyWith(
-                      color: theme.text,
-                      fontSize: isTablet ? 32.0 : 24.0,
-                    ),
-                  ),
-                  const SizedBox(height: 3.0),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 2.0),
-                      child: HandUnderline(
-                        width: isTablet ? 96.0 : 84.0,
-                        color: theme.text,
+        Semantics(
+          explicitChildNodes: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.stonesTitle.replaceAll('.', ''),
+                          style: AppTypography.title.copyWith(
+                            color: theme.text,
+                            fontSize: isTablet ? 32.0 : 24.0,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 5.0),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 2.0),
+                          child: HandUnderline(
+                            width: isTablet ? 96.0 : 84.0,
+                            strokeWidth: 1.8,
+                            color: theme.accent.withValues(alpha: 0.72),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10.0),
+                      Text(
+                        l.stonesSubtitle,
+                        style: AppTypography.label.copyWith(
+                          color: theme.textMuted,
+                          fontSize: isTablet ? 16.0 : 15.0,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8.0),
-                  Text(
-                    l.stonesSubtitle,
-                    style: AppTypography.label.copyWith(
-                      color: theme.textMuted,
-                      fontSize: isTablet ? 16.0 : 15.0,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            if (saved.isNotEmpty)
-              TimeTrailButton(
-                isOpen: _indexOpen,
-                mode: TimeIndexMode.stones,
-                openLabel: l.timeTrailStonesLabel,
-                closeLabel: l.timeTrailCloseLabel,
-                onPressed: _toggleTimeIndex,
-              ),
-          ],
+              if (saved.isNotEmpty)
+                TimeTrailButton(
+                  isOpen: _indexOpen,
+                  mode: TimeIndexMode.stones,
+                  openLabel: l.timeTrailStonesLabel,
+                  closeLabel: l.timeTrailCloseLabel,
+                  onPressed: _toggleTimeIndex,
+                ),
+            ],
+          ),
         ),
         SizedBox(height: isTablet ? 28.0 : 22.0),
 
@@ -353,7 +378,7 @@ class _KallukalScreenState extends State<KallukalScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AppHandIcon(AppHandIconData.cairn,
-                size: 18.0, color: theme.textFaint, seed: 40),
+                size: 18.0, color: theme.textMuted, seed: 40),
             const SizedBox(width: 10.0),
             Text(
               l.stonesFooterText,
@@ -373,14 +398,20 @@ class _KallukalScreenState extends State<KallukalScreen> {
 class _StoneSheetContent extends StatelessWidget {
   final String text;
   final Object seed;
+  final DateTime savedAt;
+  final List<Note> linkedNotes;
+
   const _StoneSheetContent({
     required this.text,
     required this.seed,
+    required this.savedAt,
+    this.linkedNotes = const [],
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
+    final l = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,16 +444,54 @@ class _StoneSheetContent extends StatelessWidget {
             AppIcon(
               AppIconData.heart,
               size: 14.0,
-              color: theme.accentSoft,
+              color: theme.accent,
               fill: true,
+            ),
+            const SizedBox(width: 8.0),
+            Text(
+              formatMlDate(savedAt),
+              style: AppTypography.caption.copyWith(color: theme.textMuted),
             ),
             const Spacer(),
             Text(
               '— ചങ്ങായി',
-              style: AppTypography.caption.copyWith(color: theme.textFaint),
+              style: AppTypography.caption.copyWith(color: theme.textMuted),
             ),
           ],
         ),
+        if (linkedNotes.isNotEmpty) ...[
+          const SizedBox(height: 22.0),
+          Container(height: 1.0, color: theme.hairline),
+          const SizedBox(height: 16.0),
+          Text(
+            l.stoneLinkedNotesLabel,
+            style: AppTypography.caption.copyWith(color: theme.textMuted),
+          ),
+          const SizedBox(height: 10.0),
+          for (final note in linkedNotes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    note.content,
+                    style: AppTypography.hand(
+                      fontSize: 16.0,
+                      height: 1.55,
+                    ).copyWith(color: theme.textSecondary),
+                  ),
+                  const SizedBox(height: 4.0),
+                  Text(
+                    formatMlDate(note.createdAt),
+                    style: AppTypography.caption.copyWith(
+                      color: theme.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ],
     );
   }

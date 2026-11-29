@@ -13,6 +13,7 @@ import '../motion/settle.dart';
 class ActionBar extends StatelessWidget {
   final VoidCallback onShare;
   final VoidCallback onBookmark;
+  final VoidCallback? onNote;
   final bool isBookmarked;
 
   /// Anchors the bookmark glyph so the save-a-stone drift can start
@@ -23,6 +24,7 @@ class ActionBar extends StatelessWidget {
     super.key,
     required this.onShare,
     required this.onBookmark,
+    this.onNote,
     this.isBookmarked = false,
     this.bookmarkKey,
   });
@@ -42,7 +44,15 @@ class ActionBar extends StatelessWidget {
           fill: isBookmarked,
           onTap: onBookmark,
         ),
-        const SizedBox(width: 14.0),
+        if (onNote != null) ...[
+          const SizedBox(width: 10.0),
+          _Action(
+            icon: AppHandIconData.book,
+            label: l.actionAddNote,
+            onTap: onNote!,
+          ),
+        ],
+        const SizedBox(width: 10.0),
         _Action(
           icon: AppHandIconData.send,
           label: l.actionShareStone,
@@ -73,11 +83,11 @@ class _Action extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
-    final color = active ? theme.accent : theme.text;
+    final color = active ? theme.accentInk : theme.text;
 
     Widget glyph = AppHandIcon(
       icon,
-      size: 30.0,
+      size: 28.0,
       color: color,
       fill: fill && active,
       // The wobble seed is held constant across states — changing it would
@@ -88,28 +98,39 @@ class _Action extends StatelessWidget {
       glyph = KeyedSubtree(key: iconKey, child: glyph);
     }
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 4.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            glyph,
-            const SizedBox(height: 8.0),
-            // Settle — the label quietly becomes the saved state.
-            Settle<String>(
-              value: label,
-              alignment: Alignment.center,
-              child: Text(
-                label,
-                style: AppTypography.caption.copyWith(
-                  color: active ? theme.accent : theme.textMuted,
-                ),
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 68.0, minHeight: 48.0),
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+            child: ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  glyph,
+                  const SizedBox(height: 8.0),
+                  // Settle — the label quietly becomes the saved state.
+                  Settle<String>(
+                    value: label,
+                    alignment: Alignment.center,
+                    child: Text(
+                      label,
+                      style: AppTypography.caption.copyWith(
+                        color: active ? theme.accentInk : theme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -99,12 +99,12 @@ class _AppButtonState extends State<AppButton> {
       case AppButtonSize.md:
         height = 40.0;
         padding = const EdgeInsets.symmetric(horizontal: 16.0);
-        textStyle = AppTypography.label.copyWith(fontWeight: FontWeight.w600);
+        textStyle = AppTypography.label;
         break;
       case AppButtonSize.lg:
         height = 48.0;
         padding = const EdgeInsets.symmetric(horizontal: 24.0);
-        textStyle = AppTypography.body.copyWith(fontWeight: FontWeight.w600);
+        textStyle = AppTypography.body;
         break;
     }
 
@@ -127,31 +127,43 @@ class _AppButtonState extends State<AppButton> {
       );
     }
 
-    return GestureDetector(
-      onTapDown: _handleTapDown,
-      onTapUp: _handleTapUp,
-      onTapCancel: _handleTapCancel,
-      behavior: HitTestBehavior.opaque,
-      // Press scale is a tactile direct-manipulation exemption to the
-      // fade-over-scale rule — a fingertip pressing ink into paper.
-      child: AnimatedScale(
-        scale: _isPressed ? 0.97 : 1.0,
-        duration: context.motion(AppMotion.quick),
-        curve: AppMotion.linear,
-        child: AnimatedContainer(
-          duration: context.motion(AppMotion.normal),
-          curve: AppMotion.standard,
-          height: height,
-          padding: widget.variant == AppButtonVariant.text
-              ? EdgeInsets.zero
-              : padding,
-          decoration: BoxDecoration(
-            color: bg,
-            border: border,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
+    return Semantics(
+      button: true,
+      enabled: !isDisabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _handleTapDown,
+        onTapUp: _handleTapUp,
+        onTapCancel: _handleTapCancel,
+        behavior: HitTestBehavior.opaque,
+        // Press scale is a tactile direct-manipulation exemption to the
+        // fade-over-scale rule — a fingertip pressing ink into paper.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44.0, minHeight: 44.0),
+          child: Center(
+            widthFactor: 1.0,
+            heightFactor: 1.0,
+            child: AnimatedScale(
+              scale: _isPressed ? 0.97 : 1.0,
+              duration: context.motion(AppMotion.quick),
+              curve: AppMotion.linear,
+              child: AnimatedContainer(
+                duration: context.motion(AppMotion.normal),
+                curve: AppMotion.standard,
+                height: height,
+                padding: widget.variant == AppButtonVariant.text
+                    ? EdgeInsets.zero
+                    : padding,
+                decoration: BoxDecoration(
+                  color: bg,
+                  border: border,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                alignment: Alignment.center,
+                child: ExcludeSemantics(child: content),
+              ),
+            ),
           ),
-          alignment: Alignment.center,
-          child: content,
         ),
       ),
     );

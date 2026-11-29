@@ -68,11 +68,13 @@ class AppTabBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: AppSpacing.tabBarHeight,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [for (int i = 0; i < items.length; i++) _tab(i)],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpacing.tabBarHeight),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (int i = 0; i < items.length; i++) _tab(i)],
+            ),
           ),
         ),
       ),
@@ -138,30 +140,33 @@ class _Tab extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(2.0, 9.0, 2.0, 4.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              icon,
-              const SizedBox(height: 5.0),
-              // Only the label animates: ink darkens into the page's text
-              // colour on the selected tab. Colour alone marks selection —
-              // Chilanka has no bold, and a synthetic one would smear.
-              AnimatedDefaultTextStyle(
-                duration: context.motion(AppMotion.normal),
-                curve: AppMotion.standard,
-                style: AppTypography.micro.copyWith(
-                  color: selected ? theme.text : theme.textMuted,
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4.0, 9.0, 4.0, 6.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                icon,
+                const SizedBox(height: 5.0),
+                // Only the label animates: ink darkens into the page's text
+                // colour on the selected tab. Colour alone marks selection —
+                // Chilanka has no bold, and a synthetic one would smear.
+                AnimatedDefaultTextStyle(
+                  duration: context.motion(AppMotion.normal),
+                  curve: AppMotion.standard,
+                  style: AppTypography.micro.copyWith(
+                    color: selected ? theme.text : theme.textMuted,
+                  ),
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                  ),
                 ),
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.visible,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

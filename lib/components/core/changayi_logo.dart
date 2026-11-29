@@ -76,7 +76,9 @@ class ChangayiLogo extends StatelessWidget {
       height: size,
       fit: BoxFit.contain,
       gaplessPlayback: true,
-      filterQuality: FilterQuality.medium,
+      // FilterQuality.low avoids mipmap edge-bleed artifacts with BlendMode.srcIn
+      // on Impeller when downscaling to small inline sizes (26dp).
+      filterQuality: FilterQuality.low,
       color: tint,
       colorBlendMode: tint == null ? null : BlendMode.srcIn,
     );

@@ -65,13 +65,13 @@ class _AppTextFieldState extends State<AppTextField> {
         width: _isFocused ? 1.5 : 1.0,
       );
       textStyle = AppTypography.body.copyWith(color: theme.text);
-      hintStyle = AppTypography.body.copyWith(color: theme.textFaint);
+      hintStyle = AppTypography.body.copyWith(color: theme.textMuted);
       padding = const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0);
     } else {
       bg = Colors.transparent;
       border = null;
       textStyle = AppTypography.handBody.copyWith(color: theme.text);
-      hintStyle = AppTypography.handBody.copyWith(color: theme.textFaint);
+      hintStyle = AppTypography.handBody.copyWith(color: theme.textMuted);
       padding = EdgeInsets.zero;
     }
 

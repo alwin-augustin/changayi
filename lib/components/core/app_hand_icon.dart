@@ -26,6 +26,7 @@ enum AppHandIconData {
   trash,
   share,
   trail,
+  chevronRight,
 }
 
 class AppHandIcon extends StatelessWidget {
@@ -330,6 +331,14 @@ class _AppHandIconPainter extends CustomPainter {
             p.cubicTo(11.95, 15.4, 12.05, 16.2, 12.0, 17.05);
           }),
           ..._dot(12.05, 19.15, 1.15),
+        ];
+      case AppHandIconData.chevronRight:
+        return [
+          _p((p) {
+            p.moveTo(9.4, 6.2);
+            p.cubicTo(11.6, 8.2, 13.7, 10.1, 15.6, 12.0);
+            p.cubicTo(13.6, 13.9, 11.5, 15.8, 9.3, 17.8);
+          }),
         ];
     }
   }

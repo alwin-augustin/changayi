@@ -49,16 +49,6 @@ Future<void> showShareSheet({
   );
 
   if (choice == null || !context.mounted) return;
-  analytics.shareCompleted(
-    method: choice.action.name,
-    style: choice.style.name,
-    format: switch (choice.format) {
-      ShareCardFormat.portrait4x5 => '4x5',
-      ShareCardFormat.story9x16 => '9x16',
-    },
-    surface: choice.surface.name,
-  );
-
   final text = observation.content;
 
   switch (choice.action) {
@@ -75,12 +65,40 @@ Future<void> showShareSheet({
         ),
         text: buildShareText(text),
       );
-      if (!shared && context.mounted) {
+      if (shared) {
+        analytics.shareCompleted(
+          method: choice.action.name,
+          style: choice.style.name,
+          format: switch (choice.format) {
+            ShareCardFormat.portrait4x5 => '4x5',
+            ShareCardFormat.story9x16 => '9x16',
+          },
+          surface: choice.surface.name,
+        );
+      } else if (context.mounted) {
         // The paper never made it out of the app; the words still can.
         await ShareUtils.shareText(buildShareText(text));
+        analytics.shareCompleted(
+          method: 'text_fallback',
+          style: choice.style.name,
+          format: switch (choice.format) {
+            ShareCardFormat.portrait4x5 => '4x5',
+            ShareCardFormat.story9x16 => '9x16',
+          },
+          surface: choice.surface.name,
+        );
       }
     case _ShareAction.copy:
       await Clipboard.setData(ClipboardData(text: buildShareText(text)));
+      analytics.shareCompleted(
+        method: choice.action.name,
+        style: choice.style.name,
+        format: switch (choice.format) {
+          ShareCardFormat.portrait4x5 => '4x5',
+          ShareCardFormat.story9x16 => '9x16',
+        },
+        surface: choice.surface.name,
+      );
       if (!context.mounted) return;
       showMarginNote(
         context,
@@ -117,13 +135,20 @@ class _ShareSheet extends StatefulWidget {
 }
 
 class _ShareSheetState extends State<_ShareSheet> {
-  late ShareCardStyle _style = ShareCardStyle.defaultStyle;
-  late ShareCardFormat _format = ShareCardFormat.portrait4x5;
+  static ShareCardStyle _lastStyle = ShareCardStyle.defaultStyle;
+  static ShareCardFormat _lastFormat = ShareCardFormat.portrait4x5;
+
+  late ShareCardStyle _style = _lastStyle;
+  late ShareCardFormat _format = _lastFormat;
   late ShareCardSurface _surface = widget.initialSurface;
 
-  void _choose(_ShareAction action) => Navigator.of(context).pop(
-        _ShareChoice(action, _style, _format, _surface),
-      );
+  void _choose(_ShareAction action) {
+    _lastStyle = _style;
+    _lastFormat = _format;
+    Navigator.of(context).pop(
+      _ShareChoice(action, _style, _format, _surface),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,15 +193,19 @@ class _ShareSheetState extends State<_ShareSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.gutterTight,
-                12.0,
+                10.0,
                 AppSpacing.gutterTight,
                 0.0,
               ),
-              child: AppIconButton(
-                handIcon: AppHandIconData.x,
-                size: AppIconButtonSize.sm,
-                variant: AppIconButtonVariant.ghost,
-                onPressed: () => Navigator.of(context).maybePop(),
+              child: Semantics(
+                button: true,
+                label: l.actionClose,
+                child: AppIconButton(
+                  handIcon: AppHandIconData.x,
+                  size: AppIconButtonSize.sm,
+                  variant: AppIconButtonVariant.ghost,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
               ),
             ),
 
@@ -189,7 +218,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 ),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: size.height * 0.40),
+                    constraints: BoxConstraints(maxHeight: size.height * 0.36),
                     // Settle — the card changes with a fade, never a flip.
                     child: AnimatedSwitcher(
                       duration: context.motion(AppMotion.normal),
@@ -217,9 +246,9 @@ class _ShareSheetState extends State<_ShareSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.gutter,
-                16.0,
+                14.0,
                 AppSpacing.gutter,
-                AppSpacing.s7,
+                AppSpacing.s6,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,35 +261,33 @@ class _ShareSheetState extends State<_ShareSheet> {
                   ),
                   const SizedBox(height: 8.0),
 
-                  // Six live previews of today's observation, all visible at
-                  // once — the tile is the choice; selection stays a quiet
-                  // hairline.
-                  SizedBox(
-                    height: 148.0,
-                    child: Semantics(
-                      label: l.shareStyleLabel,
+                  // Six live previews in a horizontal strip so every 4:5 card
+                  // stays true to aspect and large enough to read its layout.
+                  Semantics(
+                    label: l.shareStyleLabel,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           for (var i = 0;
                               i < ShareCardStyle.pickerOrder.length;
                               i++) ...[
                             if (i > 0) const SizedBox(width: 10.0),
-                            Expanded(
-                              child: _StyleTile(
-                                label:
-                                    styleName(ShareCardStyle.pickerOrder[i]),
-                                selected:
-                                    ShareCardStyle.pickerOrder[i] == _style,
-                                onTap: () => setState(
-                                  () => _style = ShareCardStyle.pickerOrder[i],
-                                ),
-                                child: IgnorePointer(
-                                  child: ShareCardView(
-                                    observation: widget.observation,
-                                    style: ShareCardStyle.pickerOrder[i],
-                                    format: ShareCardFormat.portrait4x5,
-                                    surface: _surface,
-                                  ),
+                            _StyleTile(
+                              width: isTablet ? 78.0 : 72.0,
+                              label: styleName(ShareCardStyle.pickerOrder[i]),
+                              selected:
+                                  ShareCardStyle.pickerOrder[i] == _style,
+                              onTap: () => setState(
+                                () => _style = ShareCardStyle.pickerOrder[i],
+                              ),
+                              child: IgnorePointer(
+                                child: ShareCardView(
+                                  observation: widget.observation,
+                                  style: ShareCardStyle.pickerOrder[i],
+                                  format: ShareCardFormat.portrait4x5,
+                                  surface: _surface,
                                 ),
                               ),
                             ),
@@ -354,12 +381,14 @@ class _ShareSheetState extends State<_ShareSheet> {
 /// One of the six styles. The live miniature is the hero; selection is a
 /// hairline outline plus the ink-filled name — never a loud tick.
 class _StyleTile extends StatelessWidget {
+  final double width;
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final Widget child;
 
   const _StyleTile({
+    required this.width,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -382,25 +411,27 @@ class _StyleTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Expanded(
-              child: AspectRatio(
-                aspectRatio: 4 / 5,
+        child: SizedBox(
+          width: width,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: width,
+                height: width * 5.0 / 4.0,
                 child: Container(
                   decoration: BoxDecoration(
                     border: Border.all(
                       color: selected
-                          ? theme.borderStrong
-                          : theme.hairline,
+                          ? theme.accentInk
+                          : theme.border,
                       width: selected ? 2.0 : 1.0,
                     ),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.sm - 1),
-                    // Output pixels scaled into ~110 logical px — heavy at
+                    borderRadius: BorderRadius.circular(AppRadius.sm - 1.5),
+                    // Output pixels scaled into ~72 logical px — heavy at
                     // six-up, so raster-cache each miniature once settled.
                     child: RepaintBoundary(
                       child: FittedBox(
@@ -415,15 +446,18 @@ class _StyleTile extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6.0),
-            Text(
-              label,
-              style: AppTypography.caption.copyWith(
-                color: selected ? theme.text : theme.textMuted,
+              const SizedBox(height: 6.0),
+              Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+                style: AppTypography.caption.copyWith(
+                  color: selected ? theme.text : theme.textMuted,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
