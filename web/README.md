@@ -16,11 +16,11 @@ Static site (no build step). Deployed on Vercel.
 
 ## Deploy to Vercel
 
-From the repo root:
+From the repo root (`.vercelignore` limits CLI uploads to `web/`, matching the project's **Root Directory = `web`** setting):
 
 ```bash
-npx vercel --cwd web          # preview deploy
-npx vercel --cwd web --prod   # production deploy
+npx vercel --scope remotedays -p changayi          # preview deploy
+npx vercel --scope remotedays -p changayi --prod   # production deploy
 ```
 
 Or in the Vercel dashboard: import the repo, set **Root Directory = `web`**,
