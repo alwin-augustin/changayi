@@ -15,6 +15,7 @@ import '../components/patterns/hand_underline.dart';
 import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/reading_sheet.dart';
 import '../models/note.dart';
+import '../models/observation.dart';
 import '../time_index/time_index_mode.dart';
 import '../time_index/time_trail_button.dart';
 import '../time_index/widgets/time_index_panel.dart';
@@ -33,6 +34,7 @@ class NotesScreen extends StatefulWidget {
 
 class _NotesScreenState extends State<NotesScreen> {
   final TextEditingController _draftCtrl = TextEditingController();
+  Note? _editingNote;
   bool _composing = false;
   bool _indexOpen = false;
   int _visibleCount = _kNotesInitial;
@@ -49,7 +51,21 @@ class _NotesScreenState extends State<NotesScreen> {
 
   void _open() {
     // One focal point per page: the composer replaces the index.
+    _draftCtrl.clear();
     setState(() {
+      _editingNote = null;
+      _indexOpen = false;
+      _composing = true;
+    });
+  }
+
+  void _editNote(Note note) {
+    _draftCtrl.text = note.content;
+    _draftCtrl.selection = TextSelection.collapsed(
+      offset: _draftCtrl.text.length,
+    );
+    setState(() {
+      _editingNote = note;
       _indexOpen = false;
       _composing = true;
     });
@@ -58,7 +74,10 @@ class _NotesScreenState extends State<NotesScreen> {
   void _cancel() {
     _draftCtrl.clear();
     FocusScope.of(context).unfocus();
-    setState(() => _composing = false);
+    setState(() {
+      _editingNote = null;
+      _composing = false;
+    });
   }
 
   void _keep() {
@@ -68,8 +87,32 @@ class _NotesScreenState extends State<NotesScreen> {
       return;
     }
 
+    final appState = AppStateProvider.read(context);
+    final editing = _editingNote;
     final now = DateTime.now();
-    AppStateProvider.read(context).addNote(
+
+    if (editing != null) {
+      final l = AppLocalizations.of(context)!;
+      appState.updateNote(
+        Note(
+          id: editing.id,
+          observationId: editing.observationId,
+          content: raw,
+          createdAt: editing.createdAt,
+          updatedAt: now,
+        ),
+      );
+      _draftCtrl.clear();
+      FocusScope.of(context).unfocus();
+      setState(() {
+        _editingNote = null;
+        _composing = false;
+      });
+      showMarginNote(context, text: l.noteUpdatedNote);
+      return;
+    }
+
+    appState.addNote(
       Note(
         id: now.microsecondsSinceEpoch.toString(),
         content: raw,
@@ -102,10 +145,18 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   void _openNote(Note note) {
+    final appState = AppStateProvider.read(context);
+    final linkedObservation = note.observationId == null
+        ? null
+        : appState.observationById(note.observationId!);
     showReadingSheet(
       context: context,
+      onEdit: () => _editNote(note),
       onDelete: () => _deleteNote(note),
-      child: _NoteSheetContent(note: note),
+      child: _NoteSheetContent(
+        note: note,
+        linkedObservation: linkedObservation,
+      ),
     );
   }
 
@@ -124,16 +175,14 @@ class _NotesScreenState extends State<NotesScreen> {
     final notes = appState.notes;
     final timeIndex = appState.notesTimeIndex;
     final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
+    final editingLinkedObs = _editingNote?.observationId == null
+        ? null
+        : appState.observationById(_editingNote!.observationId!);
 
-    // Primary listing: current month only, paginated like the time trail.
-    final now = DateTime.now();
-    final currentMonthNotes = notes.where((n) {
-      final local = n.createdAt.toLocal();
-      return local.year == now.year && local.month == now.month;
-    }).toList();
-    final shownCount = math.min(_visibleCount, currentMonthNotes.length);
-    final visibleNotes = currentMonthNotes.take(shownCount).toList();
-    final hasMore = shownCount < currentMonthNotes.length;
+    // Primary listing: newest notes first across months, paginated.
+    final shownCount = math.min(_visibleCount, notes.length);
+    final visibleNotes = notes.take(shownCount).toList();
+    final hasMore = shownCount < notes.length;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -148,30 +197,37 @@ class _NotesScreenState extends State<NotesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.notesTitle.replaceAll('.', ''),
-                    style: AppTypography.title.copyWith(
-                      color: theme.text,
-                      fontSize: isTablet ? 32.0 : 24.0,
+              child: Semantics(
+                container: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l.notesTitle.replaceAll('.', ''),
+                        style: AppTypography.title.copyWith(
+                          color: theme.text,
+                          fontSize: isTablet ? 32.0 : 24.0,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3.0),
-                  HandUnderline(
-                    width: isTablet ? 116.0 : 104.0,
-                    color: theme.text,
-                  ),
-                  const SizedBox(height: 8.0),
-                  Text(
-                    l.notesSubtitle,
-                    style: AppTypography.label.copyWith(
-                      color: theme.textMuted,
-                      fontSize: isTablet ? 16.0 : 15.0,
+                    const SizedBox(height: 5.0),
+                    HandUnderline(
+                      width: isTablet ? 116.0 : 104.0,
+                      strokeWidth: 1.8,
+                      color: theme.accent.withValues(alpha: 0.72),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10.0),
+                    Text(
+                      l.notesSubtitle,
+                      style: AppTypography.label.copyWith(
+                        color: theme.textMuted,
+                        fontSize: isTablet ? 16.0 : 15.0,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (!_composing) ...[
@@ -183,11 +239,15 @@ class _NotesScreenState extends State<NotesScreen> {
                 onPressed: notes.isEmpty ? null : _toggleTimeIndex,
               ),
               const SizedBox(width: 2.0),
-              AppIconButton(
-                handIcon: AppHandIconData.plus,
-                size: isTablet ? AppIconButtonSize.lg : AppIconButtonSize.md,
-                variant: AppIconButtonVariant.ghost,
-                onPressed: _open,
+              Semantics(
+                button: true,
+                label: l.actionAddNote,
+                child: AppIconButton(
+                  handIcon: AppHandIconData.plus,
+                  size: isTablet ? AppIconButtonSize.lg : AppIconButtonSize.md,
+                  variant: AppIconButtonVariant.ghost,
+                  onPressed: _open,
+                ),
               ),
             ],
           ],
@@ -243,6 +303,27 @@ class _NotesScreenState extends State<NotesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (editingLinkedObs != null) ...[
+                          Text(
+                            l.linkedObservationLabel,
+                            style: AppTypography.caption.copyWith(
+                              color: theme.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 4.0),
+                          Text(
+                            editingLinkedObs.content,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.body.copyWith(
+                              color: theme.textSecondary,
+                              fontSize: 14.0,
+                            ),
+                          ),
+                          const SizedBox(height: 12.0),
+                          Container(height: 1.0, color: theme.hairline),
+                          const SizedBox(height: 10.0),
+                        ],
                         AppTextField(
                           controller: _draftCtrl,
                           variant: AppTextFieldVariant.paper,
@@ -421,32 +502,60 @@ class _NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
+    final linkedObservation = note.observationId == null
+        ? null
+        : AppStateProvider.of(context).observationById(note.observationId!);
 
     return AppCard(
       variant: AppCardVariant.raised,
       padding: const EdgeInsets.all(20.0),
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (note.content.isNotEmpty)
-            HandwrittenText(
-              text: note.content,
-              seed: note.id,
-              rotate: false,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.hand(
-                fontSize: 16.0,
-                height: 1.5,
-              ).copyWith(color: theme.text),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (linkedObservation != null) ...[
+              Container(
+                padding: const EdgeInsets.only(left: 10.0),
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(
+                      color: theme.accent.withValues(alpha: 0.45),
+                      width: 2.0,
+                    ),
+                  ),
+                ),
+                child: Text(
+                  linkedObservation.content,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    color: theme.textMuted,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10.0),
+            ],
+            if (note.content.isNotEmpty)
+              HandwrittenText(
+                text: note.content,
+                seed: note.id,
+                rotate: false,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.hand(
+                  fontSize: 16.0,
+                  height: 1.5,
+                ).copyWith(color: theme.text),
+              ),
+            const SizedBox(height: 12.0),
+            Text(
+              formatMlDate(note.createdAt),
+              style: AppTypography.caption.copyWith(color: theme.textMuted),
             ),
-          const SizedBox(height: 12.0),
-          Text(
-            formatMlDate(note.createdAt),
-            style: AppTypography.caption.copyWith(color: theme.textFaint),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -454,11 +563,16 @@ class _NoteCard extends StatelessWidget {
 
 class _NoteSheetContent extends StatelessWidget {
   final Note note;
-  const _NoteSheetContent({required this.note});
+  final Observation? linkedObservation;
+  const _NoteSheetContent({
+    required this.note,
+    this.linkedObservation,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
+    final l = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -481,6 +595,28 @@ class _NoteSheetContent extends StatelessWidget {
               height: 1.6,
             ).copyWith(color: theme.text),
           ),
+        const SizedBox(height: 20.0),
+        Text(
+          formatMlDate(note.createdAt),
+          style: AppTypography.caption.copyWith(color: theme.textMuted),
+        ),
+        if (linkedObservation != null) ...[
+          const SizedBox(height: 22.0),
+          Container(height: 1.0, color: theme.hairline),
+          const SizedBox(height: 16.0),
+          Text(
+            l.linkedObservationLabel,
+            style: AppTypography.caption.copyWith(color: theme.textMuted),
+          ),
+          const SizedBox(height: 8.0),
+          Text(
+            linkedObservation!.content,
+            style: AppTypography.hand(
+              fontSize: 16.0,
+              height: 1.55,
+            ).copyWith(color: theme.textSecondary),
+          ),
+        ],
       ],
     );
   }

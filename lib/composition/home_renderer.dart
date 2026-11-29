@@ -10,6 +10,7 @@ import 'resolved.dart';
 import 'vocabulary.dart';
 import 'marks.dart';
 import 'motifs.dart';
+import '../components/patterns/handwritten_text.dart';
 import '../components/patterns/typewriter_handwritten_text.dart';
 
 class CompositionRenderer extends StatefulWidget {
@@ -17,6 +18,8 @@ class CompositionRenderer extends StatefulWidget {
   final Object seed;
   final VoidCallback onComplete;
   final ValueListenable<bool>? readingDone;
+  final double fontScaleMultiplier;
+  final bool typewriterEnabled;
 
   const CompositionRenderer({
     super.key,
@@ -24,6 +27,8 @@ class CompositionRenderer extends StatefulWidget {
     required this.seed,
     required this.onComplete,
     this.readingDone,
+    this.fontScaleMultiplier = 1.0,
+    this.typewriterEnabled = true,
   });
 
   @override
@@ -34,6 +39,8 @@ class _CompositionRendererState extends State<CompositionRenderer> {
   ResolvedComposition? _resolved;
   double _availableHeight = 0;
   double _availableWidth = 0;
+  TextScaler _textScaler = TextScaler.noScaling;
+  double _fontScaleMultiplier = 1.0;
 
   @override
   void didUpdateWidget(CompositionRenderer oldWidget) {
@@ -41,15 +48,24 @@ class _CompositionRendererState extends State<CompositionRenderer> {
     if (oldWidget.observation.content != widget.observation.content ||
         oldWidget.observation.category != widget.observation.category ||
         oldWidget.observation.presentation != widget.observation.presentation ||
+        oldWidget.fontScaleMultiplier != widget.fontScaleMultiplier ||
         !listEquals(oldWidget.observation.tags, widget.observation.tags)) {
       _resolved = null;
+    }
+    if (oldWidget.typewriterEnabled && !widget.typewriterEnabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onComplete();
+      });
     }
   }
 
   /// Resolves against the box this renderer actually occupies, not an
   /// estimate of the screen chrome around it — the parent layout decides how
   /// much room there is, and only [LayoutBuilder] knows that for certain.
-  ResolvedComposition _resolve(BoxConstraints constraints) {
+  ResolvedComposition _resolve(
+    BoxConstraints constraints,
+    TextScaler textScaler,
+  ) {
     final size = MediaQuery.sizeOf(context);
     final isTablet = size.width >= 600;
 
@@ -62,6 +78,8 @@ class _CompositionRendererState extends State<CompositionRenderer> {
 
     _availableWidth = constraints.maxWidth;
     _availableHeight = constraints.maxHeight;
+    _textScaler = textScaler;
+    _fontScaleMultiplier = widget.fontScaleMultiplier;
 
     final meta = widget.observation.presentation;
 
@@ -73,6 +91,8 @@ class _CompositionRendererState extends State<CompositionRenderer> {
       availableWidth: availableWidth,
       availableHeight: _availableHeight,
       rendererType: RendererType.home,
+      textScaler: textScaler,
+      fontScaleMultiplier: widget.fontScaleMultiplier,
     );
   }
 
@@ -110,17 +130,46 @@ class _CompositionRendererState extends State<CompositionRenderer> {
     return null;
   }
 
+  Widget _buildObservationText(
+    ResolvedComposition resolved,
+    TextStyle textStyle,
+  ) {
+    if (!widget.typewriterEnabled) {
+      if (widget.readingDone?.value == false) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onComplete();
+        });
+      }
+      return HandwrittenText(
+        text: widget.observation.content,
+        seed: widget.seed,
+        style: textStyle,
+        textAlign: resolved.alignment,
+      );
+    }
+    return TypewriterHandwrittenText(
+      text: widget.observation.content,
+      seed: widget.seed,
+      onComplete: widget.onComplete,
+      style: textStyle,
+      textAlign: resolved.alignment,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
+    final textScaler = MediaQuery.textScalerOf(context);
 
     return Expanded(
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (_resolved == null ||
               _availableHeight != constraints.maxHeight ||
-              _availableWidth != constraints.maxWidth) {
-            _resolved = _resolve(constraints);
+              _availableWidth != constraints.maxWidth ||
+              _textScaler != textScaler ||
+              _fontScaleMultiplier != widget.fontScaleMultiplier) {
+            _resolved = _resolve(constraints, textScaler);
           }
 
           final resolved = _resolved!;
@@ -146,13 +195,7 @@ class _CompositionRendererState extends State<CompositionRenderer> {
                           resolved.alignment,
                         ),
                         children: [
-                          TypewriterHandwrittenText(
-                            text: widget.observation.content,
-                            seed: widget.seed,
-                            onComplete: widget.onComplete,
-                            style: textStyle,
-                            textAlign: resolved.alignment,
-                          ),
+                          _buildObservationText(resolved, textStyle),
                           if (tailDecoration != null) ...[
                             SizedBox(height: resolved.tailGap),
                             tailDecoration,
@@ -180,13 +223,7 @@ class _CompositionRendererState extends State<CompositionRenderer> {
                                 _availableHeight *
                                 0.3,
                           ),
-                          TypewriterHandwrittenText(
-                            text: widget.observation.content,
-                            seed: widget.seed,
-                            onComplete: widget.onComplete,
-                            style: textStyle,
-                            textAlign: resolved.alignment,
-                          ),
+                          _buildObservationText(resolved, textStyle),
                           if (tailDecoration != null) ...[
                             SizedBox(height: resolved.tailGap),
                             tailDecoration,

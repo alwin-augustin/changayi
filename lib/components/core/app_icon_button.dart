@@ -123,33 +123,40 @@ class _AppIconButtonState extends State<AppIconButton> {
       behavior: HitTestBehavior.opaque,
       // Press scale is a tactile direct-manipulation exemption to the
       // fade-over-scale rule — a fingertip pressing ink into paper.
-      child: AnimatedScale(
-        scale: _isPressed ? 0.95 : 1.0,
-        duration: context.motion(AppMotion.quick),
-        curve: AppMotion.linear,
-        child: AnimatedContainer(
-          duration: context.motion(AppMotion.normal),
-          curve: AppMotion.standard,
-          width: dimension,
-          height: dimension,
-          decoration: BoxDecoration(
-            color: bg,
-            border: border,
-            shape: BoxShape.circle,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44.0, minHeight: 44.0),
+        child: Center(
+          widthFactor: 1.0,
+          heightFactor: 1.0,
+          child: AnimatedScale(
+            scale: _isPressed ? 0.95 : 1.0,
+            duration: context.motion(AppMotion.quick),
+            curve: AppMotion.linear,
+            child: AnimatedContainer(
+              duration: context.motion(AppMotion.normal),
+              curve: AppMotion.standard,
+              width: dimension,
+              height: dimension,
+              decoration: BoxDecoration(
+                color: bg,
+                border: border,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              // Hand glyphs get a gentler wobble than their default: at button
+              // sizes the full roughness turns open strokes into scribble.
+              child: widget.handIcon != null
+                  ? AppHandIcon(
+                      widget.handIcon!,
+                      size: iconSize,
+                      color: fg,
+                      strokeWidth: 1.75,
+                      rough: 1.1,
+                      seed: 57,
+                    )
+                  : AppIcon(widget.icon!, size: iconSize, color: fg, fill: fillIcon),
+            ),
           ),
-          alignment: Alignment.center,
-          // Hand glyphs get a gentler wobble than their default: at button
-          // sizes the full roughness turns open strokes into scribble.
-          child: widget.handIcon != null
-              ? AppHandIcon(
-                  widget.handIcon!,
-                  size: iconSize,
-                  color: fg,
-                  strokeWidth: 1.75,
-                  rough: 1.1,
-                  seed: 57,
-                )
-              : AppIcon(widget.icon!, size: iconSize, color: fg, fill: fillIcon),
         ),
       ),
     );

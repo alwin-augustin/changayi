@@ -15,8 +15,7 @@
         android:fontFamily="@font/chilanka"
         android:text="ചങ്ങായി"
         android:textColor="@color/widget_text_secondary"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:textSize="13sp" />
 
     <!-- Observation Body with Chilanka font and full observation display -->
     <TextView

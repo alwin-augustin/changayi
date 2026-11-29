@@ -82,19 +82,22 @@ class NotificationService {
     return false;
   }
 
-  Future<void> scheduleDaily9AM({
+  /// Schedules the daily reminder at [hour]:00 local time (clamped 0..23).
+  Future<void> scheduleDailyAt({
+    required int hour,
     required String title,
     required String body,
   }) async {
     if (!isSupportedPlatform || !_initialized) return;
     const notificationId = 1;
+    final safeHour = hour.clamp(0, 23);
 
     try {
       await _plugin.zonedSchedule(
         id: notificationId,
         title: title,
         body: body,
-        scheduledDate: _nextInstanceOf9AM(),
+        scheduledDate: _nextInstanceOfHour(safeHour),
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'daily_quote_channel_id',
@@ -115,15 +118,31 @@ class NotificationService {
     }
   }
 
-  @Deprecated('Use scheduleDaily9AM instead')
+  Future<void> cancelDailyReminder() async {
+    if (!isSupportedPlatform || !_initialized) return;
+    try {
+      await _plugin.cancel(id: 1);
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('Failed to cancel daily notification: $e\n$st');
+      }
+    }
+  }
+
+  Future<void> scheduleDaily9AM({
+    required String title,
+    required String body,
+  }) => scheduleDailyAt(hour: 9, title: title, body: body);
+
+  @Deprecated('Use scheduleDailyAt(hour: 7, ...) instead')
   Future<void> scheduleDaily7AM({
     required String title,
     required String body,
-  }) => scheduleDaily9AM(title: title, body: body);
+  }) => scheduleDailyAt(hour: 7, title: title, body: body);
 
-  tz.TZDateTime _nextInstanceOf9AM() {
+  tz.TZDateTime _nextInstanceOfHour(int hour) {
     final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, 9);
+    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour);
     if (!scheduled.isAfter(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }

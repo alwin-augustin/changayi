@@ -107,7 +107,9 @@ class _MonthCell extends StatelessWidget {
                 style: AppTypography.hand(
                   fontSize: 15.0,
                   height: 1.3,
-                ).copyWith(color: selected ? theme.accent : theme.textMuted),
+                ).copyWith(
+                  color: selected ? theme.accentInk : theme.textSecondary,
+                ),
               ),
               // Selected month carries the house underline mark, nothing more.
               AnimatedContainer(

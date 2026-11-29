@@ -22,7 +22,9 @@ import 'screens/kallukal_screen.dart';
 import 'screens/notes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'state/app_state.dart';
+import 'state/reading_prefs.dart';
 import 'repositories/app_repository.dart';
+import 'components/motion/margin_note.dart';
 import 'components/patterns/notification_prime_sheet.dart';
 import 'data/content_sync.dart';
 import 'data/database.dart';
@@ -83,9 +85,12 @@ Future<void> main() async {
     analytics: analytics,
   );
   await themeController.load();
+  final readingPrefs = ReadingPrefsController(store: database.preferencesDao);
+  await readingPrefs.load();
   runApp(AppApp(
     database: database,
     themeController: themeController,
+    readingPrefs: readingPrefs,
     analytics: analytics,
     firebaseAnalytics: firebaseAnalytics,
   ));
@@ -94,6 +99,7 @@ Future<void> main() async {
 class AppApp extends StatefulWidget {
   final AppDatabase database;
   final ThemeController themeController;
+  final ReadingPrefsController? readingPrefs;
   final AnalyticsService analytics;
 
   /// Non-null only when Firebase initialised; drives the route observer.
@@ -103,6 +109,7 @@ class AppApp extends StatefulWidget {
     super.key,
     required this.database,
     required this.themeController,
+    this.readingPrefs,
     this.analytics = const NoOpAnalyticsService(),
     this.firebaseAnalytics,
   });
@@ -137,6 +144,7 @@ class _AppAppState extends State<AppApp> {
   @override
   void dispose() {
     widget.themeController.dispose();
+    widget.readingPrefs?.dispose();
     _appStateController.dispose();
     _syncService.close();
     widget.database.close();
@@ -170,6 +178,7 @@ class _AppAppState extends State<AppApp> {
             ],
             home: MainScreen(
               themeController: widget.themeController,
+              readingPrefs: widget.readingPrefs,
               notificationPrimer: _notificationPrimer,
               analytics: widget.analytics,
             ),
@@ -207,6 +216,7 @@ class _AppAppState extends State<AppApp> {
 
 class MainScreen extends StatefulWidget {
   final ThemeController themeController;
+  final ReadingPrefsController? readingPrefs;
 
   /// When null (tests), the notification flow is skipped entirely.
   final NotificationPrimer? notificationPrimer;
@@ -216,6 +226,7 @@ class MainScreen extends StatefulWidget {
   const MainScreen({
     super.key,
     required this.themeController,
+    this.readingPrefs,
     this.notificationPrimer,
     this.analytics = const NoOpAnalyticsService(),
   });
@@ -275,6 +286,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         // Barrier dismiss (null) records nothing — offer again next launch.
         if (wants == true) {
           await primer.accept();
+          await widget.readingPrefs?.setReminder(enabled: true, hour: 7);
           await _requestAndSchedule();
         } else if (wants == false) {
           await primer.decline();
@@ -282,16 +294,67 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _requestAndSchedule() async {
+  String _notificationPreviewBody(AppLocalizations l) {
+    final content = AppStateProvider.read(context).currentObservation?.content;
+    if (content == null) return l.notificationBody;
+    for (final raw in content.split('\n')) {
+      final line = raw.trim();
+      if (line.isEmpty || line == 'ചങ്ങായി,') continue;
+      return line;
+    }
+    return l.notificationBody;
+  }
+
+  Future<void> _requestAndSchedule({int? explicitHour}) async {
+    if (!mounted) return;
+    final prefs = widget.readingPrefs;
+    if (explicitHour == null && prefs != null && !prefs.reminderEnabled) {
+      // Honor explicit opt-out in Settings if user switched reminder off.
+      final hour = prefs.reminderHour;
+      if (hour != 7) return;
+      // If reminderEnabled is still false only because initial load predated it,
+      // enable at 7 AM once accepted.
+      await prefs.setReminder(enabled: true, hour: 7);
+    }
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
     final svc = NotificationService();
     final granted = await svc.requestPermissions();
     widget.analytics.notificationPermission(granted: granted);
     if (!granted) return;
-    await svc.scheduleDaily9AM(
+    await svc.scheduleDailyAt(
+      hour: explicitHour ?? prefs?.reminderHour ?? 7,
       title: l.notificationTitle,
-      body: l.notificationBody,
+      body: _notificationPreviewBody(l),
+    );
+  }
+
+  Future<void> _onReminderHourChanged(int? hour) async {
+    final prefs = widget.readingPrefs;
+    if (prefs == null) return;
+    final svc = NotificationService();
+    if (hour == null) {
+      await prefs.setReminder(enabled: false);
+      await svc.cancelDailyReminder();
+      return;
+    }
+    if (!mounted) return;
+    final l = AppLocalizations.of(context)!;
+    final granted = await svc.requestPermissions();
+    widget.analytics.notificationPermission(granted: granted);
+    if (!granted) {
+      if (mounted) {
+        showMarginNote(context, text: l.notifPermissionDeniedNote);
+      }
+      return;
+    }
+    await widget.notificationPrimer?.accept();
+    await prefs.setReminder(enabled: true, hour: hour);
+    if (!mounted) return;
+    await svc.scheduleDailyAt(
+      hour: hour,
+      title: l.notificationTitle,
+      body: _notificationPreviewBody(l),
     );
   }
 
@@ -331,29 +394,45 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
 
-    final tabs = <Widget>[
-      TodayScreen(onSettings: _goToSettings, analytics: widget.analytics),
-      const KallukalScreen(),
-      const NotesScreen(),
-      SettingsScreen(
-        themeMode: widget.themeController.themeMode,
-        onThemeChanged: widget.themeController.setThemeMode,
-      ),
-    ];
+    final prefs = widget.readingPrefs;
+    Widget buildBody() {
+      final tabs = <Widget>[
+        TodayScreen(
+          onSettings: _goToSettings,
+          analytics: widget.analytics,
+          readingPrefs: prefs,
+        ),
+        const KallukalScreen(),
+        const NotesScreen(),
+        SettingsScreen(
+          themeMode: widget.themeController.themeMode,
+          onThemeChanged: widget.themeController.setThemeMode,
+          readingPrefs: prefs,
+          onReminderHourChanged: _onReminderHourChanged,
+        ),
+      ];
 
-    // Turn — switching tabs slides one sheet of paper over another (10dp,
-    // fade), reversing direction when moving back through the tabs. Only
-    // the active screen is mounted; an unsaved, in-progress note draft is
-    // not expected to survive leaving the tab.
-    final body = PageTransitionSwitcher(
-      duration: context.motion(AppMotion.reading),
-      reverse: _tabTurnedBack,
-      transitionBuilder: paperPageTurn,
-      child: KeyedSubtree(
-        key: ValueKey<int>(_tabIndex),
-        child: tabs[_tabIndex],
-      ),
-    );
+      // Turn — switching tabs slides one sheet of paper over another (10dp,
+      // fade), reversing direction when moving back through the tabs. Only
+      // the active screen is mounted; an unsaved, in-progress note draft is
+      // not expected to survive leaving the tab.
+      return PageTransitionSwitcher(
+        duration: context.motion(AppMotion.reading),
+        reverse: _tabTurnedBack,
+        transitionBuilder: paperPageTurn,
+        child: KeyedSubtree(
+          key: ValueKey<int>(_tabIndex),
+          child: tabs[_tabIndex],
+        ),
+      );
+    }
+
+    final body = prefs == null
+        ? buildBody()
+        : ListenableBuilder(
+            listenable: prefs,
+            builder: (context, _) => buildBody(),
+          );
 
     final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
     final navItems = [

@@ -72,6 +72,7 @@ class _FakeRepo implements AppRepository {
   @override
   Future<void> addNote(Note n) async {
     if (failNoteWrites) throw Exception('note write failed');
+    _notes.removeWhere((existing) => existing.id == n.id);
     _notes.insert(0, n);
   }
 
@@ -279,6 +280,51 @@ void main() {
 
     await c.removeSavedStone(todayStr);
     expect(c.stonesTimeIndex, isEmpty);
+    c.dispose();
+  });
+
+  test('updateNote modifies note and observation lookup links notes cleanly',
+      () async {
+    final repo = _FakeRepo([_obs('2026-07-18', content: 'ആദ്യ വരി')]);
+    final c = AppStateController(repository: repo);
+    await Future<void>.delayed(Duration.zero);
+
+    final created = DateTime(2026, 7, 18, 8);
+    final original = Note(
+      id: 'n-linked',
+      observationId: '2026-07-18',
+      content: 'ആദ്യ കുറിപ്പ്',
+      createdAt: created,
+      updatedAt: created,
+    );
+    await c.addNote(original);
+
+    expect(c.observationById('2026-07-18')?.content, 'ആദ്യ വരി');
+    expect(c.observationById('missing'), isNull);
+    expect(c.notesForObservation('2026-07-18').map((n) => n.id), ['n-linked']);
+
+    final edited = Note(
+      id: 'n-linked',
+      observationId: '2026-07-18',
+      content: 'പുതുക്കിയ കുറിപ്പ്',
+      createdAt: created,
+      updatedAt: created.add(const Duration(minutes: 5)),
+    );
+    await c.updateNote(edited);
+    expect(c.notes.single.content, 'പുതുക്കിയ കുറിപ്പ്');
+    expect(c.notes.single.observationId, '2026-07-18');
+
+    repo.failNoteWrites = true;
+    await c.updateNote(
+      Note(
+        id: 'n-linked',
+        observationId: '2026-07-18',
+        content: 'should roll back',
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+    expect(c.notes.single.content, 'പുതുക്കിയ കുറിപ്പ്');
     c.dispose();
   });
 

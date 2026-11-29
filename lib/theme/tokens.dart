@@ -404,8 +404,8 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     surfaceClay: Color(0xFFEDDFD0),
     text: Color(0xFF26221B),
     textSecondary: Color(0xFF5C554A),
-    textMuted: Color(0xFF8A8172),
-    textFaint: Color(0xFFB3AA98),
+    textMuted: Color(0xFF6A6256),
+    textFaint: Color(0xFF7B7366),
     textOnAccent: Color(0xFFFCF9F0),
     textOnInk: Color(0xFFF4EFE2),
     accent: AppColors.clay500,
@@ -432,8 +432,8 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     surfaceClay: Color(0xFFE8D2BE),
     text: Color(0xFF2B211C),
     textSecondary: Color(0xFF615147),
-    textMuted: Color(0xFF8D7A6E),
-    textFaint: Color(0xFFB39E90),
+    textMuted: Color(0xFF6C5A4F),
+    textFaint: Color(0xFF7E6A5E),
     textOnAccent: Color(0xFFFBF4EC),
     textOnInk: Color(0xFFF3E8DC),
     accent: Color(0xFFA85D3B), // deeper terracotta, so it stands off clay
@@ -460,8 +460,8 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     surfaceClay: Color(0xFFF3E4D8),
     text: Color(0xFF211E19),
     textSecondary: Color(0xFF57534B),
-    textMuted: Color(0xFF878273),
-    textFaint: Color(0xFFB4AFA0),
+    textMuted: Color(0xFF69645A),
+    textFaint: Color(0xFF7A7468),
     textOnAccent: Color(0xFFFCFAF4),
     textOnInk: Color(0xFFF6F1E7),
     accent: AppColors.clay500,
@@ -489,8 +489,8 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     surfaceClay: Color(0xFF453729),
     text: Color(0xFFF0EBE0),
     textSecondary: Color(0xFFC3BAAB),
-    textMuted: Color(0xFF9A9183),
-    textFaint: Color(0xFF7A7266),
+    textMuted: Color(0xFFAEA597),
+    textFaint: Color(0xFF938B7D),
     textOnAccent: Color(0xFF2B2723),
     textOnInk: Color(0xFF2B2723),
     accent: Color(0xFFD49A6E),
@@ -506,6 +506,12 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     scrim: Color(0x8C15120F),
     focusRing: Color(0x80D49A6E),
   );
+
+  /// Readable accent ink meeting WCAG AA (≥ 5:1) on both light and dark
+  /// materials: deeper burnt clay on Paper/Clay/Cotton, luminous clay on Charcoal.
+  Color get accentInk => bg.computeLuminance() < 0.5
+      ? accent
+      : (bg == clay.bg ? const Color(0xFF8E4C30) : AppColors.clay700);
 }
 
 extension AppThemeGetter on ThemeData {

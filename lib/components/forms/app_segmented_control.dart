@@ -19,9 +19,11 @@ class AppSegmentedControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
+    final textScale =
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
 
     return Container(
-      height: 48.0,
+      height: 48.0 * textScale,
       padding: const EdgeInsets.all(4.0),
       decoration: BoxDecoration(
         color: theme.surfaceQuiet,
@@ -31,7 +33,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final segmentWidth = constraints.maxWidth / segments.length;
-          final selectedIndex = segments.indexOf(value);
+          final rawIndex = segments.indexOf(value);
+          final selectedIndex = rawIndex < 0 ? 0 : rawIndex;
 
           return Stack(
             children: [
@@ -54,23 +57,37 @@ class AppSegmentedControl<T> extends StatelessWidget {
               Row(
                 children: segments.map((segment) {
                   final isSelected = segment == value;
+                  final label = labelBuilder(segment);
                   return Expanded(
-                    child: GestureDetector(
-                      onTap: () => onChanged(segment),
-                      behavior: HitTestBehavior.opaque,
-                      child: Center(
-                        child: AnimatedDefaultTextStyle(
-                          duration: context.motion(AppMotion.normal),
-                          curve: AppMotion.standard,
-                          style: AppTypography.label.copyWith(
-                            color: isSelected
-                                ? theme.text
-                                : theme.textSecondary,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                    child: Semantics(
+                      button: true,
+                      selected: isSelected,
+                      label: label,
+                      child: GestureDetector(
+                        onTap: () => onChanged(segment),
+                        behavior: HitTestBehavior.opaque,
+                        child: ExcludeSemantics(
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4.0,
+                              ),
+                              child: AnimatedDefaultTextStyle(
+                                duration: context.motion(AppMotion.normal),
+                                curve: AppMotion.standard,
+                                style: AppTypography.label.copyWith(
+                                  color: isSelected
+                                      ? theme.text
+                                      : theme.textSecondary,
+                                ),
+                                child: Text(
+                                  label,
+                                  softWrap: false,
+                                  overflow: TextOverflow.fade,
+                                ),
+                              ),
+                            ),
                           ),
-                          child: Text(labelBuilder(segment)),
                         ),
                       ),
                     ),

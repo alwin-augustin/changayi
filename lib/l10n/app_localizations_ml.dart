@@ -165,6 +165,15 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionSave => 'സൂക്ഷിക്കുക';
 
   @override
+  String get actionEdit => 'തിരുത്തുക';
+
+  @override
+  String get actionAddNote => 'കുറിപ്പ്';
+
+  @override
+  String get actionDelete => 'നീക്കം ചെയ്യുക';
+
+  @override
   String get actionUndo => 'തിരികെ കൊണ്ടുവരിക';
 
   @override
@@ -174,6 +183,21 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionBack => 'തിരികെ പോകുക';
 
   @override
+  String get firstStoneHint => 'ഇഷ്ടപ്പെട്ട വരി കല്ലായി സൂക്ഷിക്കാം.';
+
+  @override
+  String get noteSavedNote => 'കുറിപ്പ് സൂക്ഷിച്ചു.';
+
+  @override
+  String get noteUpdatedNote => 'കുറിപ്പ് പുതുക്കി.';
+
+  @override
+  String get linkedObservationLabel => 'വരിയോട് ചേർന്ന കുറിപ്പ്';
+
+  @override
+  String get stoneLinkedNotesLabel => 'ഇതിലെ കുറിപ്പുകൾ';
+
+  @override
   String get settingsTitle => 'ഞാൻ.';
 
   @override
@@ -181,6 +205,37 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get settingsThemeLabel => 'നിറവും വെളിച്ചവും';
+
+  @override
+  String get settingsReminderLabel => 'രാവിലെ ഓർമ്മപ്പെടുത്തൽ';
+
+  @override
+  String get reminderOff => 'വേണ്ട';
+
+  @override
+  String get reminderTime7 => '7:00';
+
+  @override
+  String get reminderTime8 => '8:00';
+
+  @override
+  String get reminderTime9 => '9:00';
+
+  @override
+  String get settingsTextSizeLabel => 'വായനാ വലുപ്പം';
+
+  @override
+  String get textSizeNormal => 'സാധാരണം';
+
+  @override
+  String get textSizeLarge => 'വലുത്';
+
+  @override
+  String get settingsTypewriterLabel => 'അക്ഷരങ്ങൾ പതുക്കെ തെളിയട്ടെ';
+
+  @override
+  String get notifPermissionDeniedNote =>
+      'ഫോൺ സെറ്റിംഗുകളിൽ നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക.';
 
   @override
   String get themePaper => 'കടലാസ്';

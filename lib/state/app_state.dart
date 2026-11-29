@@ -102,6 +102,19 @@ class AppStateController extends ChangeNotifier {
     return _observations[_resolveObservationIndex()];
   }
 
+  Observation? observationById(String id) {
+    for (final obs in _observations) {
+      if (obs.id == id) return obs;
+    }
+    return null;
+  }
+
+  List<Note> notesForObservation(String observationId) {
+    return _notes
+        .where((n) => n.observationId == observationId)
+        .toList(growable: false);
+  }
+
   bool get isCurrentSaved {
     final obs = currentObservation;
     if (obs == null) return false;
@@ -363,6 +376,27 @@ class AppStateController extends ChangeNotifier {
         _logWriteFailure('addNote', e, st);
         _notes.removeWhere((existing) => identical(existing, note));
         _publishNotes();
+      }
+    });
+  }
+
+  Future<void> updateNote(Note updated) async {
+    final index = _notes.indexWhere((note) => note.id == updated.id);
+    if (index == -1) return;
+    final previous = _notes[index];
+    _notes[index] = updated;
+    _publishNotes();
+
+    await _noteWrites.chain(() async {
+      try {
+        await _repository.addNote(updated);
+      } catch (e, st) {
+        _logWriteFailure('updateNote', e, st);
+        final currentIndex = _notes.indexWhere((note) => note.id == updated.id);
+        if (currentIndex != -1 && identical(_notes[currentIndex], updated)) {
+          _notes[currentIndex] = previous;
+          _publishNotes();
+        }
       }
     });
   }

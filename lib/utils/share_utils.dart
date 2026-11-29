@@ -13,7 +13,8 @@ import 'package:share_plus/share_plus.dart';
 /// No link: the site is on a long temporary domain, so nothing points at it
 /// from a shared card yet. When a short domain lands, adding it is one line
 /// here.
-String buildShareText(String observation) => '${observation.trim()}\n\n— ചങ്ങായി';
+String buildShareText(String observation) =>
+    '${observation.trim()}\n\n— ചങ്ങായി\nhttps://changayi.vercel.app';
 
 class ShareUtils {
   static File? _previousShareFile;

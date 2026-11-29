@@ -400,6 +400,24 @@ abstract class AppLocalizations {
   /// **'സൂക്ഷിക്കുക'**
   String get actionSave;
 
+  /// No description provided for @actionEdit.
+  ///
+  /// In ml, this message translates to:
+  /// **'തിരുത്തുക'**
+  String get actionEdit;
+
+  /// No description provided for @actionAddNote.
+  ///
+  /// In ml, this message translates to:
+  /// **'കുറിപ്പ്'**
+  String get actionAddNote;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In ml, this message translates to:
+  /// **'നീക്കം ചെയ്യുക'**
+  String get actionDelete;
+
   /// No description provided for @actionUndo.
   ///
   /// In ml, this message translates to:
@@ -418,6 +436,36 @@ abstract class AppLocalizations {
   /// **'തിരികെ പോകുക'**
   String get actionBack;
 
+  /// No description provided for @firstStoneHint.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇഷ്ടപ്പെട്ട വരി കല്ലായി സൂക്ഷിക്കാം.'**
+  String get firstStoneHint;
+
+  /// No description provided for @noteSavedNote.
+  ///
+  /// In ml, this message translates to:
+  /// **'കുറിപ്പ് സൂക്ഷിച്ചു.'**
+  String get noteSavedNote;
+
+  /// No description provided for @noteUpdatedNote.
+  ///
+  /// In ml, this message translates to:
+  /// **'കുറിപ്പ് പുതുക്കി.'**
+  String get noteUpdatedNote;
+
+  /// No description provided for @linkedObservationLabel.
+  ///
+  /// In ml, this message translates to:
+  /// **'വരിയോട് ചേർന്ന കുറിപ്പ്'**
+  String get linkedObservationLabel;
+
+  /// No description provided for @stoneLinkedNotesLabel.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഇതിലെ കുറിപ്പുകൾ'**
+  String get stoneLinkedNotesLabel;
+
   /// No description provided for @settingsTitle.
   ///
   /// In ml, this message translates to:
@@ -435,6 +483,66 @@ abstract class AppLocalizations {
   /// In ml, this message translates to:
   /// **'നിറവും വെളിച്ചവും'**
   String get settingsThemeLabel;
+
+  /// No description provided for @settingsReminderLabel.
+  ///
+  /// In ml, this message translates to:
+  /// **'രാവിലെ ഓർമ്മപ്പെടുത്തൽ'**
+  String get settingsReminderLabel;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In ml, this message translates to:
+  /// **'വേണ്ട'**
+  String get reminderOff;
+
+  /// No description provided for @reminderTime7.
+  ///
+  /// In ml, this message translates to:
+  /// **'7:00'**
+  String get reminderTime7;
+
+  /// No description provided for @reminderTime8.
+  ///
+  /// In ml, this message translates to:
+  /// **'8:00'**
+  String get reminderTime8;
+
+  /// No description provided for @reminderTime9.
+  ///
+  /// In ml, this message translates to:
+  /// **'9:00'**
+  String get reminderTime9;
+
+  /// No description provided for @settingsTextSizeLabel.
+  ///
+  /// In ml, this message translates to:
+  /// **'വായനാ വലുപ്പം'**
+  String get settingsTextSizeLabel;
+
+  /// No description provided for @textSizeNormal.
+  ///
+  /// In ml, this message translates to:
+  /// **'സാധാരണം'**
+  String get textSizeNormal;
+
+  /// No description provided for @textSizeLarge.
+  ///
+  /// In ml, this message translates to:
+  /// **'വലുത്'**
+  String get textSizeLarge;
+
+  /// No description provided for @settingsTypewriterLabel.
+  ///
+  /// In ml, this message translates to:
+  /// **'അക്ഷരങ്ങൾ പതുക്കെ തെളിയട്ടെ'**
+  String get settingsTypewriterLabel;
+
+  /// No description provided for @notifPermissionDeniedNote.
+  ///
+  /// In ml, this message translates to:
+  /// **'ഫോൺ സെറ്റിംഗുകളിൽ നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക.'**
+  String get notifPermissionDeniedNote;
 
   /// No description provided for @themePaper.
   ///
