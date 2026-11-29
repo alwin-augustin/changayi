@@ -1,0 +1,13 @@
+[en-IN]
+A calmer, sharper reading experience.
+• Clearer contrast and typography across all four paper surfaces.
+• Large text toggle, instant-reveal option, and custom morning reminder times.
+• Quick notes linked directly to today's line, plus editable notes and full cross-month history.
+• Horizontal 4:5 Share Sheet previews and accessibility refinements throughout.
+
+[ml-IN]
+കൂടുതൽ ശാന്തവും തെളിഞ്ഞതുമായ വായനാനുഭവം.
+• നാല് കടലാസ് പ്രതലങ്ങളിലും മികച്ച തെളിച്ചവും അക്ഷരവ്യക്തതയും.
+• വലിയ അക്ഷരങ്ങൾ, വാക്കുകൾ തെളിയുന്ന വേഗത, പ്രഭാത ഓർമ്മപ്പെടുത്തൽ സമയം എന്നിവ തിരഞ്ഞെടുക്കാം.
+• ഇന്നത്തെ വരിയോട് ചേർത്ത് കുറിപ്പുകളെഴുതാം, പഴയ കുറിപ്പുകൾ തിരുത്താം.
+• 4:5 ഷെയർ കാർഡ് പ്രിവ്യൂകളും മികച്ച ആക്‌സസിബിലിറ്റിയും.
