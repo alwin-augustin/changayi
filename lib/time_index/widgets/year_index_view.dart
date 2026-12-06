@@ -94,55 +94,66 @@ class _MonthCell extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$name $dayCount',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 6.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                name,
-                style: AppTypography.hand(
-                  fontSize: 15.0,
-                  height: 1.3,
-                ).copyWith(
-                  color: selected ? theme.accentInk : theme.textSecondary,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 6.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: AppTypography.hand(
+                    fontSize: 15.0,
+                    height: 1.3,
+                  ).copyWith(
+                    color: selected ? theme.accentInk : theme.textSecondary,
+                  ),
                 ),
-              ),
-              // Selected month carries the house underline mark, nothing more.
-              AnimatedContainer(
-                duration: context.motion(AppMotion.normal),
-                curve: AppMotion.standard,
-                height: 2.0,
-                width: selected ? 28.0 : 0.0,
-                margin: const EdgeInsets.only(top: 2.0),
-                decoration: BoxDecoration(
-                  color: theme.accentSoft,
-                  borderRadius: BorderRadius.circular(1.0),
+                // Selected month carries the house underline mark, nothing more.
+                AnimatedContainer(
+                  duration: context.motion(AppMotion.normal),
+                  curve: AppMotion.standard,
+                  height: 2.0,
+                  width: selected ? 28.0 : 0.0,
+                  margin: const EdgeInsets.only(top: 2.0),
+                  decoration: BoxDecoration(
+                    color: theme.accentSoft,
+                    borderRadius: BorderRadius.circular(1.0),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 7.0),
-              SizedBox(
-                width: 44.0,
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 3.5,
-                  runSpacing: 3.5,
-                  children: [
-                    // A capped cluster: enough dots to feel like history,
-                    // never enough to become analytics.
-                    for (int i = 0; i < math.min(dayCount, 9); i++)
-                      TimeIndexMarker(
-                        mode: mode,
-                        color: theme.textSecondary,
-                        size: 5.0,
-                      ),
-                  ],
+                const SizedBox(height: 7.0),
+                SizedBox(
+                  width: 44.0,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 3.5,
+                    runSpacing: 3.5,
+                    children: [
+                      // A capped cluster: enough dots to feel like history,
+                      // never enough to become analytics.
+                      for (int i = 0; i < math.min(dayCount, 9); i++)
+                        TimeIndexMarker(
+                          mode: mode,
+                          color: theme.textSecondary,
+                          size: 5.0,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

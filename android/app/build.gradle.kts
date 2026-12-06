@@ -39,6 +39,24 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "formFactor"
+
+    productFlavors {
+        create("mobile") {
+            dimension = "formFactor"
+            isDefault = true
+            versionCode = flutter.versionCode
+        }
+        create("wear") {
+            dimension = "formFactor"
+            // Wear OS 3.0+ floor (API 30) and a non-overlapping versionCode
+            // offset (+1,000,000) so phone/tablet and watch AABs share one Play
+            // Console listing without versionCode collisions.
+            minSdk = maxOf(flutter.minSdkVersion, 30)
+            versionCode = 1_000_000 + flutter.versionCode
+        }
+    }
+
     signingConfigs {
         if (keystoreProperties.isNotEmpty()) {
             create("release") {

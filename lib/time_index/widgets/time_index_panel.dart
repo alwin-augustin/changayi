@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/motion/motion_scope.dart';
 import '../../components/motion/reveal.dart';
+import '../../theme/layout_tokens.dart';
 import '../../theme/tokens.dart';
 import '../time_index_mode.dart';
 import '../time_index_model.dart';
@@ -90,57 +91,65 @@ class _TimeIndexPanelState extends State<TimeIndexPanel> {
         duration: context.motion(AppMotion.reading),
         curve: AppMotion.standard,
         alignment: Alignment.topCenter,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 4.0, bottom: AppSpacing.stack),
-          child: Column(
-            children: [
-              // Hairline rules echo the page's divider language — the index
-              // sits between two pencil lines, not inside a card.
-              Container(height: 1.0, color: theme.hairline),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: AppSpacing.s5),
-                child: Reveal(
-                  duration: AppMotion.reading,
-                  child: AnimatedSwitcher(
-                    duration: context.motion(AppMotion.normal),
-                    switchInCurve: AppMotion.standard,
-                    switchOutCurve: AppMotion.standard,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.02),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppLayout.centeredPageMaxWidth,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4.0, bottom: AppSpacing.stack),
+              child: Column(
+                children: [
+                  // Hairline rules echo the page's divider language — the index
+                  // sits between two pencil lines, not inside a card.
+                  Container(height: 1.0, color: theme.hairline),
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: AppSpacing.s5),
+                    child: Reveal(
+                      duration: AppMotion.reading,
+                      child: AnimatedSwitcher(
+                        duration: context.motion(AppMotion.normal),
+                        switchInCurve: AppMotion.standard,
+                        switchOutCurve: AppMotion.standard,
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.02),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        ),
+                        child: _stage == _Stage.yearIndex ||
+                                selectedMonthObj == null
+                            ? YearIndexView(
+                                key: const ValueKey('year-index'),
+                                years: widget.years,
+                                mode: widget.mode,
+                                selectedYear: _selectedYear ?? now.year,
+                                selectedMonth: _selectedMonth,
+                                onMonthSelected: _openMonth,
+                              )
+                            : DayTrailView(
+                                key: ValueKey(
+                                    'month-trail-$_selectedYear-$_selectedMonth'),
+                                year: selectedYearObj!,
+                                month: selectedMonthObj,
+                                mode: widget.mode,
+                                previewFor: widget.previewFor,
+                                onDaySelected: widget.onDaySelected,
+                                onBack: _collapseOneLevel,
+                                today: now,
+                              ),
                       ),
                     ),
-                    child: _stage == _Stage.yearIndex || selectedMonthObj == null
-                        ? YearIndexView(
-                            key: const ValueKey('year-index'),
-                            years: widget.years,
-                            mode: widget.mode,
-                            selectedYear: _selectedYear ?? now.year,
-                            selectedMonth: _selectedMonth,
-                            onMonthSelected: _openMonth,
-                          )
-                        : DayTrailView(
-                            key: ValueKey(
-                                'month-trail-$_selectedYear-$_selectedMonth'),
-                            year: selectedYearObj!,
-                            month: selectedMonthObj,
-                            mode: widget.mode,
-                            previewFor: widget.previewFor,
-                            onDaySelected: widget.onDaySelected,
-                            onBack: _collapseOneLevel,
-                            today: now,
-                          ),
                   ),
-                ),
+                  Container(height: 1.0, color: theme.hairline),
+                ],
               ),
-              Container(height: 1.0, color: theme.hairline),
-            ],
+            ),
           ),
         ),
       ),

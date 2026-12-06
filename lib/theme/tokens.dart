@@ -419,7 +419,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     inkFill: Color(0xFF26221B),
     inkFillHover: Color(0xFF4A443A),
     scrim: Color(0x5226221B), // ink at 32%
-    focusRing: Color(0x73C07A4B),
+    focusRing: AppColors.clay700,
   );
 
   /// Clay (കളിമണ്ണ്) — unfired earthenware, sun-dried. Warm rose-earth
@@ -432,7 +432,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     surfaceClay: Color(0xFFE8D2BE),
     text: Color(0xFF2B211C),
     textSecondary: Color(0xFF615147),
-    textMuted: Color(0xFF6C5A4F),
+    textMuted: Color(0xFF635247),
     textFaint: Color(0xFF7E6A5E),
     textOnAccent: Color(0xFFFBF4EC),
     textOnInk: Color(0xFFF3E8DC),
@@ -447,7 +447,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     inkFill: Color(0xFF2B211C),
     inkFillHover: Color(0xFF52453D),
     scrim: Color(0x522B211C),
-    focusRing: Color(0x73A85D3B),
+    focusRing: Color(0xFF8E4C30),
   );
 
   /// Cotton (പരുത്തി) — fresh khadi cloth, unbleached but bright. The
@@ -475,7 +475,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     inkFill: Color(0xFF211E19),
     inkFillHover: Color(0xFF45413A),
     scrim: Color(0x52211E19),
-    focusRing: Color(0x73C07A4B),
+    focusRing: AppColors.clay700,
   );
 
   /// Charcoal (കരി) — a sheet shaded over with a charcoal stick: warm
@@ -504,7 +504,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     inkFill: Color(0xFFF0EBE0),
     inkFillHover: Color(0xFFD9D2C4),
     scrim: Color(0x8C15120F),
-    focusRing: Color(0x80D49A6E),
+    focusRing: Color(0xFFD49A6E),
   );
 
   /// Readable accent ink meeting WCAG AA (≥ 5:1) on both light and dark

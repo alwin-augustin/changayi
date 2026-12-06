@@ -32,6 +32,8 @@ class SurfaceTextureOverlay extends StatelessWidget {
       child: IgnorePointer(
         child: RepaintBoundary(
           child: CustomPaint(
+            isComplex: true,
+            willChange: false,
             painter: _SurfaceTexturePainter(
               mode: mode,
               ink: ink,

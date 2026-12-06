@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="widget_padding">24dp</dimen>
+    <dimen name="widget_title_size">15sp</dimen>
+    <dimen name="widget_body_size">18sp</dimen>
+    <dimen name="widget_body_margin_top">12dp</dimen>
+</resources>

@@ -102,6 +102,13 @@ class AppStateController extends ChangeNotifier {
     return _observations[_resolveObservationIndex()];
   }
 
+  /// Resolves the observation for any calendar [date] using the exact same
+  /// publish-date lookup and deterministic rotation fallback as today's view.
+  Observation? observationForDate(DateTime date) {
+    if (_observations.isEmpty) return null;
+    return _observations[_resolveObservationIndexForDate(date)];
+  }
+
   Observation? observationById(String id) {
     for (final obs in _observations) {
       if (obs.id == id) return obs;
@@ -155,19 +162,23 @@ class AppStateController extends ChangeNotifier {
       return _cachedObsIndex!;
     }
 
-    int index = _observations.indexWhere((obs) => obs.publishDate == today);
-    if (index == -1) {
-      // Deterministic rotation when today is outside the bundled range.
-      final firstDate = DateTime.parse(_observations.first.publishDate);
-      final daysSinceEpoch =
-          DateTime(now.year, now.month, now.day).difference(firstDate).inDays;
-      final len = _observations.length;
-      index = ((daysSinceEpoch % len) + len) % len;
-    }
-
+    final index = _resolveObservationIndexForDate(now);
     _cachedObsIndex = index;
     _cachedObsDate = today;
     return index;
+  }
+
+  int _resolveObservationIndexForDate(DateTime date) {
+    final key = Observation.formatDate(date);
+    final index = _observations.indexWhere((obs) => obs.publishDate == key);
+    if (index != -1) return index;
+
+    // Deterministic rotation when [date] is outside the bundled range.
+    final firstDate = DateTime.parse(_observations.first.publishDate);
+    final daysSinceEpoch =
+        DateTime(date.year, date.month, date.day).difference(firstDate).inDays;
+    final len = _observations.length;
+    return ((daysSinceEpoch % len) + len) % len;
   }
 
   Future<void> _init() async {

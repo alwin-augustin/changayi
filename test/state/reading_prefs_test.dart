@@ -27,11 +27,13 @@ void main() {
     expect(ctrl.reminderHour, 7);
     expect(ctrl.reminderEnabled, isFalse);
     expect(ctrl.firstStoneHintSeen, isFalse);
+    expect(ctrl.watchThemeChosen, isFalse);
 
     await ctrl.setLargeText(true);
     await ctrl.setTypewriterEnabled(false);
     await ctrl.setReminder(enabled: true, hour: 8);
     await ctrl.markFirstStoneHintSeen();
+    await ctrl.markWatchThemeChosen();
     ctrl.dispose();
 
     final reloaded = ReadingPrefsController(store: store);
@@ -42,6 +44,7 @@ void main() {
     expect(reloaded.reminderEnabled, isTrue);
     expect(reloaded.reminderHour, 8);
     expect(reloaded.firstStoneHintSeen, isTrue);
+    expect(reloaded.watchThemeChosen, isTrue);
 
     await reloaded.setReminder(enabled: false);
     expect(reloaded.reminderEnabled, isFalse);

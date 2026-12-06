@@ -31,16 +31,13 @@ class TimeTrailButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: isOpen ? closeLabel : openLabel,
-      child: AppIconButton(
-        key: ValueKey(isOpen ? 'trail-close' : 'trail-open'),
-        handIcon: isOpen ? AppHandIconData.x : AppHandIconData.trail,
-        size: large ? AppIconButtonSize.lg : AppIconButtonSize.md,
-        variant: AppIconButtonVariant.ghost,
-        onPressed: onPressed,
-      ),
+    return AppIconButton(
+      key: ValueKey(isOpen ? 'trail-close' : 'trail-open'),
+      handIcon: isOpen ? AppHandIconData.x : AppHandIconData.trail,
+      size: large ? AppIconButtonSize.lg : AppIconButtonSize.md,
+      variant: AppIconButtonVariant.ghost,
+      semanticLabel: isOpen ? closeLabel : openLabel,
+      onPressed: onPressed,
     );
   }
 }

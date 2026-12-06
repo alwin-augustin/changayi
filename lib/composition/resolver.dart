@@ -124,16 +124,17 @@ double _measureText({
   required double maxWidth,
   TextScaler textScaler = TextScaler.noScaling,
 }) {
-  // HandwrittenText nudges line-height (+0.03) and letter-spacing (+0.3) per
-  // seed; measure at the wobble ceiling so the fit check never underestimates.
+  // AppTypography.hand nudges line-height (±0.03) and letter-spacing (±0.25)
+  // daily, and HandwrittenText adds another per-seed nudge (±0.03, ±0.3);
+  // measure at the combined ceiling so non-scrolling fit checks never clip.
   final tp = TextPainter(
     text: TextSpan(
       text: text,
       style: TextStyle(
         fontFamily: 'Chilanka',
         fontSize: fontSize,
-        height: lineHeight + 0.03,
-        letterSpacing: 0.3,
+        height: lineHeight + 0.06,
+        letterSpacing: 0.55,
       ),
     ),
     textDirection: TextDirection.ltr,

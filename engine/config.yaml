@@ -1,0 +1,68 @@
+version: "1.0.0"
+
+# Editorial Scoring Thresholds (0-2 on 6 dimensions, max 12)
+thresholds:
+  strong_candidate_min: 10
+  human_review_min: 8
+  rewrite_min: 6
+  mandatory_concrete_min: 1
+  mandatory_fresh_min: 1
+
+# Consensus classification rules
+consensus:
+  high_confidence_ratio: 0.8
+  human_review_ratio: 0.5
+  max_variance_for_consensus: 1.5
+
+# Topic limits per year (preventing overused tropes)
+topic_saturation_limits:
+  trees: 20
+  rain: 15
+  waiting: 20
+  tomorrow: 15
+  time: 25
+
+# Multi-Model Agent Assignments
+models:
+  # Generation stage providers (randomized / blended)
+  generation_providers:
+    - anthropic
+    - openai
+    - gemini
+    - sarvam
+
+  # Specialized Evaluator assignments
+  evaluation:
+    cliche:
+      primary: anthropic
+      fallback: gemini
+    malayalam:
+      primary: sarvam
+      fallback: anthropic
+    voice:
+      primary: anthropic
+      fallback: openai
+    freshness:
+      primary: openai
+      fallback: gemini
+    shareability:
+      primary: openai
+      fallback: anthropic
+    final_editor:
+      primary: anthropic
+      fallback: gemini
+
+  # Model tiering for cost control
+  tiers:
+    cheap:
+      openai: "gpt-4o-mini"
+      anthropic: "claude-3-5-haiku-latest"
+      gemini: "gemini-2.5-flash"
+    medium:
+      openai: "gpt-4o"
+      anthropic: "claude-3-5-sonnet-latest"
+      gemini: "gemini-2.5-flash"
+    expensive:
+      openai: "gpt-4o"
+      anthropic: "claude-3-7-sonnet-latest"
+      gemini: "gemini-2.5-pro"

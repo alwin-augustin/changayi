@@ -5,19 +5,63 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+/// Payload for one scheduled daily morning observation alert.
+class ScheduledDailyReminder {
+  final DateTime date;
+  final String title;
+  final String body;
+  final String payload;
+
+  const ScheduledDailyReminder({
+    required this.date,
+    required this.title,
+    required this.body,
+    required this.payload,
+  });
+}
+
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
+
+  static const int _legacyRecurringId = 1;
+  static const int _dailyBaseId = 100;
+  static const int maxUpcomingDays = 30;
+
+  static const NotificationDetails _dailyNotificationDetails =
+      NotificationDetails(
+    android: AndroidNotificationDetails(
+      'daily_quote_channel_id',
+      'Daily Quotes',
+      channelDescription: 'Daily notifications for Changayi app',
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
   Future<bool>? _permissionRequest;
+  void Function(String? payload)? _onTapHandler;
+  String? _pendingLaunchPayload;
 
   bool get isSupportedPlatform =>
       !kIsWeb && (Platform.isIOS || Platform.isAndroid);
+
+  /// Registers a tap callback and immediately replays any cold-start launch
+  /// payload captured during [init].
+  void setTapHandler(void Function(String? payload)? handler) {
+    _onTapHandler = handler;
+    final pending = _pendingLaunchPayload;
+    if (handler != null && pending != null) {
+      _pendingLaunchPayload = null;
+      handler(pending);
+    }
+  }
 
   Future<void> init() async {
     if (_initialized || !isSupportedPlatform) return;
@@ -44,6 +88,17 @@ class NotificationService {
       ),
       onDidReceiveNotificationResponse: _onDidReceive,
     );
+
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp ?? false) {
+        _pendingLaunchPayload = details?.notificationResponse?.payload;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Failed to inspect notification launch details: $e');
+      }
+    }
     _initialized = true;
   }
 
@@ -51,6 +106,7 @@ class NotificationService {
     if (kDebugMode) {
       debugPrint('Notification tapped: ${response.payload}');
     }
+    _onTapHandler?.call(response.payload);
   }
 
   /// Request OS permission. Safe to call multiple times; only fires once.
@@ -82,32 +138,74 @@ class NotificationService {
     return false;
   }
 
-  /// Schedules the daily reminder at [hour]:00 local time (clamped 0..23).
+  Future<void> _cancelScheduledDailyIds() async {
+    await _plugin.cancel(id: _legacyRecurringId);
+    for (int i = 0; i < maxUpcomingDays; i++) {
+      await _plugin.cancel(id: _dailyBaseId + i);
+    }
+  }
+
+  /// Schedules up to [maxUpcomingDays] individual morning notifications, each
+  /// carrying that day's own observation line instead of repeating stale copy.
+  Future<void> scheduleUpcomingDaily({
+    required int hour,
+    required List<ScheduledDailyReminder> items,
+  }) async {
+    if (!isSupportedPlatform || !_initialized) return;
+    final safeHour = hour.clamp(0, 23);
+    final now = tz.TZDateTime.now(tz.local);
+
+    try {
+      await _cancelScheduledDailyIds();
+      int slot = 0;
+      for (final item in items) {
+        if (slot >= maxUpcomingDays) break;
+        final scheduled = tz.TZDateTime(
+          tz.local,
+          item.date.year,
+          item.date.month,
+          item.date.day,
+          safeHour,
+        );
+        if (!scheduled.isAfter(now)) continue;
+
+        await _plugin.zonedSchedule(
+          id: _dailyBaseId + slot,
+          title: item.title,
+          body: item.body,
+          payload: item.payload,
+          scheduledDate: scheduled,
+          notificationDetails: _dailyNotificationDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+        slot++;
+      }
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('Failed to schedule upcoming notifications: $e\n$st');
+      }
+    }
+  }
+
+  /// Schedules a recurring daily fallback reminder at [hour]:00 local time.
   Future<void> scheduleDailyAt({
     required int hour,
     required String title,
     required String body,
+    String? payload,
   }) async {
     if (!isSupportedPlatform || !_initialized) return;
-    const notificationId = 1;
     final safeHour = hour.clamp(0, 23);
 
     try {
+      await _cancelScheduledDailyIds();
       await _plugin.zonedSchedule(
-        id: notificationId,
+        id: _legacyRecurringId,
         title: title,
         body: body,
+        payload: payload,
         scheduledDate: _nextInstanceOfHour(safeHour),
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'daily_quote_channel_id',
-            'Daily Quotes',
-            channelDescription: 'Daily notifications for Changayi app',
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-          iOS: DarwinNotificationDetails(),
-        ),
+        notificationDetails: _dailyNotificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
       );
@@ -121,7 +219,7 @@ class NotificationService {
   Future<void> cancelDailyReminder() async {
     if (!isSupportedPlatform || !_initialized) return;
     try {
-      await _plugin.cancel(id: 1);
+      await _cancelScheduledDailyIds();
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('Failed to cancel daily notification: $e\n$st');

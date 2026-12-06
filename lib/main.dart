@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:animations/animations.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:changayi/l10n/app_localizations.dart';
 import 'firebase_options.dart';
+import 'theme/layout_tokens.dart';
 import 'theme/theme_controller.dart';
 import 'theme/tokens.dart';
 import 'components/core/app_hand_icon.dart';
@@ -22,17 +25,20 @@ import 'screens/kallukal_screen.dart';
 import 'screens/notes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'state/app_state.dart';
+import 'state/note_draft.dart';
 import 'state/reading_prefs.dart';
 import 'repositories/app_repository.dart';
 import 'components/motion/margin_note.dart';
 import 'components/patterns/notification_prime_sheet.dart';
 import 'data/content_sync.dart';
 import 'data/database.dart';
+import 'models/observation.dart';
 import 'utils/analytics_service.dart';
 import 'utils/dev_seeder.dart';
 import 'utils/home_widget_service.dart';
 import 'utils/notification_primer.dart';
 import 'utils/notification_service.dart';
+import 'wrist/wrist_shell.dart';
 
 /// Set to true via --dart-define=APP_DEVICE_FRAME=true to wrap the app in
 /// a fake iPhone frame on web/desktop. Off by default so layouts stay native.
@@ -52,6 +58,7 @@ const String _kContentUrl =
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppLayout.detectWatchHardware();
   await NotificationService().init();
 
   // Firebase powers content sync + anonymous analytics. The bundled
@@ -243,6 +250,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   /// Anchors for the signature save-a-stone drift (see stone_drift.dart).
   final GlobalKey _stonesTabIconKey = GlobalKey();
   final ValueNotifier<bool> _stonesPulse = ValueNotifier<bool>(false);
+  final NoteDraftController _noteDraft = NoteDraftController();
+  AppStateController? _observedAppState;
+  bool _wasLoadingObservations = true;
 
   @override
   void initState() {
@@ -250,6 +260,17 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.analytics.appOpen();
     HomeWidgetService.checkAndTrackWidgetLaunch(widget.analytics);
+    NotificationService().setTapHandler(_handleNotificationTap);
+  }
+
+  void _handleNotificationTap(String? payload) {
+    final date = (payload != null && payload.isNotEmpty)
+        ? payload
+        : Observation.formatDate(DateTime.now());
+    widget.analytics.notifOpened(date: date);
+    if (mounted) {
+      AppStateProvider.read(context).refreshForCurrentDay();
+    }
   }
 
   @override
@@ -257,6 +278,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       widget.analytics.appOpen();
       AppStateProvider.read(context).refreshForCurrentDay();
+      if (_scheduledNotifications) {
+        unawaited(_rescheduleIfEnabled());
+      }
     }
   }
 
@@ -279,6 +303,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       case NotificationPrimeDecision.schedule:
         await _requestAndSchedule();
       case NotificationPrimeDecision.offer:
+        // Never overlay the phone modal sheet onto a watch surface.
+        if (AppLayout.isWatch(context)) return;
         // Let today's page land before asking for anything.
         await Future<void>.delayed(const Duration(seconds: 2));
         if (!mounted) return;
@@ -294,8 +320,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
   }
 
-  String _notificationPreviewBody(AppLocalizations l) {
-    final content = AppStateProvider.read(context).currentObservation?.content;
+  String _notificationPreviewBodyFor(
+    Observation? observation,
+    AppLocalizations l,
+  ) {
+    final content = observation?.content;
     if (content == null) return l.notificationBody;
     for (final raw in content.split('\n')) {
       final line = raw.trim();
@@ -303,6 +332,61 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       return line;
     }
     return l.notificationBody;
+  }
+
+  List<ScheduledDailyReminder> _buildUpcomingReminders(
+    AppStateController appState,
+    AppLocalizations l,
+  ) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final items = <ScheduledDailyReminder>[];
+    for (int i = 0; i < NotificationService.maxUpcomingDays; i++) {
+      final date = today.add(Duration(days: i));
+      final obs = appState.observationForDate(date);
+      if (obs == null) return const [];
+      items.add(
+        ScheduledDailyReminder(
+          date: date,
+          title: l.notificationTitle,
+          body: _notificationPreviewBodyFor(obs, l),
+          payload: Observation.formatDate(date),
+        ),
+      );
+    }
+    return items;
+  }
+
+  Future<void> _scheduleReminders(int hour) async {
+    if (!mounted) return;
+    final l = AppLocalizations.of(context)!;
+    final appState = AppStateProvider.read(context);
+    final svc = NotificationService();
+    final items = _buildUpcomingReminders(appState, l);
+    if (items.isNotEmpty) {
+      await svc.scheduleUpcomingDaily(hour: hour, items: items);
+      return;
+    }
+    // Observations are still loading; set a temporary fallback until
+    // _onAppStateChanged replaces it with resolved per-day messages.
+    final fallbackObs = appState.currentObservation;
+    await svc.scheduleDailyAt(
+      hour: hour,
+      title: l.notificationTitle,
+      body: _notificationPreviewBodyFor(fallbackObs, l),
+      payload: Observation.formatDate(DateTime.now()),
+    );
+  }
+
+  Future<void> _rescheduleIfEnabled() async {
+    if (!mounted) return;
+    final prefs = widget.readingPrefs;
+    if (prefs == null || !prefs.reminderEnabled) return;
+    final primer = widget.notificationPrimer;
+    if (primer != null && await primer.decide() != NotificationPrimeDecision.schedule) {
+      return;
+    }
+    await _scheduleReminders(prefs.reminderHour);
   }
 
   Future<void> _requestAndSchedule({int? explicitHour}) async {
@@ -317,16 +401,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       await prefs.setReminder(enabled: true, hour: 7);
     }
     if (!mounted) return;
-    final l = AppLocalizations.of(context)!;
     final svc = NotificationService();
     final granted = await svc.requestPermissions();
     widget.analytics.notificationPermission(granted: granted);
     if (!granted) return;
-    await svc.scheduleDailyAt(
-      hour: explicitHour ?? prefs?.reminderHour ?? 7,
-      title: l.notificationTitle,
-      body: _notificationPreviewBody(l),
-    );
+    await _scheduleReminders(explicitHour ?? prefs?.reminderHour ?? 7);
   }
 
   Future<void> _onReminderHourChanged(int? hour) async {
@@ -350,17 +429,30 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
     await widget.notificationPrimer?.accept();
     await prefs.setReminder(enabled: true, hour: hour);
-    if (!mounted) return;
-    await svc.scheduleDailyAt(
-      hour: hour,
-      title: l.notificationTitle,
-      body: _notificationPreviewBody(l),
-    );
+    await _scheduleReminders(hour);
+  }
+
+  void _onAppStateChanged() {
+    final state = _observedAppState;
+    if (state == null || state.isLoading) return;
+    if (_wasLoadingObservations) {
+      _wasLoadingObservations = false;
+      if (_scheduledNotifications) {
+        unawaited(_rescheduleIfEnabled());
+      }
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final appState = AppStateProvider.read(context);
+    if (!identical(_observedAppState, appState)) {
+      _observedAppState?.removeListener(_onAppStateChanged);
+      _observedAppState = appState;
+      _wasLoadingObservations = appState.isLoading;
+      appState.addListener(_onAppStateChanged);
+    }
     // Schedule once localizations are available; fire-and-forget is fine,
     // failures are logged inside NotificationService.
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureNotifications());
@@ -368,10 +460,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    NotificationService().setTapHandler(null);
+    _observedAppState?.removeListener(_onAppStateChanged);
     WidgetsBinding.instance.removeObserver(this);
     cancelStoneDriftPulse();
     HomeWidgetService.disposeWidgetClickListener();
     _stonesPulse.dispose();
+    _noteDraft.dispose();
     super.dispose();
   }
 
@@ -392,8 +487,19 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (AppLayout.isWatch(context)) {
+      return WristShell(
+        analytics: widget.analytics,
+        themeMode: widget.themeController.themeMode,
+        onThemeChanged: widget.themeController.setThemeMode,
+        readingPrefs: widget.readingPrefs,
+        onReminderHourChanged: _onReminderHourChanged,
+      );
+    }
+
     final l = AppLocalizations.of(context)!;
 
+    final isTablet = AppLayout.isRailShell(context);
     final prefs = widget.readingPrefs;
     Widget buildBody() {
       final tabs = <Widget>[
@@ -403,7 +509,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           readingPrefs: prefs,
         ),
         const KallukalScreen(),
-        const NotesScreen(),
+        NotesScreen(draftController: _noteDraft),
         SettingsScreen(
           themeMode: widget.themeController.themeMode,
           onThemeChanged: widget.themeController.setThemeMode,
@@ -413,13 +519,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ];
 
       // Turn — switching tabs slides one sheet of paper over another (10dp,
-      // fade), reversing direction when moving back through the tabs. Only
-      // the active screen is mounted; an unsaved, in-progress note draft is
-      // not expected to survive leaving the tab.
+      // fade), reversing direction when moving back through the tabs. On
+      // rail shells the turn matches the vertical rail axis.
       return PageTransitionSwitcher(
         duration: context.motion(AppMotion.reading),
         reverse: _tabTurnedBack,
-        transitionBuilder: paperPageTurn,
+        transitionBuilder: (child, primaryAnimation, secondaryAnimation) =>
+            paperPageTurn(
+          child,
+          primaryAnimation,
+          secondaryAnimation,
+          vertical: isTablet,
+        ),
         child: KeyedSubtree(
           key: ValueKey<int>(_tabIndex),
           child: tabs[_tabIndex],
@@ -433,8 +544,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             listenable: prefs,
             builder: (context, _) => buildBody(),
           );
-
-    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
     final navItems = [
       AppTabBarItem(label: l.tabToday, icon: AppHandIconData.sprout),
       AppTabBarItem(label: l.tabStones, icon: AppHandIconData.cairn),

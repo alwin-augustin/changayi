@@ -1,0 +1,76 @@
+version: "1.0.0"
+
+# Annual Saturation Ceilings
+saturation_limits:
+  trees: 20
+  rain: 15
+  waiting: 20
+  tomorrow: 15
+  time: 25
+
+# 22 Expanded Observation Domains
+domains:
+  - id: "human_habits"
+    name_en: "Human Habits & Quirks"
+    name_ml: "മനുഷ്യ സ്വഭാവങ്ങൾ"
+    keywords: ["ശീലം", "ഫോൺ", "കണ്ണാടി", "മറവി", "ചിരി"]
+    examples:
+      - "turning down the car music when getting lost"
+      - "checking the refrigerator twice with no expectation of new food"
+      - "saying 'I am coming' before actually standing up"
+
+  - id: "public_transport"
+    name_en: "Public Transport & Commute"
+    name_ml: "യാത്ര & ബസ്"
+    keywords: ["ബസ്", "ടിക്കറ്റ്", "സ്റ്റോപ്പ്", "സീറ്റ്", "ജനൽ"]
+    examples:
+      - "the lingering warmth on an old bus seat"
+      - "looking at other passengers' shoes in a crowded train"
+
+  - id: "food_and_tea"
+    name_en: "Food & Tea Rituals"
+    name_ml: "ഭക്ഷണം & ചായ"
+    keywords: ["ചായ", "ഗ്ലാസ്", "തണുക്കുക", "മധുരം", "രുചി"]
+    examples:
+      - "tea getting cold while deep in conversation"
+      - "remembering a friend's exact sugar preference"
+
+  - id: "sounds_and_acoustics"
+    name_en: "Sounds & Acoustics"
+    name_ml: "ശബ്ദങ്ങൾ"
+    keywords: ["ശബ്ദം", "ഗേറ്റ്", "ഫാൻ", "കാറ്റ്", "നിശബ്ദത"]
+    examples:
+      - "the distinct squeak of a familiar iron gate"
+      - "a ceiling fan spinning to a halt seconds after switching it off"
+
+  - id: "home_and_spaces"
+    name_en: "Home & Domestic Spaces"
+    name_ml: "വീടും മുറികളും"
+    keywords: ["ജനാല", "വാതിൽ", "കസേര", "താക്കോൽ", "വിളക്ക്"]
+    examples:
+      - "a door key becoming shiny and smooth after decades of turning"
+      - "afternoon shadows shifting across the living room wall"
+
+  - id: "waiting_and_delays"
+    name_en: "Waiting & Pauses"
+    name_ml: "കാത്തിരിപ്പ്"
+    keywords: ["കാത്തിരിപ്പ്", "ക്യൂ", "സമയം", "വൈകുക"]
+    examples:
+      - "checking the phone while waiting for water to boil"
+      - "waiting at a signal when nobody is crossing"
+
+  - id: "memory_and_objects"
+    name_en: "Memory & Old Objects"
+    name_ml: "ഓർമ്മയും പഴയ വസ്തുക്കളും"
+    keywords: ["ഫോട്ടോ", "പഴയ പുസ്തകം", "പെട്ടി", "മണം"]
+    examples:
+      - "the specific smell of old paper when opening a school notebook"
+      - "finding a bookmark placed at a page abandoned five years ago"
+
+  - id: "everyday_absurdities"
+    name_en: "Everyday Absurdities"
+    name_ml: "നിത്യജീവിതത്തിലെ കൗതുകങ്ങൾ"
+    keywords: ["ഘടികാരം", "കുട", "വഴി", "ചിന്ത"]
+    examples:
+      - "a clock having no opinion about Monday morning"
+      - "wondering if the umbrella enjoys the rain"

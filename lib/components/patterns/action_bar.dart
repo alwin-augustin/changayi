@@ -33,8 +33,11 @@ class ActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 10.0,
+      runSpacing: 6.0,
       children: [
         _Action(
           icon: AppHandIconData.bookmark,
@@ -42,17 +45,15 @@ class ActionBar extends StatelessWidget {
           label: isBookmarked ? l.actionSavedStone : l.actionSaveStone,
           active: isBookmarked,
           fill: isBookmarked,
+          toggleable: true,
           onTap: onBookmark,
         ),
-        if (onNote != null) ...[
-          const SizedBox(width: 10.0),
+        if (onNote != null)
           _Action(
             icon: AppHandIconData.book,
             label: l.actionAddNote,
             onTap: onNote!,
           ),
-        ],
-        const SizedBox(width: 10.0),
         _Action(
           icon: AppHandIconData.send,
           label: l.actionShareStone,
@@ -63,11 +64,12 @@ class ActionBar extends StatelessWidget {
   }
 }
 
-class _Action extends StatelessWidget {
+class _Action extends StatefulWidget {
   final AppHandIconData icon;
   final String label;
   final bool active;
   final bool fill;
+  final bool toggleable;
   final VoidCallback onTap;
   final GlobalKey? iconKey;
 
@@ -77,57 +79,90 @@ class _Action extends StatelessWidget {
     required this.onTap,
     this.active = false,
     this.fill = false,
+    this.toggleable = false,
     this.iconKey,
   });
 
   @override
+  State<_Action> createState() => _ActionState();
+}
+
+class _ActionState extends State<_Action> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
-    final color = active ? theme.accentInk : theme.text;
+    final color = (widget.active || _hovered) ? theme.accentInk : theme.text;
 
     Widget glyph = AppHandIcon(
-      icon,
+      widget.icon,
       size: 28.0,
       color: color,
-      fill: fill && active,
+      fill: widget.fill && widget.active,
       // The wobble seed is held constant across states — changing it would
       // redraw the glyph as a different hand-drawn shape, a visible pop.
       seed: 6,
     );
-    if (iconKey != null) {
-      glyph = KeyedSubtree(key: iconKey, child: glyph);
+    if (widget.iconKey != null) {
+      glyph = KeyedSubtree(key: widget.iconKey, child: glyph);
     }
 
     return Semantics(
       button: true,
-      selected: active,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 68.0, minHeight: 48.0),
-          child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
-            child: ExcludeSemantics(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  glyph,
-                  const SizedBox(height: 8.0),
-                  // Settle — the label quietly becomes the saved state.
-                  Settle<String>(
-                    value: label,
-                    alignment: Alignment.center,
-                    child: Text(
-                      label,
-                      style: AppTypography.caption.copyWith(
-                        color: active ? theme.accentInk : theme.textSecondary,
+      selected: widget.toggleable ? widget.active : null,
+      label: widget.label,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 68.0, minHeight: 48.0),
+            child: Container(
+              decoration: BoxDecoration(
+                color: _hovered
+                    ? theme.surfaceQuiet.withValues(alpha: 0.6)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: _focused
+                    ? Border.all(color: theme.focusRing, width: 2.0)
+                    : null,
+              ),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+              child: ExcludeSemantics(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    glyph,
+                    const SizedBox(height: 8.0),
+                    // Settle — the label quietly becomes the saved state.
+                    Settle<String>(
+                      value: widget.label,
+                      alignment: Alignment.center,
+                      child: Text(
+                        widget.label,
+                        style: AppTypography.caption.copyWith(
+                          color: widget.active
+                              ? theme.accentInk
+                              : theme.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

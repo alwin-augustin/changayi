@@ -1,0 +1,55 @@
+version: "1.0.0"
+
+# Deterministic Regex / Substring Checks
+deterministic_keywords:
+  # Motivation & Ambition
+  - "വിജയം"
+  - "വിജയിക്കുക"
+  - "ലക്ഷ്യം"
+  - "തോൽക്കരുത്"
+  - "മുന്നോട്ട് കുതിക്കുക"
+  - "സ്വപ്നം കാണുക"
+  - "സ്വപ്നങ്ങൾ നേടുക"
+  - "ശ്രമിച്ചുകൊണ്ടേയിരിക്കുക"
+  - "നിനക്ക് സാധിക്കും"
+  - "പോസിറ്റീവ്"
+  - "മോട്ടിവേഷൻ"
+  - "കഠിനാധ്വാനം"
+
+  # Advice & Preaching Imperatives
+  - "നമ്മൾ ചെയ്യണം"
+  - "നീ ചെയ്യണം"
+  - "മറക്കരുത്"
+  - "ഓർമ്മിക്കുക"
+  - "ശ്രദ്ധിക്കണം"
+  - "പഠിക്കണം"
+  - "നല്ല മനുഷ്യനാകണം"
+
+  # Generic Reassurance & Life Lessons
+  - "എല്ലാം ശരിയാകും"
+  - "വളർച്ചയ്ക്ക് സമയം വേണം"
+  - "ജീവിതം ഒരു യാത്രയാണ്"
+  - "എല്ലാം ഒരു കാരണത്തിനാണ്"
+  - "ജീവിതം അങ്ങനെയാണ്"
+  - "അതാണ് ജീവിതം"
+  - "അതുകൊണ്ട്"
+  - "അതിനാൽ"
+  - "മാറ്റം അനിവാര്യമാണ്"
+  - "ഓരോ നിമിഷവും അമൂല്യമാണ്"
+
+# High-Risk Semantic Metaphor Tropes
+semantic_cliche_metaphors:
+  - "നദിയും കടലും (Rivers finding the ocean)"
+  - "വിത്ത് മണ്ണിൽ കിടന്ന് മുളയ്ക്കുന്നത് (Seeds silently working)"
+  - "മരങ്ങൾ പഠിപ്പിക്കുന്ന ക്ഷമ (Trees teaching patience)"
+  - "സൂര്യൻ വീണ്ടും ഉദിക്കും (Sun rising after dark as forced hope)"
+  - "പൂമ്പാറ്റയും പുഴുവും (Butterflies emerging from cocoons)"
+  - "പർവ്വതങ്ങൾ കാണിക്കുന്ന കരുത്ത് (Mountains showing resilience)"
+
+# Line and Word Count Constraints
+constraints:
+  min_lines: 2
+  max_lines: 5
+  min_words: 8
+  max_words: 35
+  required_greeting: "ചങ്ങായി,"

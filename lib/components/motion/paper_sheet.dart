@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/layout_tokens.dart';
 import '../../theme/tokens.dart';
 import 'motion_scope.dart';
 
@@ -18,7 +19,7 @@ Future<T?> showPaperSheet<T>({
     barrierColor: scrim,
     transitionDuration: context.motion(AppMotion.page),
     pageBuilder: (dialogContext, _, _) {
-      final isTablet = MediaQuery.sizeOf(dialogContext).width >= 600.0;
+      final isTablet = AppLayout.isRailShell(dialogContext);
       return SafeArea(
         child: Align(
           alignment: isTablet ? Alignment.center : Alignment.bottomCenter,

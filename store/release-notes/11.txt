@@ -1,0 +1,11 @@
+[en-IN]
+Changayi is now crafted for Android phones, foldables, tablets, and Wear OS.
+• Standalone Wear OS watch reading with stanza paging, stones, settings, clock, and crown scrolling.
+• Two-pane Book Spread on wide screens, Desk-Margin notes, and two-column Share Studio.
+• Smarter 30-day morning reminders and tablet widget scaling.
+
+[ml-IN]
+ചങ്ങായി ഇപ്പോൾ ഫോൺ, ടാബ്‌ലെറ്റ്, ഫോൾഡബിൾ, Wear OS വാച്ചുകൾ എന്നിവയ്ക്കെല്ലാം അനുയോജ്യമാണ്.
+• വാച്ചുകൾക്കായി സ്റ്റാൻസ വായന, കല്ലുകൾ, ക്രമീകരണങ്ങൾ, സമയവും ക്രൗൺ സ്ക്രോളിംഗും.
+• വലിയ സ്ക്രീനുകളിൽ ബുക്ക് സ്‌പ്രെഡും അരികിലെ കുറിപ്പുകളും; ഷെയർ സ്റ്റുഡിയോയും മെച്ചപ്പെടുത്തി.
+• 30 ദിവസത്തെ പ്രഭാത ഓർമ്മപ്പെടുത്തലുകളും ടാബ്‌ലെറ്റ് വിഡ്ജറ്റും.

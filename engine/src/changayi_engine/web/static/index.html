@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ചങ്ങായി Content Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chilanka&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">ച</div>
+      <div class="brand-title">
+        <h1>ചങ്ങായി Content Studio</h1>
+        <p>Editorial Pipeline & Multi-Model Evaluation Engine</p>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-tab="studio-tab">⚡ Studio / Generate</button>
+      <button class="nav-btn" data-tab="review-tab">📝 Candidate Review <span id="review-count-badge" class="badge badge-pass">0</span></button>
+      <button class="nav-btn" data-tab="library-tab">📚 Published Library (<span id="lib-count-header">124</span>)</button>
+      <button class="nav-btn" data-tab="agents-tab">🤖 Agent System</button>
+      <button class="nav-btn" data-tab="benchmark-tab">⚖️ Benchmark Suite</button>
+    </nav>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- 1. STUDIO / GENERATION TAB -->
+    <section id="studio-tab" class="tab-view active">
+      <div class="grid-2">
+        <!-- Generator Form -->
+        <div class="card">
+          <div class="card-title">
+            <span>🌿 Launch Multi-Model Generation</span>
+            <span id="active-provider-badge" class="badge badge-tag">Providers Ready</span>
+          </div>
+          <form id="generate-form">
+            <div class="form-group">
+              <label for="topic-select">Observation Domain / Topic Seed</label>
+              <select id="topic-select" class="form-control">
+                <option value="">-- Open Daily Life (Universal) --</option>
+                <option value="human_habits">Human Habits & Quirks (ശീലങ്ങൾ)</option>
+                <option value="public_transport">Public Transport & Commute (യാത്ര & ബസ്)</option>
+                <option value="food_and_tea">Food & Tea Rituals (ചായ & കാത്തിരിപ്പ്)</option>
+                <option value="sounds_and_acoustics">Sounds & Acoustics (ശബ്ദങ്ങൾ)</option>
+                <option value="home_and_spaces">Home & Domestic Spaces (വീടും മുറികളും)</option>
+                <option value="waiting_and_delays">Waiting & Delays (കാത്തിരിപ്പ്)</option>
+                <option value="memory_and_objects">Memory & Old Objects (ഓർമ്മകൾ)</option>
+                <option value="everyday_absurdities">Everyday Absurdities (കൗതുകങ്ങൾ)</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="count-input">Observation Count</label>
+                <input type="number" id="count-input" class="form-control" value="4" min="1" max="15">
+              </div>
+              <div class="form-group">
+                <label for="provider-select">Primary Generator</label>
+                <select id="provider-select" class="form-control">
+                  <option value="mock">Auto / Default (Multi-Model Blend)</option>
+                  <option value="anthropic">Anthropic (Claude 3.5/3.7 Sonnet)</option>
+                  <option value="openai">OpenAI (GPT-4o)</option>
+                  <option value="gemini">Google Gemini (Gemini 2.5 Flash)</option>
+                  <option value="sarvam">Sarvam Indic</option>
+                  <option value="ollama">Ollama / Local</option>
+                  <option value="mock">Mock Engine (Offline Simulation)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="btn-generate" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">
+              🚀 Generate Observations & Run Judges
+            </button>
+          </form>
+        </div>
+
+        <!-- System Saturation Monitor Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>📊 Annual Topic Saturation Guard</span>
+            <span class="badge badge-tag">Anti-Repetition</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Prevents overproduction of easy metaphors. Saturation ceilings from Content Framework:
+          </p>
+          <div id="saturation-container">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Pipeline Stage Stepper -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔄 Multi-Model Pipeline Progress</span>
+          <span id="pipeline-status-text" style="font-size: 0.85rem; color: var(--text-muted);">Idle</span>
+        </div>
+        <div class="pipeline-stepper">
+          <div class="step-node" id="step-observer">
+            <div class="step-circle">1</div>
+            <div class="step-label">Observer</div>
+          </div>
+          <div class="step-node" id="step-angle">
+            <div class="step-circle">2</div>
+            <div class="step-label">Angle Finder</div>
+          </div>
+          <div class="step-node" id="step-writer">
+            <div class="step-circle">3</div>
+            <div class="step-label">Writer</div>
+          </div>
+          <div class="step-node" id="step-filters">
+            <div class="step-circle">4</div>
+            <div class="step-label">Filters</div>
+          </div>
+          <div class="step-node" id="step-judges">
+            <div class="step-circle">5</div>
+            <div class="step-label">Judges (5)</div>
+          </div>
+          <div class="step-node" id="step-editor">
+            <div class="step-circle">6</div>
+            <div class="step-label">Final Editor</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Generation Runs -->
+      <div class="card">
+        <div class="card-title">
+          <span>📁 Recent Pipeline Runs</span>
+          <button class="btn btn-outline" onclick="loadRunsList()">↻ Refresh Runs</button>
+        </div>
+        <div id="runs-list-container">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CANDIDATE REVIEW TAB -->
+    <section id="review-tab" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <div>
+            <span>📝 Candidate Editorial Review</span>
+            <span id="current-run-label" style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted); margin-left: 0.5rem;"></span>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <select id="review-filter-status" class="form-control" style="width: auto; padding: 0.4rem 0.8rem;" onchange="filterCandidates()">
+              <option value="ALL">All Statuses</option>
+              <option value="HIGH_CONFIDENCE">High Confidence (3/3 Pass)</option>
+              <option value="HUMAN_REVIEW">Human Review Needed</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECT">Rejected</option>
+            </select>
+            <button class="btn btn-primary" onclick="exportCurrentRunApproved()">📤 Export Approved to App</button>
+          </div>
+        </div>
+        <div id="candidates-container">
+          <p style="color: var(--text-muted); text-align: center; padding: 3rem 0;">No run selected. Launch a run or select one from the Studio tab.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PUBLISHED LIBRARY & ANALYTICS TAB -->
+    <section id="library-tab" class="tab-view">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>📊 365-Day Category Balance</span>
+            <span class="badge badge-tag">Target Distribution</span>
+          </div>
+          <div id="category-balance-container">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>ℹ️ Editorial Publishing Rules</span>
+          </div>
+          <ul style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.8; padding-left: 1.2rem;">
+            <li><strong>Observation over advice:</strong> Never instruct, cheerlead, or preach.</li>
+            <li><strong>Show, don't tell:</strong> Readers complete the meaning in silence.</li>
+            <li><strong>Natural Malayalam:</strong> Native spoken cadence without translated syntax.</li>
+            <li><strong>Word Economy:</strong> 12–28 words across 2–4 short lines with <code>ചങ്ങായി,</code> header.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📖 Canonical Published Library (assets/content.json)</span>
+          <input type="text" id="lib-search-input" class="form-control" placeholder="Search Malayalam content or tags..." style="max-width: 300px;" oninput="filterLibrary()">
+        </div>
+        <div id="library-table-container">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AGENT SYSTEM INSPECTOR TAB -->
+    <section id="agents-tab" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>🤖 Specialized Editorial Agent Hierarchy</span>
+          <span class="badge badge-tag">Single-Responsibility Agents</span>
+        </div>
+        <div class="grid-3" id="agents-grid">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BENCHMARK SUITE TAB -->
+    <section id="benchmark-tab" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️ Gold & Reject Benchmark Evaluation</span>
+          <button class="btn btn-primary" onclick="runBenchmarkInUI()">▶ Run Full Benchmark</button>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+          Validates judge models against canonical Gold, Good, Rewrite, and Reject datasets.
+        </p>
+        <div id="benchmark-results-container">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit Candidate Modal -->
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="card-title">
+        <span>✎ Edit Observation Text</span>
+        <button class="btn btn-outline" style="padding: 0.2rem 0.5rem;" onclick="closeEditModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="edit-verse-textarea">Malayalam Verse (Format: ചങ്ങായി, \n\n ...)</label>
+        <textarea id="edit-verse-textarea" class="form-control" rows="6" style="font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.8;"></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.8rem;">
+        <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditedCandidate()">Save & Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

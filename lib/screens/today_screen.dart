@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:changayi/l10n/app_localizations.dart';
+import '../../theme/layout_tokens.dart';
 import '../../theme/tokens.dart';
 import '../components/core/app_button.dart';
 import '../components/core/app_card.dart';
 import '../components/core/app_hand_icon.dart';
+import '../components/core/app_icon_button.dart';
 import '../components/core/changayi_logo.dart';
 import '../components/forms/app_text_field.dart';
 import '../components/motion/margin_note.dart';
@@ -87,13 +90,10 @@ class TodayScreen extends StatelessWidget {
     final observation = appState.currentObservation;
     if (observation == null) return const SizedBox();
 
-    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
-
     return _TodayObservationView(
       key: ValueKey<String>(observation.id),
       observation: observation,
       saved: appState.isCurrentSaved,
-      isTablet: isTablet,
       analytics: analytics,
       readingPrefs: readingPrefs,
       onToggleSave: (bookmarkKey) => _toggleSave(context, bookmarkKey),
@@ -104,7 +104,6 @@ class TodayScreen extends StatelessWidget {
 class _TodayObservationView extends StatefulWidget {
   final Observation observation;
   final bool saved;
-  final bool isTablet;
   final AnalyticsService analytics;
   final ReadingPrefsController? readingPrefs;
   final ValueChanged<GlobalKey> onToggleSave;
@@ -113,7 +112,6 @@ class _TodayObservationView extends StatefulWidget {
     super.key,
     required this.observation,
     required this.saved,
-    required this.isTablet,
     required this.analytics,
     this.readingPrefs,
     required this.onToggleSave,
@@ -125,6 +123,8 @@ class _TodayObservationView extends StatefulWidget {
 
 class _TodayObservationViewState extends State<_TodayObservationView> {
   final GlobalKey _bookmarkKey = GlobalKey();
+  final TextEditingController _deskNoteCtrl = TextEditingController();
+  bool _deskNoteOpen = false;
 
   /// Pause principle — actions and motif reveal wait until the observation is
   /// fully written, resetting cleanly whenever the active observation changes.
@@ -145,6 +145,7 @@ class _TodayObservationViewState extends State<_TodayObservationView> {
 
   @override
   void dispose() {
+    _deskNoteCtrl.dispose();
     _readingDone.dispose();
     super.dispose();
   }
@@ -173,8 +174,49 @@ class _TodayObservationViewState extends State<_TodayObservationView> {
     });
   }
 
-  Future<void> _openQuickNote(BuildContext context, Observation observation) {
-    return showPaperSheet<void>(
+  void _closeDeskNote() {
+    _deskNoteCtrl.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _deskNoteOpen = false);
+  }
+
+  void _saveDeskNote() {
+    final raw = _deskNoteCtrl.text.trim();
+    if (raw.isEmpty) {
+      _closeDeskNote();
+      return;
+    }
+    final now = DateTime.now();
+    AppStateProvider.read(context).addNote(
+      Note(
+        id: now.microsecondsSinceEpoch.toString(),
+        observationId: widget.observation.id,
+        content: raw,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    _closeDeskNote();
+    final l = AppLocalizations.of(context);
+    if (l != null) {
+      showMarginNote(context, text: l.noteSavedNote);
+    }
+  }
+
+  Future<void> _openQuickNote(
+    BuildContext context,
+    Observation observation, {
+    required bool useDeskMargin,
+  }) async {
+    if (useDeskMargin) {
+      if (_deskNoteOpen) {
+        _closeDeskNote();
+      } else {
+        setState(() => _deskNoteOpen = true);
+      }
+      return;
+    }
+    await showPaperSheet<void>(
       context: context,
       builder: (_) => _LinkedNoteComposerSheet(
         observation: observation,
@@ -193,117 +235,279 @@ class _TodayObservationViewState extends State<_TodayObservationView> {
   Widget build(BuildContext context) {
     final observation = widget.observation;
     final theme = Theme.of(context).app;
+    final l = AppLocalizations.of(context)!;
     final todayDate = formatMlDate(DateTime.now());
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final bottomChrome = AppLayout.bottomChromePadding(context);
 
-    Widget buildBody({required bool compactHeight}) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                widget.isTablet ? 56.0 : AppSpacing.gutter,
-                widget.isTablet ? 20.0 : 10.0,
-                widget.isTablet ? 56.0 : AppSpacing.gutter,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The stone mark is the page's publisher signature, balanced
-                  // by today's date in muted ink so the observation keeps the
-                  // whole page to itself.
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      ChangayiLogo(
-                        size: 26.0,
-                        color: ChangayiLogo.variantFor(context),
-                      ),
-                      const SizedBox(width: 12.0),
-                      Flexible(
-                        child: Text(
-                          todayDate,
-                          softWrap: false,
-                          overflow: TextOverflow.fade,
-                          style: AppTypography.caption.copyWith(
-                            color: theme.textMuted,
-                          ),
+    Widget buildReadingPage({
+      required double paneWidth,
+      required bool compactHeight,
+      required bool useDeskMargin,
+    }) {
+      final hPad = AppLayout.horizontalGutter(paneWidth);
+
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppLayout.centeredPageMaxWidth,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final shortSplit = constraints.maxHeight < 480.0;
+              final topPad = shortSplit
+                  ? 8.0
+                  : (paneWidth >= 500.0 ? 20.0 : 10.0);
+              final headerGap = shortSplit
+                  ? 8.0
+                  : (compactHeight ? 14.0 : (paneWidth >= 500.0 ? 28.0 : 22.0));
+              final silenceGap = shortSplit
+                  ? 10.0
+                  : (compactHeight ? 16.0 : AppPrinciples.silence);
+              final bottomGap =
+                  (shortSplit ? 8.0 : (compactHeight ? 16.0 : 28.0)) +
+                      bottomChrome;
+
+              return Padding(
+                padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The stone mark is the page's publisher signature, balanced
+                    // by today's date in muted ink inside the same reading frame.
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        ChangayiLogo(
+                          size: 26.0,
+                          color: ChangayiLogo.variantFor(context),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: widget.isTablet ? 32.0 : (compactHeight ? 14.0 : 22.0)),
-
-                  CompositionRenderer(
-                    observation: observation,
-                    seed: observation.date,
-                    readingDone: _readingDone,
-                    fontScaleMultiplier:
-                        widget.readingPrefs?.fontScaleMultiplier ?? 1.0,
-                    typewriterEnabled:
-                        widget.readingPrefs?.typewriterEnabled ?? true,
-                    onComplete: _handleReadingComplete,
-                  ),
-
-                  SizedBox(
-                    height: compactHeight ? 16.0 : AppPrinciples.silence,
-                  ),
-                  // Pause principle — actions arrive only after reading ends.
-                  ValueListenableBuilder<bool>(
-                    valueListenable: _readingDone,
-                    builder: (context, isDone, child) {
-                      return AnimatedOpacity(
-                        opacity: isDone ? 1.0 : 0.0,
-                        duration: context.motion(AppMotion.slow),
-                        curve: AppMotion.standard,
-                        child: IgnorePointer(
-                          ignoring: !isDone,
-                          child: ExcludeSemantics(
-                            excluding: !isDone,
-                            child: ActionBar(
-                              onShare: () {
-                                widget.analytics.shareStarted(
-                                  category: observation.category,
-                                  date: observation.publishDate,
-                                );
-                                // The slip is shown before it leaves —
-                                // paper or charcoal, picture or words.
-                                showShareSheet(
-                                  context: context,
-                                  observation: observation,
-                                  seed: observation.date,
-                                  analytics: widget.analytics,
-                                );
-                              },
-                              onBookmark: () =>
-                                  widget.onToggleSave(_bookmarkKey),
-                              onNote: widget.readingPrefs != null
-                                  ? () => _openQuickNote(context, observation)
-                                  : null,
-                              isBookmarked: widget.saved,
-                              bookmarkKey: _bookmarkKey,
+                        const SizedBox(width: 12.0),
+                        Flexible(
+                          child: Text(
+                            todayDate,
+                            maxLines: 2,
+                            textAlign: TextAlign.right,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              color: theme.textMuted,
                             ),
                           ),
                         ),
-                      );
-                    },
+                      ],
+                    ),
+                    SizedBox(height: headerGap),
+
+                    CompositionRenderer(
+                      key: const ValueKey('today-composition'),
+                      observation: observation,
+                      seed: observation.date,
+                      readingDone: _readingDone,
+                      fontScaleMultiplier:
+                          widget.readingPrefs?.fontScaleMultiplier ?? 1.0,
+                      typewriterEnabled:
+                          widget.readingPrefs?.typewriterEnabled ?? true,
+                      onComplete: _handleReadingComplete,
+                    ),
+
+                    SizedBox(height: silenceGap),
+                    // Pause principle — actions arrive only after reading ends.
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _readingDone,
+                      builder: (context, isDone, child) {
+                        return AnimatedOpacity(
+                          opacity: isDone ? 1.0 : 0.0,
+                          duration: context.motion(AppMotion.slow),
+                          curve: AppMotion.standard,
+                          child: ExcludeFocus(
+                            excluding: !isDone,
+                            child: IgnorePointer(
+                              ignoring: !isDone,
+                              child: ExcludeSemantics(
+                                excluding: !isDone,
+                                child: ActionBar(
+                                  onShare: () {
+                                    widget.analytics.shareStarted(
+                                      category: observation.category,
+                                      date: observation.publishDate,
+                                    );
+                                    // The slip is shown before it leaves —
+                                    // paper or charcoal, picture or words.
+                                    showShareSheet(
+                                      context: context,
+                                      observation: observation,
+                                      seed: observation.date,
+                                      analytics: widget.analytics,
+                                    );
+                                  },
+                                  onBookmark: () =>
+                                      widget.onToggleSave(_bookmarkKey),
+                                  onNote: widget.readingPrefs != null
+                                      ? () => _openQuickNote(
+                                            context,
+                                            observation,
+                                            useDeskMargin: useDeskMargin,
+                                          )
+                                      : null,
+                                  isBookmarked: widget.saved,
+                                  bookmarkKey: _bookmarkKey,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    SizedBox(height: bottomGap),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    }
+
+    Widget buildDeskMarginPad() {
+      return CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.escape): _closeDeskNote,
+          const SingleActivator(LogicalKeyboardKey.enter, control: true):
+              _saveDeskNote,
+        },
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            0.0,
+            24.0,
+            40.0,
+            24.0 + bottomChrome,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420.0),
+              child: Reveal(
+                child: AppCard(
+                  variant: AppCardVariant.raised,
+                  padding: const EdgeInsets.all(22.0),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l.linkedObservationLabel,
+                                style: AppTypography.caption.copyWith(
+                                  color: theme.textMuted,
+                                ),
+                              ),
+                            ),
+                            AppIconButton(
+                              handIcon: AppHandIconData.x,
+                              size: AppIconButtonSize.sm,
+                              variant: AppIconButtonVariant.ghost,
+                              semanticLabel: l.actionClose,
+                              onPressed: _closeDeskNote,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8.0),
+                        Container(height: 1.0, color: theme.hairline),
+                        const SizedBox(height: 14.0),
+                        AppTextField(
+                          controller: _deskNoteCtrl,
+                          variant: AppTextFieldVariant.paper,
+                          hintText: l.notesComposeHint,
+                          semanticLabel: l.actionAddNote,
+                          autofocus: true,
+                          maxLines: 7,
+                        ),
+                        const SizedBox(height: 18.0),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 10.0,
+                            runSpacing: 8.0,
+                            children: [
+                              AppButton(
+                                label: l.actionCancel,
+                                variant: AppButtonVariant.ghost,
+                                size: AppButtonSize.sm,
+                                onPressed: _closeDeskNote,
+                              ),
+                              AppButton(
+                                label: l.actionSave,
+                                variant: AppButtonVariant.ink,
+                                size: AppButtonSize.sm,
+                                onPressed: _saveDeskNote,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: compactHeight ? 16.0 : 28.0),
-                ],
+                ),
               ),
             ),
           ),
-        ],
+        ),
       );
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compactHeight = constraints.maxHeight < 620.0 || textScale > 1.2;
-        return buildBody(compactHeight: compactHeight);
+        final paneWidth = constraints.maxWidth;
+        final paneHeight = constraints.maxHeight;
+        final compactHeight = AppLayout.isCompactHeight(
+          paneHeight,
+          textScale: textScale,
+        );
+        final useDeskMargin = AppLayout.useBookSpread(context, paneWidth) &&
+            paneHeight >= 460.0 &&
+            textScale <= 1.8;
+        final showDeskPad = useDeskMargin && _deskNoteOpen;
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: showDeskPad
+                  ? AppLayout.spreadMaxWidth
+                  : AppLayout.centeredPageMaxWidth,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 6,
+                  child: buildReadingPage(
+                    paneWidth: showDeskPad ? paneWidth * 0.55 : paneWidth,
+                    compactHeight: compactHeight,
+                    useDeskMargin: useDeskMargin,
+                  ),
+                ),
+                if (showDeskPad) ...[
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: 28.0,
+                      bottom: 28.0 + bottomChrome,
+                    ),
+                    child: Container(width: 1.0, color: theme.hairline),
+                  ),
+                  const SizedBox(width: 28.0),
+                  Expanded(
+                    flex: 5,
+                    child: buildDeskMarginPad(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
       },
     );
   }
@@ -357,7 +561,7 @@ class _LinkedNoteComposerSheetState extends State<_LinkedNoteComposerSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context).app;
-    final isTablet = MediaQuery.sizeOf(context).width >= 600.0;
+    final isTablet = AppLayout.isRailShell(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -401,26 +605,31 @@ class _LinkedNoteComposerSheetState extends State<_LinkedNoteComposerSheet> {
                   controller: _controller,
                   variant: AppTextFieldVariant.paper,
                   hintText: l.notesComposeHint,
+                  semanticLabel: l.actionAddNote,
                   maxLines: 5,
                 ),
                 const SizedBox(height: 16.0),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    AppButton(
-                      label: l.actionCancel,
-                      variant: AppButtonVariant.ghost,
-                      size: AppButtonSize.sm,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                    const SizedBox(width: 10.0),
-                    AppButton(
-                      label: l.actionSave,
-                      variant: AppButtonVariant.ink,
-                      size: AppButtonSize.sm,
-                      onPressed: _save,
-                    ),
-                  ],
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 10.0,
+                    runSpacing: 8.0,
+                    children: [
+                      AppButton(
+                        label: l.actionCancel,
+                        variant: AppButtonVariant.ghost,
+                        size: AppButtonSize.sm,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      AppButton(
+                        label: l.actionSave,
+                        variant: AppButtonVariant.ink,
+                        size: AppButtonSize.sm,
+                        onPressed: _save,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

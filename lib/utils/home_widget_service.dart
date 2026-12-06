@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import '../models/observation.dart';
+import '../theme/layout_tokens.dart';
 import 'analytics_service.dart';
 import 'ml_date.dart';
 
@@ -13,9 +14,13 @@ class HomeWidgetService {
   static Future<void> update({
     required Observation observation,
   }) async {
-    // The widget is Android-only for now. On iOS the plugin has no widget
-    // extension to talk to, so skip the calls rather than logging failures.
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    // The widget is Android phone/tablet-only. Skip iOS, web, and Wear OS
+    // where launcher AppWidgets are stripped from the manifest.
+    if (kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.android ||
+        AppLayout.isWatchDevice) {
+      return;
+    }
     try {
       final date = DateTime.tryParse(observation.publishDate) ??
           DateTime.tryParse(observation.id) ??
@@ -23,7 +28,7 @@ class HomeWidgetService {
       final dateStr = formatMlDate(date);
 
       await HomeWidget.saveWidgetData<String>(
-          'observation_title', 'ഇന്നത്തെ ചിന്ത');
+          'observation_title', 'ചങ്ങായി');
       await HomeWidget.saveWidgetData<String>(
           'observation_body', observation.content);
       await HomeWidget.saveWidgetData<String>('observation_date', dateStr);
@@ -41,7 +46,11 @@ class HomeWidgetService {
 
   static Future<void> checkAndTrackWidgetLaunch(
       AnalyticsService analytics) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.android ||
+        AppLayout.isWatchDevice) {
+      return;
+    }
     try {
       final initialUri = await HomeWidget.initiallyLaunchedFromHomeWidget();
       if (initialUri != null) {

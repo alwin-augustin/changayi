@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Google Play requires a dedicated Wear OS artifact with type.watch
+         (never required="false"). Paired with the mobile flavor under the same
+         applicationId using non-overlapping version codes. -->
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <application>
+        <!-- Changayi runs standalone on the watch with local SQLite and direct
+             sync — no companion phone app is required. -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <!-- Wear OS has no home-screen AppWidgets. -->
+        <receiver
+            android:name=".ChangayiWidgetProvider"
+            tools:node="remove" />
+    </application>
+</manifest>

@@ -17,6 +17,7 @@ class AnalyticsEvents {
   static const notificationPermission = 'notification_permission';
   static const contentSync = 'content_sync';
   static const tabSelected = 'tab_selected';
+  static const notifOpened = 'notif_opened';
 
   /// The only Time Index event. Month/day/revisit behaviour is never
   /// tracked — private navigation must not become an engagement metric.
@@ -52,6 +53,7 @@ abstract class AnalyticsService {
   void notificationPermission({required bool granted});
   void contentSync({required String result, int? entryCount});
   void tabSelected({required String tab});
+  void notifOpened({required String date});
 
   /// [screen] is `notes` or `stones` — which trail was opened.
   void timeIndexOpened({required String screen});
@@ -146,6 +148,10 @@ class FirebaseAnalyticsService extends AnalyticsService {
       _log(AnalyticsEvents.tabSelected, {'tab': tab});
 
   @override
+  void notifOpened({required String date}) =>
+      _log(AnalyticsEvents.notifOpened, {'date': date});
+
+  @override
   void timeIndexOpened({required String screen}) =>
       _log(AnalyticsEvents.timeIndexOpened, {'screen': screen});
 }
@@ -185,6 +191,8 @@ class NoOpAnalyticsService extends AnalyticsService {
   void contentSync({required String result, int? entryCount}) {}
   @override
   void tabSelected({required String tab}) {}
+  @override
+  void notifOpened({required String date}) {}
   @override
   void timeIndexOpened({required String screen}) {}
 }

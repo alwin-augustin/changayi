@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/observation.dart';
+import '../theme/layout_tokens.dart';
 import '../theme/tokens.dart';
 import 'alignment.dart';
 import 'resolver.dart';
@@ -66,13 +67,15 @@ class _CompositionRendererState extends State<CompositionRenderer> {
     BoxConstraints constraints,
     TextScaler textScaler,
   ) {
-    final size = MediaQuery.sizeOf(context);
-    final isTablet = size.width >= 600;
+    final isLargeCanvas = AppLayout.isExpandedWindow(context) &&
+        constraints.maxWidth >= 520.0 &&
+        constraints.maxHeight >= 560.0;
 
-    // Cap by the real box width: on narrow screens the reading measure would
-    // promise more room than exists and the text would wrap past its fit.
+    // Keep the text measure faithful to AppPrinciples.readingMeasure (~38–45
+    // Malayalam characters per line) even on tablets; extra tablet room expands
+    // margins and breathing space, never line length.
     final availableWidth = math.min(
-      isTablet ? 720.0 : AppPrinciples.readingMeasure,
+      AppPrinciples.readingMeasure + 48.0,
       constraints.maxWidth,
     );
 
@@ -82,6 +85,8 @@ class _CompositionRendererState extends State<CompositionRenderer> {
     _fontScaleMultiplier = widget.fontScaleMultiplier;
 
     final meta = widget.observation.presentation;
+    final effectiveScale =
+        widget.fontScaleMultiplier * (isLargeCanvas ? 1.1 : 1.0);
 
     return resolvePresentation(
       malayalamText: widget.observation.content,
@@ -92,7 +97,7 @@ class _CompositionRendererState extends State<CompositionRenderer> {
       availableHeight: _availableHeight,
       rendererType: RendererType.home,
       textScaler: textScaler,
-      fontScaleMultiplier: widget.fontScaleMultiplier,
+      fontScaleMultiplier: effectiveScale,
     );
   }
 
@@ -182,11 +187,15 @@ class _CompositionRendererState extends State<CompositionRenderer> {
             resolved.motif != null ? theme.text : theme.textSecondary,
           );
 
+          final contentAlignment = resolved.alignment == TextAlign.center
+              ? Alignment.center
+              : Alignment.centerLeft;
+
           return resolved.overflowAllowed
               ? SingleChildScrollView(
                   padding: resolved.margins,
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: contentAlignment,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: resolved.maxWidth),
                       child: Column(
@@ -206,7 +215,7 @@ class _CompositionRendererState extends State<CompositionRenderer> {
                   ),
                 )
               : Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: contentAlignment,
                   child: Padding(
                     padding: resolved.margins,
                     child: ConstrainedBox(

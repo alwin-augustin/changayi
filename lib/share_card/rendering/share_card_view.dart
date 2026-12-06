@@ -95,6 +95,7 @@ class ShareCardView extends StatelessWidget {
                             child: Text(
                               layout.groups[i].text,
                               textAlign: spec.alignment,
+                              textScaler: TextScaler.noScaling,
                               style: TextStyle(
                                 fontFamily: AppTypography.fontHand,
                                 fontSize: fitted.fontSize,

@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:changayi/l10n/app_localizations.dart';
+import '../../theme/layout_tokens.dart';
 import '../../theme/tokens.dart';
 import '../core/app_button.dart';
 import '../core/app_hand_icon.dart';
@@ -51,15 +54,18 @@ class _ReadingSheet extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final size = MediaQuery.sizeOf(context);
 
-    final isTablet = size.width >= 600.0;
+    final isTablet = AppLayout.isRailShell(context);
+    final dialogWidth = isTablet
+        ? math.min(size.width - 32.0, 580.0)
+        : double.infinity;
 
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: size.height * (isTablet ? 0.85 : 0.9),
-        maxWidth: isTablet ? 580.0 : double.infinity,
+        maxWidth: dialogWidth,
       ),
       child: Container(
-        width: isTablet ? 580.0 : double.infinity,
+        width: dialogWidth,
         decoration: BoxDecoration(
           color: theme.bg,
           borderRadius: isTablet
@@ -84,15 +90,12 @@ class _ReadingSheet extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Semantics(
-                    button: true,
-                    label: l.actionClose,
-                    child: AppIconButton(
-                      handIcon: AppHandIconData.x,
-                      size: AppIconButtonSize.sm,
-                      variant: AppIconButtonVariant.ghost,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
+                  AppIconButton(
+                    handIcon: AppHandIconData.x,
+                    size: AppIconButtonSize.sm,
+                    variant: AppIconButtonVariant.ghost,
+                    semanticLabel: l.actionClose,
+                    onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const Spacer(),
                   if (onEdit != null)
@@ -106,34 +109,28 @@ class _ReadingSheet extends StatelessWidget {
                       },
                     ),
                   if (onShare != null)
-                    Semantics(
-                      button: true,
-                      label: l.actionShareStone,
-                      child: AppIconButton(
-                        handIcon: AppHandIconData.share,
-                        size: AppIconButtonSize.sm,
-                        variant: AppIconButtonVariant.ghost,
-                        onPressed: () {
-                          Navigator.of(context).maybePop();
-                          onShare!();
-                        },
-                      ),
+                    AppIconButton(
+                      handIcon: AppHandIconData.share,
+                      size: AppIconButtonSize.sm,
+                      variant: AppIconButtonVariant.ghost,
+                      semanticLabel: l.actionShareStone,
+                      onPressed: () {
+                        Navigator.of(context).maybePop();
+                        onShare!();
+                      },
                     ),
                   if ((onShare != null || onEdit != null) && onDelete != null)
                     const SizedBox(width: 2.0),
                   if (onDelete != null)
-                    Semantics(
-                      button: true,
-                      label: l.actionDelete,
-                      child: AppIconButton(
-                        handIcon: AppHandIconData.trash,
-                        size: AppIconButtonSize.sm,
-                        variant: AppIconButtonVariant.ghost,
-                        onPressed: () {
-                          Navigator.of(context).maybePop();
-                          onDelete!();
-                        },
-                      ),
+                    AppIconButton(
+                      handIcon: AppHandIconData.trash,
+                      size: AppIconButtonSize.sm,
+                      variant: AppIconButtonVariant.ghost,
+                      semanticLabel: l.actionDelete,
+                      onPressed: () {
+                        Navigator.of(context).maybePop();
+                        onDelete!();
+                      },
                     ),
                 ],
               ),

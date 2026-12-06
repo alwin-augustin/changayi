@@ -13,6 +13,7 @@ class ReadingPrefsController extends ChangeNotifier {
   static const _typewriterKey = 'reading_typewriter';
   static const _reminderHourKey = 'daily_reminder_hour';
   static const _firstStoneHintKey = 'first_stone_hint_seen';
+  static const _watchThemeChosenKey = 'watch_theme_chosen';
 
   final ReadingPreferencesStore? _store;
   bool _disposed = false;
@@ -22,6 +23,7 @@ class ReadingPrefsController extends ChangeNotifier {
   int _reminderHour = 7;
   bool _reminderEnabled = false;
   bool _firstStoneHintSeen = false;
+  bool _watchThemeChosen = false;
 
   ReadingPrefsController({ReadingPreferencesStore? store}) : _store = store;
 
@@ -31,6 +33,7 @@ class ReadingPrefsController extends ChangeNotifier {
   int get reminderHour => _reminderHour;
   bool get reminderEnabled => _reminderEnabled;
   bool get firstStoneHintSeen => _firstStoneHintSeen;
+  bool get watchThemeChosen => _watchThemeChosen;
 
   Future<void> load() async {
     final store = _store;
@@ -40,6 +43,7 @@ class ReadingPrefsController extends ChangeNotifier {
     final typeRaw = await store.get(_typewriterKey);
     final hourRaw = await store.get(_reminderHourKey);
     final hintRaw = await store.get(_firstStoneHintKey);
+    final watchThemeRaw = await store.get(_watchThemeChosenKey);
 
     _largeText = largeRaw == 'true';
     _typewriterEnabled = typeRaw != 'false';
@@ -53,6 +57,7 @@ class ReadingPrefsController extends ChangeNotifier {
       }
     }
     _firstStoneHintSeen = hintRaw == 'true';
+    _watchThemeChosen = watchThemeRaw == 'true';
 
     if (!_disposed) notifyListeners();
   }
@@ -84,6 +89,13 @@ class ReadingPrefsController extends ChangeNotifier {
     if (_firstStoneHintSeen) return;
     _firstStoneHintSeen = true;
     await _store?.set(_firstStoneHintKey, 'true');
+  }
+
+  Future<void> markWatchThemeChosen() async {
+    if (_watchThemeChosen) return;
+    _watchThemeChosen = true;
+    if (!_disposed) notifyListeners();
+    await _store?.set(_watchThemeChosenKey, 'true');
   }
 
   @override

@@ -49,13 +49,17 @@ jobs:
       - name: Tests
         run: flutter test --reporter expanded
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build mobile and wear debug APKs
+        run: |
+          flutter build apk --debug --flavor mobile
+          flutter build apk --debug --flavor wear
 
-      - name: Upload debug APK
+      - name: Upload debug APKs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: app-debug-apk-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: app-debug-apks-${{ github.sha }}
+          path: |
+            build/app/outputs/flutter-apk/app-mobile-debug.apk
+            build/app/outputs/flutter-apk/app-wear-debug.apk
           if-no-files-found: error
           retention-days: 14

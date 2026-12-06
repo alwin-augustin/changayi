@@ -10,6 +10,8 @@ class AppTextField extends StatefulWidget {
   final int? maxLines;
   final AppTextFieldVariant variant;
   final ValueChanged<String>? onChanged;
+  final bool autofocus;
+  final String? semanticLabel;
 
   const AppTextField({
     super.key,
@@ -18,6 +20,8 @@ class AppTextField extends StatefulWidget {
     this.maxLines = 1,
     this.variant = AppTextFieldVariant.boxed,
     this.onChanged,
+    this.autofocus = false,
+    this.semanticLabel,
   });
 
   @override
@@ -75,7 +79,10 @@ class _AppTextFieldState extends State<AppTextField> {
       padding = EdgeInsets.zero;
     }
 
-    return AnimatedContainer(
+    return Semantics(
+      label: widget.semanticLabel ?? widget.hintText,
+      textField: true,
+      child: AnimatedContainer(
       duration: context.motion(AppMotion.normal),
       curve: AppMotion.standard,
       decoration: BoxDecoration(
@@ -98,6 +105,7 @@ class _AppTextFieldState extends State<AppTextField> {
       child: TextField(
         controller: widget.controller,
         focusNode: _focusNode,
+        autofocus: widget.autofocus,
         maxLines: widget.maxLines,
         style: textStyle,
         cursorColor: theme.accent,
@@ -116,6 +124,7 @@ class _AppTextFieldState extends State<AppTextField> {
           contentPadding: EdgeInsets.zero,
         ),
       ),
+    ),
     );
   }
 }

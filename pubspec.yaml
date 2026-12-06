@@ -1,7 +1,7 @@
 name: changayi
 description: "Changayi — a Malayalam-first daily observation app."
 publish_to: 'none'
-version: 1.4.2+10
+version: 1.5.0+11
 
 environment:
   sdk: ^3.11.1
@@ -41,6 +41,7 @@ dev_dependencies:
   sqlite3: ^2.4.0
 
 flutter:
+  default-flavor: mobile
   generate: true
   uses-material-design: true
 

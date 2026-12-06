@@ -342,6 +342,29 @@ void main() {
     await tester.pump(const Duration(seconds: 31));
     expect(sync.calls, 1);
   });
+
+  test('observationForDate resolves exact and rotated dates consistently',
+      () async {
+    final c = AppStateController(
+      repository: _FakeRepo([
+        _obs('2026-12-05', content: 'ദിവസം ഒന്ന്'),
+        _obs('2026-12-06', content: 'ദിവസം രണ്ട്'),
+      ]),
+      clock: () => DateTime(2026, 12, 5),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(c.observationForDate(DateTime(2026, 12, 5))?.content,
+        'ദിവസം ഒന്ന്');
+    expect(c.observationForDate(DateTime(2026, 12, 6))?.content,
+        'ദിവസം രണ്ട്');
+    // Outside the two-day range, deterministic modulo rotation alternates.
+    expect(c.observationForDate(DateTime(2026, 12, 7))?.content,
+        'ദിവസം ഒന്ന്');
+    expect(c.observationForDate(DateTime(2026, 12, 8))?.content,
+        'ദിവസം രണ്ട്');
+    c.dispose();
+  });
 }
 
 class _FailingSyncService implements ContentSyncService {

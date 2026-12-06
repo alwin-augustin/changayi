@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../components/core/app_button.dart';
 import '../../components/core/app_icon_button.dart';
 import '../../components/core/app_icon.dart';
 import '../../l10n/app_localizations.dart';
@@ -73,15 +74,12 @@ class _DayTrailViewState extends State<DayTrailView> {
         // level of the index, not a page of its own.
         Row(
           children: [
-            Semantics(
-              button: true,
-              label: backLabel,
-              child: AppIconButton(
-                icon: AppIconData.back,
-                size: AppIconButtonSize.sm,
-                variant: AppIconButtonVariant.ghost,
-                onPressed: widget.onBack,
-              ),
+            AppIconButton(
+              icon: AppIconData.back,
+              semanticLabel: backLabel,
+              size: AppIconButtonSize.sm,
+              variant: AppIconButtonVariant.ghost,
+              onPressed: widget.onBack,
             ),
             Expanded(
               child: Text(
@@ -117,24 +115,12 @@ class _DayTrailViewState extends State<DayTrailView> {
         // The trail continues below the fold — one quiet invitation, not a
         // scrollbar.
         if (hasMore)
-          Semantics(
-            button: true,
-            label: showMoreLabel,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _revealMore,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 9.0),
-                child: Center(
-                  child: Text(
-                    showMoreLabel,
-                    style: AppTypography.hand(
-                      fontSize: 15.0,
-                      height: 1.3,
-                    ).copyWith(color: theme.textMuted),
-                  ),
-                ),
-              ),
+          Center(
+            child: AppButton(
+              label: showMoreLabel,
+              variant: AppButtonVariant.ghost,
+              size: AppButtonSize.md,
+              onPressed: _revealMore,
             ),
           ),
       ],
@@ -149,7 +135,7 @@ final RegExp _parenNumber = RegExp(r'\s*\(\d+\)');
 
 String? _stripCounts(String? text) => text?.replaceAll(_parenNumber, '');
 
-class _DayRow extends StatelessWidget {
+class _DayRow extends StatefulWidget {
   final TimeIndexDay day;
   final TimeIndexMode mode;
   final bool isToday;
@@ -165,62 +151,93 @@ class _DayRow extends StatelessWidget {
   });
 
   @override
+  State<_DayRow> createState() => _DayRowState();
+}
+
+class _DayRowState extends State<_DayRow> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
 
     return Semantics(
       button: true,
-      label: formatMlDate(day.date),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 34.0,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${day.date.day}',
-                      style: AppTypography.hand(
-                        fontSize: 15.0,
-                        height: 1.2,
-                      ).copyWith(color: theme.textMuted),
-                      textAlign: TextAlign.right,
-                    ),
-                    // Today is an ink mark, not a badge — a whisper of clay.
-                    if (isToday)
-                      Container(
-                        width: 10.0,
-                        height: 2.0,
-                        margin: const EdgeInsets.only(top: 2.0),
-                        decoration: BoxDecoration(
-                          color: theme.accentSoft,
-                          borderRadius: BorderRadius.circular(1.0),
-                        ),
+      label: formatMlDate(widget.day.date),
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48.0),
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 6.0),
+            decoration: BoxDecoration(
+              color: _hovered
+                  ? theme.surfaceQuiet.withValues(alpha: 0.55)
+                  : null,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: _focused
+                  ? Border.all(color: theme.focusRing, width: 2.0)
+                  : null,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 34.0,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${widget.day.date.day}',
+                        style: AppTypography.hand(
+                          fontSize: 15.0,
+                          height: 1.2,
+                        ).copyWith(color: theme.textMuted),
+                        textAlign: TextAlign.right,
                       ),
-                  ],
+                      // Today is an ink mark, not a badge — a whisper of clay.
+                      if (widget.isToday)
+                        Container(
+                          width: 10.0,
+                          height: 2.0,
+                          margin: const EdgeInsets.only(top: 2.0),
+                          decoration: BoxDecoration(
+                            color: theme.accentSoft,
+                            borderRadius: BorderRadius.circular(1.0),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10.0),
-              TimeIndexMarker(mode: mode, color: theme.textSecondary),
-              const SizedBox(width: 12.0),
-              Expanded(
-                child: Text(
-                  preview ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.hand(
-                    fontSize: 16.0,
-                    height: 1.4,
-                  ).copyWith(color: theme.textSecondary),
+                const SizedBox(width: 10.0),
+                TimeIndexMarker(mode: widget.mode, color: theme.textSecondary),
+                const SizedBox(width: 12.0),
+                Expanded(
+                  child: Text(
+                    widget.preview ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.hand(
+                      fontSize: 16.0,
+                      height: 1.4,
+                    ).copyWith(color: theme.textSecondary),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

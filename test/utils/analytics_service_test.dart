@@ -20,6 +20,7 @@ void main() {
     expect(AnalyticsEvents.notificationPermission, 'notification_permission');
     expect(AnalyticsEvents.contentSync, 'content_sync');
     expect(AnalyticsEvents.tabSelected, 'tab_selected');
+    expect(AnalyticsEvents.notifOpened, 'notif_opened');
     expect(AnalyticsEvents.timeIndexOpened, 'time_index_opened');
   });
 
@@ -52,6 +53,7 @@ void main() {
     expect(() => service.contentSync(result: 'changed', entryCount: 5),
         returnsNormally);
     expect(() => service.tabSelected(tab: 'today'), returnsNormally);
+    expect(() => service.notifOpened(date: '2026-08-01'), returnsNormally);
     expect(() => service.timeIndexOpened(screen: 'stones'), returnsNormally);
   });
 }

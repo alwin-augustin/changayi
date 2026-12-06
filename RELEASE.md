@@ -49,24 +49,36 @@ storeFile=/Users/alwinaugustin/.changayi-keys/changayi-upload.jks
 
 Note: `storeFile` is the ABSOLUTE path. If you ever move the keystore, update this.
 
-## 4. Build the signed release
+## 4. Build the signed releases (all form factors)
+
+Changayi builds two Android flavors under the same `applicationId`
+(`com.alchamentry.changayi`):
+- **`mobile`** (default): phones, foldables, tablets, and ChromeOS (`versionCode` = `<pubspec build>`).
+- **`wear`**: standalone Wear OS watches (`versionCode` = `1000000 + <pubspec build>`, `minSdk = 30`).
 
 ```bash
-flutter build appbundle --release --split-debug-info=build/symbols --obfuscate
+# Phones, foldables, and tablets (default flavor)
+flutter build appbundle --release --flavor mobile --split-debug-info=build/symbols/mobile --obfuscate
+
+# Wear OS watches
+flutter build appbundle --release --flavor wear --split-debug-info=build/symbols/wear --obfuscate
 ```
 
-The output `build/app/outputs/bundle/release/app-release.aab` is now signed
-with YOUR upload key, ready to upload to Play Store.
+Outputs:
+- `build/app/outputs/bundle/mobileRelease/app-mobile-release.aab`
+- `build/app/outputs/bundle/wearRelease/app-wear-release.aab`
 
 For sideload/F-Droid/GitHub Releases:
 ```bash
-flutter build apk --release --split-per-abi --split-debug-info=build/symbols --obfuscate
+flutter build apk --release --flavor mobile --split-per-abi --split-debug-info=build/symbols/mobile --obfuscate
+flutter build apk --release --flavor wear --split-per-abi --split-debug-info=build/symbols/wear --obfuscate
 ```
 
 ## How to know it worked
 
 ```bash
-keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
+keytool -printcert -jarfile build/app/outputs/bundle/mobileRelease/app-mobile-release.aab
+keytool -printcert -jarfile build/app/outputs/bundle/wearRelease/app-wear-release.aab
 ```
 
 The `Owner:` line should show the name you typed in step 1, not "Android Debug".
@@ -81,11 +93,20 @@ keeping users on the same signing certificate (no migration needed).
 
 Without Play App Signing, losing the upload key = losing the app.
 
+## Wear OS form factor in Play Console
+
+Google Play requires a separate watch package (`android.hardware.type.watch`)
+rather than a single universal mobile+watch bundle:
+1. Play Console → **Test and release** → **Setup** → **Advanced settings** → **Form factors** → add **Wear OS**.
+2. Create the initial release on the Wear OS track with `app-wear-release.aab` (subsequent pushes to `main` upload to `wear:production` automatically).
+
 # Publishing to Google Play (push to main)
 
-`.github/workflows/deploy-playstore.yml` ships every push to `main` to the
-**production** track: signed AAB → Play Store, with release notes and the
-obfuscation `mapping.txt` attached.
+`.github/workflows/deploy-playstore.yml` ships every push to `main` to both
+**production** (`mobile`) and **wear:production** (`wear`), with per-locale
+release notes (`whatsnew-<locale>`, each ≤ 500 chars) and each obfuscation
+`mapping.txt` attached. Both signed AABs are also archived as workflow artifacts
+before the Play upload step.
 
 ## One-time: GitHub secrets
 

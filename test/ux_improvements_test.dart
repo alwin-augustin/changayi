@@ -146,11 +146,13 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.ensureVisible(find.text('വലുത്'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('വലുത്'));
     await tester.pumpAndSettle();
     expect(prefs.largeText, isTrue);
 
     await tester.ensureVisible(find.text('8:00'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('8:00'));
     await tester.pumpAndSettle();
     expect(changedHour, 8);
@@ -158,6 +160,7 @@ void main() {
     expect(prefs.reminderHour, 8);
 
     await tester.ensureVisible(find.text('അക്ഷരങ്ങൾ പതുക്കെ തെളിയട്ടെ'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('അക്ഷരങ്ങൾ പതുക്കെ തെളിയട്ടെ'));
     await tester.pumpAndSettle();
     expect(prefs.typewriterEnabled, isFalse);

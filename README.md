@@ -65,26 +65,29 @@ flutter test
 
 ## Building for Play Store
 
-See [RELEASE.md](RELEASE.md) for the one-time signing-key setup. Once the
-keystore is configured:
+See [RELEASE.md](RELEASE.md) for the one-time signing-key and Wear OS track
+setup. Once the keystore is configured:
 
 ```bash
-flutter build appbundle --release --split-debug-info=build/symbols --obfuscate
+flutter build appbundle --release --flavor mobile --split-debug-info=build/symbols/mobile --obfuscate
+flutter build appbundle --release --flavor wear --split-debug-info=build/symbols/wear --obfuscate
 ```
 
-The signed `.aab` lands at `build/app/outputs/bundle/release/app-release.aab`.
+The signed `.aab` files land at
+`build/app/outputs/bundle/mobileRelease/app-mobile-release.aab` and
+`build/app/outputs/bundle/wearRelease/app-wear-release.aab`.
 
 ## Continuous integration
 
 Two workflows live in `.github/workflows/`:
 
 - **`ci.yml`** — runs on every push and pull request against `main`. Installs
-  Flutter, runs `flutter analyze` and `flutter test`, builds a **debug APK**,
-  and uploads it as a workflow artifact you can sideload onto a phone.
+  Flutter, runs `flutter analyze` and `flutter test`, builds **debug APKs**
+  (`mobile` + `wear`), and uploads them as workflow artifacts you can sideload.
 - **`release.yml`** — runs when you push a Git tag matching `v*` (e.g.
   `v1.0.0`). Signs the build with the production keystore (loaded from GitHub
-  Actions secrets), builds the release **AAB** + **split-per-ABI APKs**,
-  and publishes a GitHub Release with the artifacts attached.
+  Actions secrets), builds the release **AABs** (`mobile` + `wear`) and
+  **split-per-ABI APKs**, and publishes a GitHub Release with the artifacts.
 
 To enable signed releases, add the following GitHub Actions secrets under
 **Settings → Secrets and variables → Actions**:

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,6 +10,7 @@ import '../../share_card/domain/share_card_format.dart';
 import '../../share_card/domain/share_card_spec.dart';
 import '../../share_card/domain/share_card_style.dart';
 import '../../share_card/rendering/share_card_view.dart';
+import '../../theme/layout_tokens.dart';
 import '../../theme/tokens.dart';
 import '../../utils/analytics_service.dart';
 import '../../utils/share_utils.dart';
@@ -156,7 +159,17 @@ class _ShareSheetState extends State<_ShareSheet> {
     final l = AppLocalizations.of(context)!;
     final size = MediaQuery.sizeOf(context);
 
-    final isTablet = size.width >= 600.0;
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final isTablet = AppLayout.isRailShell(context);
+    final isWideStudio = AppLayout.isExpandedWindow(context) &&
+        size.height >= 480.0 &&
+        textScale <= 1.5;
+    final isShortHeight =
+        AppLayout.isCompactHeight(size.height, textScale: textScale);
+
+    final double sheetWidth = isWideStudio
+        ? math.min(size.width - 64.0, 820.0)
+        : (isTablet ? math.min(size.width - 32.0, 540.0) : double.infinity);
 
     String styleName(ShareCardStyle s) => switch (s) {
           ShareCardStyle.shantham => l.styleShantham,
@@ -167,13 +180,262 @@ class _ShareSheetState extends State<_ShareSheet> {
           ShareCardStyle.ormma => l.styleOrmma,
         };
 
+    Widget buildLivePreview({required double maxHeight}) {
+      return ExcludeSemantics(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            // Settle — the card changes with a fade, never a flip.
+            child: AnimatedSwitcher(
+              duration: context.motion(AppMotion.normal),
+              switchInCurve: AppMotion.standard,
+              switchOutCurve: AppMotion.standard,
+              child: FittedBox(
+                key: ValueKey((_style, _format, _surface)),
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: _format.width,
+                  child: ShareCardView(
+                    observation: widget.observation,
+                    style: _style,
+                    format: _format,
+                    surface: _surface,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget buildStyleTile(ShareCardStyle style, double tileWidth) {
+      return _StyleTile(
+        width: tileWidth,
+        label: styleName(style),
+        selected: style == _style,
+        onTap: () => setState(() => _style = style),
+        child: IgnorePointer(
+          child: ShareCardView(
+            observation: widget.observation,
+            style: style,
+            format: ShareCardFormat.portrait4x5,
+            surface: _surface,
+          ),
+        ),
+      );
+    }
+
+    Widget buildFormatAndSurfaceControls({bool compact = false}) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8.0,
+            runSpacing: 4.0,
+            children: [
+              Text(
+                l.shareFormatLabel,
+                style: AppTypography.caption.copyWith(color: theme.textMuted),
+              ),
+              _ToggleChip(
+                label: '4:5',
+                selected: _format == ShareCardFormat.portrait4x5,
+                onPressed: () =>
+                    setState(() => _format = ShareCardFormat.portrait4x5),
+              ),
+              _ToggleChip(
+                label: '9:16',
+                selected: _format == ShareCardFormat.story9x16,
+                onPressed: () =>
+                    setState(() => _format = ShareCardFormat.story9x16),
+              ),
+            ],
+          ),
+          SizedBox(height: compact ? 6.0 : 10.0),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8.0,
+            runSpacing: 4.0,
+            children: [
+              Text(
+                l.shareSurfaceLabel,
+                style: AppTypography.caption.copyWith(color: theme.textMuted),
+              ),
+              _ToggleChip(
+                label: l.shareSurfaceLight,
+                selected: _surface == ShareCardSurface.light,
+                onPressed: () =>
+                    setState(() => _surface = ShareCardSurface.light),
+              ),
+              _ToggleChip(
+                label: l.shareSurfaceDark,
+                selected: _surface == ShareCardSurface.dark,
+                onPressed: () =>
+                    setState(() => _surface = ShareCardSurface.dark),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    Widget buildActionRow() {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 10.0,
+          runSpacing: 8.0,
+          children: [
+            // The words on their own, for a thread that wants text.
+            AppButton(
+              label: l.actionCopyText,
+              variant: AppButtonVariant.ghost,
+              size: AppButtonSize.md,
+              onPressed: () => _choose(_ShareAction.copy),
+            ),
+            AppButton(
+              label: l.actionShareStone,
+              variant: AppButtonVariant.ink,
+              size: AppButtonSize.md,
+              onPressed: () => _choose(_ShareAction.image),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget buildCompactControls({bool compact = false}) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.gutter,
+          compact ? 8.0 : 14.0,
+          AppSpacing.gutter,
+          compact ? 14.0 : AppSpacing.s6,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                l.shareStyleLabel,
+                style: AppTypography.caption.copyWith(color: theme.textMuted),
+              ),
+            ),
+            SizedBox(height: compact ? 6.0 : 8.0),
+
+            // Six live previews in a horizontal strip so every 4:5 card
+            // stays true to aspect and fits comfortably inside 540dp tablet.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0;
+                      i < ShareCardStyle.pickerOrder.length;
+                      i++) ...[
+                    if (i > 0) const SizedBox(width: 10.0),
+                    buildStyleTile(ShareCardStyle.pickerOrder[i], 72.0),
+                  ],
+                ],
+              ),
+            ),
+
+            SizedBox(height: compact ? 10.0 : 14.0),
+            buildFormatAndSurfaceControls(compact: compact),
+            SizedBox(height: compact ? 12.0 : 18.0),
+            buildActionRow(),
+          ],
+        ),
+      );
+    }
+
+    Widget buildWideStudioBody() {
+      return Flexible(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 5,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.gutter,
+                  8.0,
+                  20.0,
+                  AppSpacing.s6,
+                ),
+                child: buildLivePreview(maxHeight: size.height * 0.68),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 24.0),
+              child: Container(width: 1.0, color: theme.hairline),
+            ),
+            Expanded(
+              flex: 6,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  24.0,
+                  8.0,
+                  AppSpacing.gutter,
+                  AppSpacing.s6,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l.shareStyleLabel,
+                        style: AppTypography.caption.copyWith(
+                          color: theme.textMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10.0),
+                    LayoutBuilder(
+                      builder: (context, styleConstraints) {
+                        final tileW =
+                            ((styleConstraints.maxWidth - 24.0) / 3.0)
+                                .clamp(72.0, 96.0);
+                        return Wrap(
+                          spacing: 12.0,
+                          runSpacing: 12.0,
+                          children: [
+                            for (final s in ShareCardStyle.pickerOrder)
+                              buildStyleTile(s, tileW),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 18.0),
+                    buildFormatAndSurfaceControls(),
+                    const SizedBox(height: 22.0),
+                    buildActionRow(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: size.height * (isTablet ? 0.88 : 0.92),
-        maxWidth: isTablet ? 560.0 : double.infinity,
+        maxHeight: isShortHeight
+            ? math.max(size.height * (isTablet ? 0.88 : 0.92), size.height - 24.0)
+            : size.height * (isTablet ? 0.88 : 0.92),
+        maxWidth: sheetWidth,
       ),
       child: Container(
-        width: isTablet ? 560.0 : double.infinity,
+        width: sheetWidth,
         decoration: BoxDecoration(
           color: theme.bg,
           borderRadius: isTablet
@@ -197,180 +459,48 @@ class _ShareSheetState extends State<_ShareSheet> {
                 AppSpacing.gutterTight,
                 0.0,
               ),
-              child: Semantics(
-                button: true,
-                label: l.actionClose,
-                child: AppIconButton(
-                  handIcon: AppHandIconData.x,
-                  size: AppIconButtonSize.sm,
-                  variant: AppIconButtonVariant.ghost,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
+              child: AppIconButton(
+                handIcon: AppHandIconData.x,
+                size: AppIconButtonSize.sm,
+                variant: AppIconButtonVariant.ghost,
+                semanticLabel: l.actionClose,
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
             ),
-
-            // The card itself, at the size it will be shared — scaled down,
-            // not redrawn, so what is previewed is exactly what is captured.
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.gutter,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: size.height * 0.36),
-                    // Settle — the card changes with a fade, never a flip.
-                    child: AnimatedSwitcher(
-                      duration: context.motion(AppMotion.normal),
-                      switchInCurve: AppMotion.standard,
-                      switchOutCurve: AppMotion.standard,
-                      child: FittedBox(
-                        key: ValueKey((_style, _format, _surface)),
-                        fit: BoxFit.contain,
-                        child: SizedBox(
-                          width: _format.width,
-                          child: ShareCardView(
-                            observation: widget.observation,
-                            style: _style,
-                            format: _format,
-                            surface: _surface,
-                          ),
+            if (isWideStudio)
+              buildWideStudioBody()
+            else if (isShortHeight)
+              // When vertical room is tight (split-screen / short landscape),
+              // scroll the preview and controls together so nothing overflows.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.gutter,
+                        ),
+                        child: buildLivePreview(
+                          maxHeight: size.height * (textScale > 1.5 ? 0.14 : 0.30),
                         ),
                       ),
-                    ),
+                      buildCompactControls(compact: true),
+                    ],
                   ),
                 ),
+              )
+            else ...[
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.gutter,
+                  ),
+                  child: buildLivePreview(maxHeight: size.height * 0.36),
+                ),
               ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.gutter,
-                14.0,
-                AppSpacing.gutter,
-                AppSpacing.s6,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l.shareStyleLabel,
-                    style:
-                        AppTypography.caption.copyWith(color: theme.textMuted),
-                  ),
-                  const SizedBox(height: 8.0),
-
-                  // Six live previews in a horizontal strip so every 4:5 card
-                  // stays true to aspect and large enough to read its layout.
-                  Semantics(
-                    label: l.shareStyleLabel,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0;
-                              i < ShareCardStyle.pickerOrder.length;
-                              i++) ...[
-                            if (i > 0) const SizedBox(width: 10.0),
-                            _StyleTile(
-                              width: isTablet ? 78.0 : 72.0,
-                              label: styleName(ShareCardStyle.pickerOrder[i]),
-                              selected:
-                                  ShareCardStyle.pickerOrder[i] == _style,
-                              onTap: () => setState(
-                                () => _style = ShareCardStyle.pickerOrder[i],
-                              ),
-                              child: IgnorePointer(
-                                child: ShareCardView(
-                                  observation: widget.observation,
-                                  style: ShareCardStyle.pickerOrder[i],
-                                  format: ShareCardFormat.portrait4x5,
-                                  surface: _surface,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 14.0),
-                  Row(
-                    children: [
-                      Text(
-                        l.shareFormatLabel,
-                        style: AppTypography.caption
-                            .copyWith(color: theme.textMuted),
-                      ),
-                      const SizedBox(width: 10.0),
-                      _ToggleChip(
-                        label: '4:5',
-                        selected: _format == ShareCardFormat.portrait4x5,
-                        onPressed: () => setState(
-                          () => _format = ShareCardFormat.portrait4x5,
-                        ),
-                      ),
-                      const SizedBox(width: 8.0),
-                      _ToggleChip(
-                        label: '9:16',
-                        selected: _format == ShareCardFormat.story9x16,
-                        onPressed: () => setState(
-                          () => _format = ShareCardFormat.story9x16,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10.0),
-                  Row(
-                    children: [
-                      Text(
-                        l.shareSurfaceLabel,
-                        style: AppTypography.caption
-                            .copyWith(color: theme.textMuted),
-                      ),
-                      const SizedBox(width: 10.0),
-                      _ToggleChip(
-                        label: l.shareSurfaceLight,
-                        selected: _surface == ShareCardSurface.light,
-                        onPressed: () =>
-                            setState(() => _surface = ShareCardSurface.light),
-                      ),
-                      const SizedBox(width: 8.0),
-                      _ToggleChip(
-                        label: l.shareSurfaceDark,
-                        selected: _surface == ShareCardSurface.dark,
-                        onPressed: () =>
-                            setState(() => _surface = ShareCardSurface.dark),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 18.0),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      // The words on their own, for a thread that wants text.
-                      AppButton(
-                        label: l.actionCopyText,
-                        variant: AppButtonVariant.ghost,
-                        size: AppButtonSize.md,
-                        onPressed: () => _choose(_ShareAction.copy),
-                      ),
-                      const SizedBox(width: 10.0),
-                      AppButton(
-                        label: l.actionShareStone,
-                        variant: AppButtonVariant.ink,
-                        size: AppButtonSize.md,
-                        onPressed: () => _choose(_ShareAction.image),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+              buildCompactControls(),
+            ],
           ],
         ),
       ),
@@ -380,7 +510,7 @@ class _ShareSheetState extends State<_ShareSheet> {
 
 /// One of the six styles. The live miniature is the hero; selection is a
 /// hairline outline plus the ink-filled name — never a loud tick.
-class _StyleTile extends StatelessWidget {
+class _StyleTile extends StatefulWidget {
   final double width;
   final String label;
   final bool selected;
@@ -396,67 +526,89 @@ class _StyleTile extends StatelessWidget {
   });
 
   @override
+  State<_StyleTile> createState() => _StyleTileState();
+}
+
+class _StyleTileState extends State<_StyleTile> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
     final l = AppLocalizations.of(context)!;
 
     return Semantics(
       button: true,
-      selected: selected,
+      selected: widget.selected,
       // One spoken node per tile: role, state, and the Malayalam name. The
       // live preview below is decorative — TalkBack must never read the
       // whole observation six times over.
       excludeSemantics: true,
-      label: '${l.shareStyleLabel}: $label',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: SizedBox(
-          width: width,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: width,
-                height: width * 5.0 / 4.0,
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: selected
-                          ? theme.accentInk
-                          : theme.border,
-                      width: selected ? 2.0 : 1.0,
+      label: '${l.shareStyleLabel}: ${widget.label}',
+      onTap: widget.onTap,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: InkWell(
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: SizedBox(
+            width: widget.width,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: widget.width,
+                  height: widget.width * 5.0 / 4.0,
+                  child: Container(
+                    foregroundDecoration: BoxDecoration(
+                      border: Border.all(
+                        color: _focused
+                            ? theme.focusRing
+                            : (widget.selected
+                                ? theme.accentInk
+                                : theme.border),
+                        width: (_focused || widget.selected) ? 2.0 : 1.0,
+                      ),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.sm - 1.5),
-                    // Output pixels scaled into ~72 logical px — heavy at
-                    // six-up, so raster-cache each miniature once settled.
-                    child: RepaintBoundary(
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: SizedBox(
-                          width: ShareCardFormat.portrait4x5.width,
-                          height: ShareCardFormat.portrait4x5.height,
-                          child: child,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.sm - 1.5),
+                      // Output pixels scaled into ~72 logical px — heavy at
+                      // six-up, so raster-cache each miniature once settled.
+                      child: RepaintBoundary(
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: SizedBox(
+                            width: ShareCardFormat.portrait4x5.width,
+                            height: ShareCardFormat.portrait4x5.height,
+                            child: widget.child,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 6.0),
-              Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.fade,
-                style: AppTypography.caption.copyWith(
-                  color: selected ? theme.text : theme.textMuted,
+                const SizedBox(height: 6.0),
+                Text(
+                  widget.label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    color: widget.selected ? theme.text : theme.textMuted,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -468,15 +620,10 @@ class _StyleTile extends StatelessWidget {
 /// same way the theme list marks the surface in use.
 ///
 /// The visual chip stays small and quiet, but the tap target extends to
-/// the 44px accessibility minimum via transparent outer padding — the
+/// the 48px Android touch minimum via transparent outer padding — the
 /// expanded area is part of this chip alone, so neighbours stay out of
 /// finger reach of each other.
-///
-/// The chip is drawn here rather than delegated to [AppButton]: a disabled
-/// inner button still owns its gesture arena and swallows taps aimed at
-/// this wrapper (regression found on device), so the wrapper owns the one
-/// and only handler.
-class _ToggleChip extends StatelessWidget {
+class _ToggleChip extends StatefulWidget {
   final String label;
   final bool selected;
   final VoidCallback onPressed;
@@ -488,36 +635,63 @@ class _ToggleChip extends StatelessWidget {
   });
 
   @override
+  State<_ToggleChip> createState() => _ToggleChipState();
+}
+
+class _ToggleChipState extends State<_ToggleChip> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).app;
 
-    final fg = selected ? theme.textOnInk : theme.text;
+    final fg = widget.selected ? theme.textOnInk : theme.text;
     final box = BoxDecoration(
-      color: selected ? theme.inkFill : Colors.transparent,
+      color: widget.selected ? theme.inkFill : Colors.transparent,
       border: Border.all(
-        color: selected ? theme.inkFill : theme.borderStrong,
-        width: 1.0,
+        color: _focused
+            ? theme.focusRing
+            : (widget.selected ? theme.inkFill : theme.borderStrong),
+        width: _focused ? 2.0 : 1.0,
       ),
       borderRadius: BorderRadius.circular(AppRadius.pill),
     );
 
     return Semantics(
-      selected: selected,
+      selected: widget.selected,
       button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: Padding(
-          // (44 − 32) / 2 on every side of the 32px chip box.
-          padding: const EdgeInsets.all(6.0),
-          child: Container(
-            height: 32.0,
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            decoration: box,
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: AppTypography.caption.copyWith(color: fg),
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onPressed();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onPressed,
+          child: Padding(
+            // Expands the visual 32px chip to >= 48dp touch height.
+            padding:
+                const EdgeInsets.symmetric(horizontal: 6.0, vertical: 8.0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 36.0, minHeight: 32.0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12.0,
+                  vertical: 4.0,
+                ),
+                decoration: box,
+                alignment: Alignment.center,
+                child: Text(
+                  widget.label,
+                  style: AppTypography.caption.copyWith(color: fg),
+                ),
+              ),
             ),
           ),
         ),
