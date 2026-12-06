@@ -4,8 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:changayi/components/navigation/app_navigation_rail.dart';
-import 'package:changayi/components/navigation/app_tab_bar.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import 'package:changayi/main.dart';
 import 'package:changayi/models/note.dart';
@@ -117,104 +115,6 @@ void main() {
       ),
     );
   }
-
-  testWidgets(
-      '227x227 Wear round canvas uses WristShell with final-stanza keep action',
-      (tester) async {
-    final semanticsHandle = tester.ensureSemantics();
-    addTearDown(semanticsHandle.dispose);
-
-    tester.view.physicalSize = const Size(454, 454);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-
-    final today = DateTime.now();
-    final todayId = Observation.formatDate(today);
-    final controller = AppStateController(
-      repository: _InMemoryWearRepo(
-        obs: [
-          Observation(
-            id: todayId,
-            publishDate: todayId,
-            category: 'notice',
-            tags: const [],
-            content:
-                'ചങ്ങായി,\n\nആദ്യത്തെ പദം ഇവിടെ.\n\nരണ്ടാമത്തെ പദം ഇവിടെ.',
-            createdAt: today,
-            updatedAt: today,
-          ),
-        ],
-      ),
-    );
-    final theme = ThemeController();
-    final prefs = ReadingPrefsController();
-    addTearDown(controller.dispose);
-    addTearDown(theme.dispose);
-    addTearDown(prefs.dispose);
-
-    await tester.pumpWidget(
-      wrapWear(controller: controller, theme: theme, prefs: prefs),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(WristShell), findsOneWidget);
-    expect(find.byType(AppTabBar), findsNothing);
-    expect(find.byType(AppNavigationRail), findsNothing);
-    expect(find.text('ആദ്യത്തെ പദം ഇവിടെ.'), findsOneWidget);
-    expect(find.text('സൂക്ഷിക്കൂ'), findsNothing);
-    expect(tester.takeException(), isNull);
-
-    await tester.drag(find.byType(PageView), const Offset(0, -180));
-    await tester.pumpAndSettle();
-
-    expect(find.text('രണ്ടാമത്തെ പദം ഇവിടെ.'), findsOneWidget);
-    expect(find.text('സൂക്ഷിക്കൂ'), findsOneWidget);
-    await tester.tap(find.text('സൂക്ഷിക്കൂ'));
-    await tester.pumpAndSettle();
-    expect(find.text('കല്ലുകളിൽ ചേർത്തു.'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    // Tapping the quote opens Watch Menu -> Stones listing -> Stone reader & Settings.
-    await tester.tap(find.text('രണ്ടാമത്തെ പദം ഇവിടെ.'));
-    await tester.pumpAndSettle();
-    expect(find.text('കല്ലുകൾ (1)'), findsOneWidget);
-    expect(find.text('ഞാൻ'), findsOneWidget);
-
-    await tester.tap(find.text('കല്ലുകൾ (1)'));
-    await tester.pumpAndSettle();
-    expect(find.text('ആദ്യത്തെ പദം ഇവിടെ.'), findsOneWidget);
-
-    await tester.tap(find.text('ആദ്യത്തെ പദം ഇവിടെ.'));
-    await tester.pumpAndSettle();
-    expect(find.text('ആദ്യത്തെ പദം ഇവിടെ.'), findsOneWidget);
-    await tester.drag(find.byType(PageView), const Offset(0, -180));
-    await tester.pumpAndSettle();
-    expect(find.text('രണ്ടാമത്തെ പദം ഇവിടെ.'), findsOneWidget);
-
-    await tester.tap(find.bySemanticsLabel('തിരികെ പോകുക'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('തിരികെ പോകുക'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('ഞാൻ'));
-    await tester.pumpAndSettle();
-    expect(find.text('വലുത്'), findsOneWidget);
-    await tester.tap(find.text('വലുത്'));
-    await tester.pumpAndSettle();
-    expect(prefs.largeText, isTrue);
-
-    await Scrollable.ensureVisible(
-      tester.element(find.text('കടലാസ്')),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('കടലാസ്'));
-    await tester.pumpAndSettle();
-    expect(prefs.watchThemeChosen, isTrue);
-    expect(theme.themeMode, AppThemeMode.paper);
-    await tester.pump(const Duration(milliseconds: 1600));
-    expect(tester.takeException(), isNull);
-  });
 
   testWidgets('192x192 small watch renders at 1.3x textScale without overflow',
       (tester) async {

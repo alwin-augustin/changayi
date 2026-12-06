@@ -184,9 +184,7 @@ class _WristShellState extends State<WristShell> {
   }
 
   Future<void> _handleKeep(AppStateController controller, bool wasSaved) async {
-    await HapticFeedback.lightImpact();
-    await controller.toggleSave();
-    if (!mounted) return;
+    unawaited(HapticFeedback.lightImpact());
     if (!wasSaved) {
       setState(() => _showKeptConfirmation = true);
       _keptTimer?.cancel();
@@ -198,6 +196,7 @@ class _WristShellState extends State<WristShell> {
     } else {
       setState(() => _showKeptConfirmation = false);
     }
+    await controller.toggleSave();
   }
 
   void _handleBack() {
@@ -373,26 +372,36 @@ class _WristShellState extends State<WristShell> {
                   ? (_showKeptConfirmation
                         ? Semantics(
                             liveRegion: true,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AppHandIcon(
-                                  AppHandIconData.cairn,
-                                  size: 16.0,
-                                  color: palette.accentInk,
-                                  fill: true,
-                                ),
-                                const SizedBox(width: 6.0),
-                                Text(
-                                  l.stoneAddedNote,
-                                  style: TextStyle(
-                                    fontFamily: AppTypography.fontHand,
-                                    fontSize: 13.0,
-                                    height: 1.25,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth:
+                                    (diameter * 0.64).clamp(112.0, 152.0),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AppHandIcon(
+                                    AppHandIconData.cairn,
+                                    size: 16.0,
                                     color: palette.accentInk,
+                                    fill: true,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 6.0),
+                                  Flexible(
+                                    child: Text(
+                                      l.stoneAddedNote,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: AppTypography.fontHand,
+                                        fontSize: 13.0,
+                                        height: 1.25,
+                                        color: palette.accentInk,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           )
                         : _WristKeepPill(
@@ -1324,11 +1333,9 @@ class _WristKeepPillState extends State<_WristKeepPill> {
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
           onTapDown: (_) => setState(() => _pressed = true),
-          onTapUp: (_) {
-            setState(() => _pressed = false);
-            widget.onTap?.call();
-          },
+          onTapUp: (_) => setState(() => _pressed = false),
           onTapCancel: () => setState(() => _pressed = false),
           child: ConstrainedBox(
             constraints: BoxConstraints(
