@@ -1,74 +1,142 @@
 /* Changayi — Editorial Reading Room & Landing Styles
    Tokens faithfully ported from lib/theme/tokens.dart */
 
+/* Malayalam typefaces. WOFF2 first, TTF kept for older engines.
+   Both faces cover Malayalam (U+0D00–U+0D7F) plus Latin. */
 @font-face {
   font-family: "Manjari";
-  src: url("/fonts/Manjari-Regular.ttf") format("truetype");
+  src: url("/fonts/Manjari-Regular.woff2") format("woff2"),
+       url("/fonts/Manjari-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Manjari";
-  src: url("/fonts/Manjari-Bold.ttf") format("truetype");
+  src: url("/fonts/Manjari-Bold.woff2") format("woff2"),
+       url("/fonts/Manjari-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Chilanka";
-  src: url("/fonts/Chilanka-Regular.ttf") format("truetype");
+  src: url("/fonts/Chilanka-Regular.woff2") format("woff2"),
+       url("/fonts/Chilanka-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
+/* Metric-matched local fallback, so Malayalam text keeps its line rhythm
+   while the web font loads and never jumps on slower connections. */
+@font-face {
+  font-family: "Changayi Fallback";
+  src: local("Noto Sans Malayalam"), local("Manjari"), local("Nirmala UI");
+  size-adjust: 104%;
+  ascent-override: 92%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
 
 :root {
-  /* Core brand palette tokens */
-  --paper-50: #FCFAF4;
+  /* ---------- Palette ----------
+     Paper, ink, forest green (primary), earth (secondary accent). */
+  --paper-50: #FDFAF2;
+  --paper-100: #FBF7EC;
+  --paper-200: #F2EDE0;
+  --paper-300: #EAE3D2;
+  --paper-400: #D8CDB6;
   --leaf-500: #7C8A63;
   --leaf-ink: #455240;
 
-  /* Active surface tokens — Paper (കടലാസ്) default */
+  --green-900: #2C4432;
+  --green-700: #3B5A40;
+  --green-600: #4A6B4C;
+  --green-300: #A9BC9F;
+  --green-100: #E3EADB;
+  --green-50: #EEF2E7;
+
+  --earth-700: #8E5230;
+  --earth-600: #B06A42;
+  --earth-300: #DDB78C;
+  --earth-100: #F1E4D3;
+
+  /* ---------- Active surface tokens — Paper (കടലാസ്) default ---------- */
   --bg: #F2EDE0;
-  --bg-elevated: #F8F4E9;
-  --surface: #F7F3E8;
+  --bg-elevated: #FBF7EC;
+  --surface: #FBF7EC;
   --surface-quiet: #EAE3D2;
 
-  --text: #26221B;
-  --text-secondary: #5C554A;
+  --text: #241F17;
+  --text-secondary: #4C463C;
   --text-muted: #6A6256;
-  --text-faint: #7B7366;
-  --text-on-ink: #F4EFE2;
+  --text-faint: #857C6D;
+  --text-on-ink: #F7F2E4;
 
-  --accent: #C07A4B;
+  --accent: #B06A42;
   --accent-deep: #8E5230;
-  --accent-wash: #EDDFD0;
+  --accent-wash: #F1E4D3;
 
-  --border: #DDD5C2;
-  --border-strong: #CCC2AA;
-  --hairline: rgba(38, 34, 27, 0.08);
+  --border: #DDD3BE;
+  --border-strong: #C8BCA2;
+  --hairline: rgba(36, 31, 23, 0.09);
 
-  --ink-fill: #26221B;
-  --ink-fill-hover: #4A443A;
-  --shadow-soft: 0 2px 10px rgba(33, 29, 23, 0.05), 0 12px 32px -14px rgba(33, 29, 23, 0.14);
-  --shadow-card: 0 4px 20px -8px rgba(33, 29, 23, 0.12), 0 24px 56px -24px rgba(33, 29, 23, 0.22);
-  --shadow-phone: 0 24px 64px -22px rgba(33, 29, 23, 0.34), 0 6px 18px -8px rgba(33, 29, 23, 0.18);
+  --ink-fill: var(--green-900);
+  --ink-fill-hover: var(--green-700);
 
+  /* ---------- Type ---------- */
+  --font-body: "Manjari", "Changayi Fallback", "Noto Sans Malayalam", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hand: "Chilanka", "Manjari", "Changayi Fallback", "Noto Sans Malayalam", sans-serif;
+
+  --fs-micro: clamp(0.72rem, 0.69rem + 0.12vw, 0.78rem);
+  --fs-caption: clamp(0.82rem, 0.79rem + 0.16vw, 0.9rem);
+  --fs-label: clamp(0.92rem, 0.88rem + 0.18vw, 1rem);
+  --fs-body: clamp(1rem, 0.96rem + 0.22vw, 1.08rem);
+  --fs-title: clamp(1.32rem, 1.1rem + 0.85vw, 1.68rem);
+  --fs-display: clamp(1.7rem, 1.35rem + 1.5vw, 2.35rem);
+  --fs-hero: clamp(2.9rem, 1.7rem + 4.4vw, 4.6rem);
+
+  --lh-tight: 1.06;
+  --lh-title: 1.3;
+  --lh-body: 1.72;
+  --lh-reading: 1.5;
+
+  /* ---------- Space ---------- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 32px;
+  --s8: 40px;
+  --s9: 48px;
+  --s10: 64px;
+  --s11: 80px;
+  --s12: 96px;
+  --gutter: clamp(18px, 4vw, 28px);
+
+  /* ---------- Shape ---------- */
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-xl: 32px;
+  --radius-card: 26px;
   --pill: 999px;
 
   --readable: 680px;
   --measure: 560px;
-  --maxw: 1120px;
+  --maxw: 1140px;
 
   --ease-paper: cubic-bezier(0.2, 0, 0, 1);
   --dur-normal: 240ms;
   --dur-reading: 340ms;
   --dur-slow: 600ms;
+
+  /* ---------- Elevation ---------- */
+  --shadow-soft: 0 2px 10px rgba(33, 29, 23, 0.05), 0 12px 32px -14px rgba(33, 29, 23, 0.14);
+  --shadow-card: 0 4px 20px -8px rgba(33, 29, 23, 0.12), 0 24px 56px -24px rgba(33, 29, 23, 0.22);
+  --shadow-phone: 0 24px 64px -22px rgba(33, 29, 23, 0.34), 0 6px 18px -8px rgba(33, 29, 23, 0.18);
 }
 
 /* Surface 2: Clay (കളിമണ്ണ്) */
@@ -160,7 +228,7 @@ html {
 
 body {
   margin: 0;
-  font-family: "Manjari", "Noto Sans Malayalam", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--bg);
   background-image: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 252, 244, 0.35), transparent 72%);
   color: var(--text);
@@ -209,20 +277,29 @@ button:focus-visible {
 .section-title,
 .obs-text,
 .specimen-quote {
-  font-family: "Chilanka", "Manjari", "Noto Sans Malayalam", sans-serif;
+  font-family: var(--font-hand);
   font-weight: 400;
 }
 
 .wrap {
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 var(--gutter);
 }
 
 .readable {
   max-width: var(--readable);
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 var(--gutter);
+}
+
+/* Sticky masthead needs scroll offset on anchor targets. */
+#top,
+#reading-room,
+#experience,
+#styles,
+#privacy {
+  scroll-margin-top: 96px;
 }
 
 /* ---------- Logo treatment across light & charcoal ---------- */
@@ -333,13 +410,205 @@ button:focus-visible {
   transform: scale(1.1);
 }
 
-/* ---------- Hero ---------- */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  gap: 56px;
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
   align-items: center;
-  padding: 64px 0 88px;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 50px;
+  padding: 0 var(--s6);
+  border: 1px solid transparent;
+  border-radius: var(--pill);
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-normal) var(--ease-paper),
+              border-color var(--dur-normal) var(--ease-paper),
+              color var(--dur-normal) var(--ease-paper),
+              transform var(--dur-normal) var(--ease-paper),
+              box-shadow var(--dur-normal) var(--ease-paper);
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  transition: transform var(--dur-normal) var(--ease-paper);
+}
+.btn:hover svg { transform: translateX(3px); }
+.btn--primary {
+  background: var(--green-900);
+  border-color: var(--green-900);
+  color: var(--text-on-ink);
+  box-shadow: 0 12px 26px -16px rgba(44, 68, 50, 0.85);
+}
+.btn--primary:hover {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: var(--text-on-ink);
+}
+.btn--secondary {
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  border-color: var(--border-strong);
+  color: var(--green-900);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.btn--secondary:hover { background: var(--surface); }
+[data-surface="charcoal"] .btn--primary {
+  background: var(--green-300);
+  border-color: var(--green-300);
+  color: #1F2A20;
+  box-shadow: none;
+}
+[data-surface="charcoal"] .btn--primary:hover { background: #BDCCB2; border-color: #BDCCB2; }
+[data-surface="charcoal"] .btn--secondary { color: var(--text); background: rgba(240, 235, 224, 0.06); }
+
+/* Reusable raised surface */
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- Masthead: floating pill navigation ---------- */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  padding-block: var(--s3) var(--s2);
+  background: linear-gradient(180deg, var(--bg) 58%, transparent);
+}
+.masthead__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 62px;
+  padding: var(--s2) var(--s3) var(--s2) var(--s5);
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--pill);
+  box-shadow: var(--shadow-soft);
+  -webkit-backdrop-filter: blur(14px) saturate(1.04);
+  backdrop-filter: blur(14px) saturate(1.04);
+  transition: background-color var(--dur-slow) var(--ease-paper),
+              border-color var(--dur-slow) var(--ease-paper);
+}
+.masthead__bar .brand { flex: none; }
+.masthead__bar .brand img { width: 28px; height: 26px; }
+.masthead__bar .brand .wordmark { font-size: 1.5rem; }
+
+.masthead__nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 auto;
+  flex: 0 1 auto;
+}
+.masthead__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 var(--s4);
+  border-radius: var(--pill);
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-normal) var(--ease-paper),
+              color var(--dur-normal) var(--ease-paper);
+}
+.masthead__nav a:hover,
+.masthead__nav a[aria-current="page"] {
+  background: var(--green-50);
+  color: var(--green-900);
+  text-decoration: none;
+}
+[data-surface="charcoal"] .masthead__nav a:hover,
+[data-surface="charcoal"] .masthead__nav a[aria-current="page"] {
+  background: var(--surface-quiet);
+  color: var(--text);
+}
+
+.masthead__utils {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s3);
+  flex: none;
+  /* Keeps the nav optically centred when a page has no surface dots. */
+  min-width: 150px;
+}
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.nav-toggle svg { width: 20px; height: 20px; }
+.nav-toggle:hover { border-color: var(--border-strong); }
+
+/* ---------- Hero: editorial copy over a cinematic Kerala photograph ---------- */
+.hero {
+  position: relative;
+  padding-block: var(--s2) var(--s10);
+}
+.hero-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: clamp(540px, 54vw, 660px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: clamp(22px, 2.4vw, 32px);
+  box-shadow: var(--shadow-card);
+}
+.hero-media {
+  position: absolute;
+  inset: 0;
+}
+.hero-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 66% center;
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg,
+      var(--surface) 0%,
+      color-mix(in srgb, var(--surface) 97%, transparent) 24%,
+      color-mix(in srgb, var(--surface) 78%, transparent) 38%,
+      color-mix(in srgb, var(--surface) 26%, transparent) 56%,
+      transparent 74%),
+    linear-gradient(0deg, rgba(30, 36, 27, 0.26), transparent 46%);
+}
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  width: min(560px, 55%);
+  padding: clamp(28px, 4.2vw, 60px);
 }
 .eyebrow {
   display: flex;
@@ -363,10 +632,18 @@ button:focus-visible {
   margin-bottom: 18px;
 }
 .hero h1 {
-  font-size: clamp(3rem, 6.2vw, 4.4rem);
-  line-height: 1.06;
+  font-family: var(--font-hand);
+  font-size: var(--fs-hero);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.005em;
   margin: 0;
   color: var(--text);
+}
+.hero .hand-underline {
+  width: 104px;
+  height: 12px;
+  margin-top: 6px;
+  color: var(--green-600);
 }
 .hand-underline {
   display: block;
@@ -376,26 +653,44 @@ button:focus-visible {
   color: var(--accent);
 }
 .hero .tagline {
-  font-family: "Chilanka", "Manjari", sans-serif;
-  font-size: clamp(1.25rem, 2.3vw, 1.5rem);
-  color: var(--accent-deep);
-  margin: 0 0 16px;
-  line-height: 1.5;
+  font-family: var(--font-hand);
+  font-size: clamp(1.28rem, 0.95rem + 1.2vw, 1.62rem);
+  line-height: 1.48;
+  color: var(--green-900);
+  margin: 0 0 var(--s3);
+  max-width: 24ch;
+}
+[data-surface="charcoal"] .hero .tagline { color: #CBD9BF; }
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s5);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+.hero-kicker::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--earth-600);
+  flex: none;
 }
 .hero p.lede {
-  font-size: 1.08rem;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
   color: var(--text-secondary);
-  max-width: 40ch;
-  margin: 0 0 32px;
-  line-height: 1.75;
+  max-width: 34ch;
+  margin: 0 0 var(--s6);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: var(--s3);
+  margin-bottom: var(--s5);
 }
 .store-badge {
   display: inline-flex;
@@ -468,20 +763,25 @@ button:focus-visible {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--text-faint);
+  background: var(--green-600);
 }
 .hero-assurances li:first-child::before {
   display: none;
 }
 
-/* Hero composition: real app phone + printed share card */
-.hero-stage {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 16px 0;
+/* Printed share card resting on the hero photograph */
+.hero .hero-card-flip-wrap {
+  position: absolute;
+  right: clamp(16px, 2.4vw, 34px);
+  bottom: clamp(16px, 2.4vw, 34px);
+  width: 182px;
+  margin: 0;
+  padding-bottom: 0;
+  z-index: 3;
 }
+/* The button's aria-label already explains the flip; the printed hint would
+   sit on the photograph and add noise. */
+.hero .hero-card-hint { display: none; }
 .phone-frame {
   position: relative;
   width: 278px;
@@ -1302,31 +1602,6 @@ footer .madein {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 44px;
-    padding: 42px 0 64px;
-    text-align: center;
-  }
-  .eyebrow {
-    justify-content: center;
-  }
-  .hero-title-wrap {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .hero .hand-underline {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .hero p.lede {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .hero-actions,
-  .hero-assurances {
-    justify-content: center;
-  }
   .reading-stage {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -1413,6 +1688,91 @@ footer .madein {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* ---------- Phase 2 responsive: masthead + hero ---------- */
+@media (max-width: 1100px) {
+  .masthead__nav a { padding: 0 var(--s3); }
+  .hero-copy { width: min(520px, 60%); }
+}
+
+@media (max-width: 900px) {
+  .nav-toggle { display: inline-flex; }
+  .masthead__utils { min-width: 0; }
+  .masthead__bar { padding-right: var(--s2); }
+  .masthead__nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: var(--s2);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .masthead.is-open .masthead__nav { display: flex; }
+  .masthead__nav a {
+    padding: var(--s3) var(--s4);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-body);
+  }
+  .hero-card { min-height: 540px; align-items: flex-start; }
+  .hero-copy { width: 100%; padding: var(--s7) var(--s6) 34%; }
+  .hero p.lede { max-width: 40ch; }
+  .hero-scrim {
+    background:
+      linear-gradient(180deg,
+        var(--surface) 0%,
+        var(--surface) 44%,
+        color-mix(in srgb, var(--surface) 88%, transparent) 60%,
+        color-mix(in srgb, var(--surface) 40%, transparent) 76%,
+        color-mix(in srgb, var(--surface) 6%, transparent) 94%),
+      linear-gradient(0deg, rgba(30, 36, 27, 0.3), transparent 40%);
+  }
+  .hero .hero-card-flip-wrap { display: none; }
+}
+
+@media (max-width: 680px) {
+  .masthead { padding-block: var(--s2); }
+  .masthead__bar { min-height: 58px; padding-left: var(--s4); }
+  .surface-dots { gap: 10px; padding: 6px 10px; }
+  .surface-dot { width: 13px; height: 13px; }
+  .hero-assurances {
+    flex-direction: column;
+    gap: var(--s1);
+    font-size: 0.86rem;
+  }
+  .hero-assurances li::before { display: none; }
+  .hero { padding-bottom: var(--s9); }
+  .hero-card {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    border-radius: 22px;
+  }
+  .hero-copy {
+    order: 1;
+    width: 100%;
+    padding: var(--s6) var(--s5) var(--s7);
+  }
+  .hero-media {
+    position: relative;
+    inset: auto;
+    order: 2;
+    height: min(66vw, 300px);
+  }
+  .hero-media img { object-position: 68% 42%; }
+  .hero-scrim { display: none; }
+  .hero .tagline { max-width: none; }
+  .hero p.lede { max-width: none; }
+  .hero-actions { gap: var(--s2); }
+  .hero-actions .btn { flex: 1 1 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

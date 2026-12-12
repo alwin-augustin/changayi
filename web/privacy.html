@@ -12,8 +12,8 @@
   <link rel="icon" type="image/png" href="/assets/icon.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preload" href="/fonts/Manjari-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="/fonts/Chilanka-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/Manjari-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Chilanka-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     (function () {
       try {
@@ -61,17 +61,29 @@
 </head>
 <body>
 
-  <header class="topbar-wrap">
-    <div class="wrap topbar">
-      <a class="brand" href="/">
-        <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="" width="30" height="28">
-        <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="" width="30" height="28">
-        <span class="wordmark">ചങ്ങായി</span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="/about">എന്താണ് ചങ്ങായി?</a>
-        <a href="/">Home</a>
-      </nav>
+  <header class="masthead" id="site-header">
+    <div class="wrap">
+      <div class="masthead__bar">
+        <a class="brand" href="/" aria-label="ചങ്ങായി ഹോം">
+          <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="" width="28" height="26">
+          <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="" width="28" height="26">
+          <span class="wordmark">ചങ്ങായി</span>
+        </a>
+        <nav class="masthead__nav" id="primary-nav" aria-label="പ്രധാന ലിങ്കുകൾ">
+          <a href="/#reading-room">ഇന്ന്</a>
+          <a href="/#experience">ആപ്പ്</a>
+          <a href="/#styles">കാർഡുകൾ</a>
+          <a href="/about">എന്താണ് ചങ്ങായി?</a>
+          <a href="/privacy">സ്വകാര്യത</a>
+        </nav>
+        <div class="masthead__utils">
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="മെനു തുറക്കുക">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -155,6 +167,7 @@
     </div>
   </footer>
 
+  <script src="/site-nav.js" defer></script>
   <script>
     document.getElementById("yr").textContent = new Date().getFullYear();
     document.querySelectorAll("img").forEach(function (img) {

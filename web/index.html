@@ -15,8 +15,9 @@
   <link rel="icon" type="image/png" href="/assets/icon.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preload" href="/fonts/Manjari-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="/fonts/Chilanka-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/Manjari-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Chilanka-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/assets/hero-veranda.jpg" fetchpriority="high">
   <script>
     (function () {
       try {
@@ -99,29 +100,37 @@
 </head>
 <body>
 
-  <!-- TOP BAR -->
-  <header class="topbar-wrap">
-    <div class="wrap topbar">
-      <a class="brand" href="#top" aria-label="ചങ്ങായി ഹോം">
-        <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="" width="30" height="28">
-        <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="" width="30" height="28">
-        <span class="wordmark">ചങ്ങായി</span>
-      </a>
+  <!-- MASTHEAD -->
+  <header class="masthead" id="site-header">
+    <div class="wrap">
+      <div class="masthead__bar">
+        <a class="brand" href="#top" aria-label="ചങ്ങായി ഹോം">
+          <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="" width="28" height="26">
+          <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="" width="28" height="26">
+          <span class="wordmark">ചങ്ങായി</span>
+        </a>
 
-      <div class="topbar-right">
-        <nav aria-label="പ്രധാന ലിങ്കുകൾ">
-          <a href="#reading-room">വായനാമുറി</a>
+        <nav class="masthead__nav" id="primary-nav" aria-label="പ്രധാന ലിങ്കുകൾ">
+          <a href="#reading-room">ഇന്ന്</a>
           <a href="#experience">ആപ്പ്</a>
           <a href="#styles">കാർഡുകൾ</a>
           <a href="/about">എന്താണ് ചങ്ങായി?</a>
           <a href="/privacy">സ്വകാര്യത</a>
         </nav>
 
-        <div class="surface-dots" role="group" aria-label="കടലാസ് നിറം മാറ്റുക">
-          <button type="button" class="surface-dot" data-swatch="paper" data-surface-set="paper" aria-label="കടലാസ് (Paper)" aria-pressed="true" title="കടലാസ്"></button>
-          <button type="button" class="surface-dot" data-swatch="clay" data-surface-set="clay" aria-label="കളിമണ്ണ് (Clay)" aria-pressed="false" title="കളിമണ്ണ്"></button>
-          <button type="button" class="surface-dot" data-swatch="cotton" data-surface-set="cotton" aria-label="പരുത്തി (Cotton)" aria-pressed="false" title="പരുത്തി"></button>
-          <button type="button" class="surface-dot" data-swatch="charcoal" data-surface-set="charcoal" aria-label="കരി (Charcoal)" aria-pressed="false" title="കരി"></button>
+        <div class="masthead__utils">
+          <div class="surface-dots" role="group" aria-label="കടലാസ് നിറം മാറ്റുക">
+            <button type="button" class="surface-dot" data-swatch="paper" data-surface-set="paper" aria-label="കടലാസ് (Paper)" aria-pressed="true" title="കടലാസ്"></button>
+            <button type="button" class="surface-dot" data-swatch="clay" data-surface-set="clay" aria-label="കളിമണ്ണ് (Clay)" aria-pressed="false" title="കളിമണ്ണ്"></button>
+            <button type="button" class="surface-dot" data-swatch="cotton" data-surface-set="cotton" aria-label="പരുത്തി (Cotton)" aria-pressed="false" title="പരുത്തി"></button>
+            <button type="button" class="surface-dot" data-swatch="charcoal" data-surface-set="charcoal" aria-label="കരി (Charcoal)" aria-pressed="false" title="കരി"></button>
+          </div>
+
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="മെനു തുറക്കുക">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -130,12 +139,17 @@
   <main id="top">
     <!-- HERO -->
     <section class="wrap hero">
-      <div class="hero-copy">
-        <p class="eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span>മലയാളം കുറിപ്പുകൾ</span>
-        </p>
+      <div class="hero-card">
+        <div class="hero-media">
+          <img src="/assets/hero-veranda.jpg"
+               srcset="/assets/hero-veranda-900.jpg 900w, /assets/hero-veranda.jpg 1248w"
+               sizes="(max-width: 900px) 100vw, 1140px"
+               alt="മഴയിൽ ഒരു കേരള വരാന്ത — മേശപ്പുറത്ത് ചായയും പുസ്തകവും"
+               width="1248" height="832" fetchpriority="high" decoding="async">
+          <span class="hero-scrim" aria-hidden="true"></span>
+        </div>
 
+        <div class="hero-copy">
         <div class="hero-title-wrap">
           <h1>ചങ്ങായി</h1>
           <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
@@ -145,22 +159,19 @@
         </div>
 
         <p class="tagline">ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ.</p>
+        <p class="hero-kicker">365 ദിവസം · 365 ചെറിയ നിരീക്ഷണങ്ങൾ</p>
         <p class="lede">
           ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം. ഉപദേശങ്ങളില്ല, പ്രൊഡക്ടിവിറ്റി ബഹളങ്ങളില്ല — ദിവസം മുഴുവൻ കൂടെ കൊണ്ടുനടക്കാൻ ചെറിയൊരു വരി മാത്രം.
         </p>
 
         <div class="hero-actions">
-          <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">
-            <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
-              <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"/>
+          <a class="btn btn--primary" href="#reading-room">
+            ഇന്നത്തെ വരി വായിക്കൂ
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
             </svg>
-            <span class="badge-text">
-              <small>Android ആപ്പ്</small>
-              Google Play-ൽ ലഭ്യമാണ്
-            </span>
           </a>
-
-          <a class="ghost-link" href="#reading-room">ഒരു വരി വായിക്കൂ ↓</a>
+          <a class="btn btn--secondary" href="#experience">ആപ്പ് കാണൂ</a>
         </div>
 
         <ul class="hero-assurances">
@@ -170,10 +181,6 @@
         </ul>
       </div>
 
-      <div class="hero-stage">
-        <div class="phone-frame">
-          <img id="hero-phone-img" src="/assets/shot_today.png?v=2" alt="ചങ്ങായി ആപ്പിലെ ഇന്നത്തെ വരി സ്ക്രീൻ" width="720" height="1510">
-        </div>
         <div class="hero-card-flip-wrap">
           <button type="button" class="hero-card-3d" id="hero-card-btn" aria-label="ഷെയർ കാർഡ് കടലാസും കരിയും മാറ്റുക" aria-pressed="false">
             <span class="hero-card-inner">
@@ -521,6 +528,7 @@
     </div>
   </footer>
 
+  <script src="/site-nav.js" defer></script>
   <script>
     (function () {
       document.getElementById("yr").textContent = new Date().getFullYear();
