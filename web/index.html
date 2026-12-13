@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ml" data-surface="paper">
+<html lang="ml" data-surface="paper" data-mood="dawn">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,18 +19,24 @@
   <link rel="preload" href="/fonts/Chilanka-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <script>
     (function () {
+      document.documentElement.classList.add("js");
       try {
         var s = localStorage.getItem("changayi-surface");
-        var colors = { paper: "#F2EDE0", clay: "#EDE0D2", cotton: "#FAF7F0", charcoal: "#2B2723" };
+        var colors = { paper: "#F2EDE0", clay: "#E7D5C3", cotton: "#FAF7F0", charcoal: "#231F1B" };
         if (s && colors[s]) {
           document.documentElement.setAttribute("data-surface", s);
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.setAttribute("content", colors[s]);
         }
+        var mood = localStorage.getItem("changayi-mood");
+        if (/^(dawn|morning|gold|dusk|rain|night)$/.test(mood)) {
+          document.documentElement.setAttribute("data-mood", mood);
+        }
       } catch (e) {}
     })();
   </script>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/cinema.css">
 
   <meta property="og:site_name" content="ചങ്ങായി — Changayi">
   <meta property="og:locale" content="ml_IN">
@@ -98,6 +104,14 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#today">ഇന്നത്തെ വരിയിലേക്ക് കടക്കൂ</a>
+
+  <div class="atmos" aria-hidden="true">
+    <span class="atmos-glow atmos-glow--one"></span>
+    <span class="atmos-glow atmos-glow--two"></span>
+    <span class="atmos-rain"></span>
+    <span class="atmos-dust"></span>
+  </div>
 
   <!-- TOP BAR -->
   <header class="topbar-wrap">
@@ -109,14 +123,55 @@
       </a>
 
       <div class="topbar-right">
-        <nav aria-label="പ്രധാന ലിങ്കുകൾ">
-          <a href="#reading-room">വായനാമുറി</a>
+        <nav class="scene-nav" aria-label="പ്രധാന ഭാഗങ്ങൾ">
+          <a href="#today">ഇന്ന്</a>
+          <a href="#year">വർഷം</a>
+          <a href="#light">വെളിച്ചം</a>
+          <a href="#discover">തിരയുക</a>
+          <a href="#saved">കല്ലുകൾ<span id="saved-count" class="nav-count" hidden>0</span></a>
           <a href="#experience">ആപ്പ്</a>
-          <a href="#styles">കാർഡുകൾ</a>
-          <a href="/about">എന്താണ് ചങ്ങായി?</a>
-          <a href="/privacy">സ്വകാര്യത</a>
+          <a href="/about">കുറിച്ച്</a>
         </nav>
 
+        <div class="topbar-tools">
+          <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" aria-label="അന്തരീക്ഷ ശബ്ദം ഓൺ ചെയ്യൂ" title="കാലത്തിനൊത്ത മഴയും കാറ്റും — അന്തരീക്ഷ ശബ്ദം">
+            <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M22 9l-6 6M16 9l6 6"/>
+            </svg>
+            <span class="sound-bars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span class="sound-pill-label" data-sound-label>ശബ്ദം</span>
+          </button>
+
+          <div class="surface-dots" role="group" aria-label="കടലാസ് നിറം മാറ്റുക">
+            <button type="button" class="surface-dot" data-swatch="paper" data-surface-set="paper" aria-label="കടലാസ് (Paper)" aria-pressed="true" title="കടലാസ്"></button>
+            <button type="button" class="surface-dot" data-swatch="clay" data-surface-set="clay" aria-label="കളിമണ്ണ് (Clay)" aria-pressed="false" title="കളിമണ്ണ്"></button>
+            <button type="button" class="surface-dot" data-swatch="cotton" data-surface-set="cotton" aria-label="പരുത്തി (Cotton)" aria-pressed="false" title="പരുത്തി"></button>
+            <button type="button" class="surface-dot" data-swatch="charcoal" data-surface-set="charcoal" aria-label="കരി (Charcoal)" aria-pressed="false" title="കരി"></button>
+          </div>
+
+          <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu-panel" aria-label="മെനു തുറക്കുക">
+            <span class="menu-bars" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-panel" id="menu-panel" hidden>
+      <nav aria-label="മൊബൈൽ മെനു">
+        <a href="#today">ഇന്ന് — ഇന്നത്തെ വരി</a>
+        <a href="#year">ഒരു വർഷം — 365 കല്ലുകൾ</a>
+        <a href="#light">വെളിച്ചം — ആറ് നേരങ്ങൾ</a>
+        <a href="#discover">തിരയുക — വാക്കും വിഷയവും</a>
+        <a href="#saved">സൂക്ഷിച്ച കല്ലുകൾ</a>
+        <a href="#experience">ആപ്പ് — നാല് താളുകൾ</a>
+        <a href="/about">എന്താണ് ചങ്ങായി?</a>
+        <a href="/privacy">സ്വകാര്യതാ നയം</a>
+      </nav>
+      <div class="menu-surfaces">
+        <span class="menu-surface-label">കടലാസ് നിറം</span>
         <div class="surface-dots" role="group" aria-label="കടലാസ് നിറം മാറ്റുക">
           <button type="button" class="surface-dot" data-swatch="paper" data-surface-set="paper" aria-label="കടലാസ് (Paper)" aria-pressed="true" title="കടലാസ്"></button>
           <button type="button" class="surface-dot" data-swatch="clay" data-surface-set="clay" aria-label="കളിമണ്ണ് (Clay)" aria-pressed="false" title="കളിമണ്ണ്"></button>
@@ -125,143 +180,244 @@
         </div>
       </div>
     </div>
+    <span class="scroll-thread" aria-hidden="true"></span>
   </header>
 
   <main id="top">
-    <!-- HERO -->
-    <section class="wrap hero">
-      <div class="hero-copy">
-        <p class="eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span>മലയാളം കുറിപ്പുകൾ</span>
-        </p>
+    <!-- SCENE 1 · OPENING -->
+    <section class="opening">
+      <div class="wrap opening-grid">
+        <div class="opening-copy">
+          <p class="opening-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>365 ദിവസങ്ങൾ · മലയാളം കുറിപ്പുകൾ</span>
+          </p>
 
-        <div class="hero-title-wrap">
-          <h1>ചങ്ങായി</h1>
-          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
-            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-
-        <p class="tagline">ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ.</p>
-        <p class="lede">
-          ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം. ഉപദേശങ്ങളില്ല, പ്രൊഡക്ടിവിറ്റി ബഹളങ്ങളില്ല — ദിവസം മുഴുവൻ കൂടെ കൊണ്ടുനടക്കാൻ ചെറിയൊരു വരി മാത്രം.
-        </p>
-
-        <div class="hero-actions">
-          <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">
-            <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
-              <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"/>
+          <div class="opening-title-wrap">
+            <h1>ചങ്ങായി</h1>
+            <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+              <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
-            <span class="badge-text">
-              <small>Android ആപ്പ്</small>
-              Google Play-ൽ ലഭ്യമാണ്
-            </span>
-          </a>
+          </div>
 
-          <a class="ghost-link" href="#reading-room">ഒരു വരി വായിക്കൂ ↓</a>
+          <p class="opening-tagline">ചുറ്റുമുള്ളതിനെ വെറുതെയൊന്ന് ശ്രദ്ധിക്കാൻ.</p>
+
+          <p class="opening-lede">
+            ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം. ഉപദേശങ്ങളില്ല, പ്രൊഡക്ടിവിറ്റി ബഹളങ്ങളില്ല — ദിവസം മുഴുവൻ കൂടെ കൊണ്ടുനടക്കാൻ ചെറിയൊരു വരി മാത്രം.
+          </p>
+
+          <div class="opening-actions">
+            <a class="enter-link" href="#today">
+              <span>ഇന്നത്തെ വരി വായിക്കൂ</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+            <a class="quiet-link" href="#year">ഒരു വർഷം കാണൂ</a>
+          </div>
+
+          <p class="opening-foot">പരസ്യങ്ങളില്ല · അക്കൗണ്ടില്ല · പൂർണ്ണമായും ഓഫ്‌ലൈൻ</p>
         </div>
 
-        <ul class="hero-assurances">
-          <li>പരസ്യങ്ങളില്ല</li>
-          <li>അക്കൗണ്ടില്ല</li>
-          <li>പൂർണ്ണമായും ഓഫ്‌ലൈൻ</li>
-        </ul>
+        <figure class="opening-still">
+          <picture>
+            <img src="/assets/opening-still.jpg?v=1" alt="രാവിലത്തെ കട്ടൻചായയും തുറന്ന നോട്ടുപുസ്തകവും അതിനുമേൽ ഒരു ചെറിയ കല്ലും" width="900" height="1200">
+          </picture>
+          <figcaption>നവംബർ 2026 — നവംബർ 2027 · ഒരു വർഷത്തെ വായനാമുറി</figcaption>
+        </figure>
       </div>
 
-      <div class="hero-stage">
-        <div class="phone-frame">
-          <img id="hero-phone-img" src="/assets/shot_today.png?v=2" alt="ചങ്ങായി ആപ്പിലെ ഇന്നത്തെ വരി സ്ക്രീൻ" width="720" height="1510">
+      <a class="scroll-cue" href="#today" aria-label="ഇന്നത്തെ വരിയിലേക്ക് താഴേക്ക് പോകുക"><span></span></a>
+    </section>
+
+    <!-- SCENE 2 · TODAY READING -->
+    <section id="today" class="scene">
+      <div class="wrap">
+        <div class="scene-head reveal">
+          <p class="scene-num">01 · വായനാമുറി</p>
+          <h2 class="scene-title">ഇന്നത്തെ വരി</h2>
+          <p class="scene-sub">തിരക്കില്ലാതെ ഒരു താളും അതിന്റെ കടലാസും തുറക്കാം. ഇന്നലത്തേക്കും നാളത്തേക്കും പതുക്കെ മറിക്കാം.</p>
         </div>
-        <div class="hero-card-flip-wrap">
-          <button type="button" class="hero-card-3d" id="hero-card-btn" aria-label="ഷെയർ കാർഡ് കടലാസും കരിയും മാറ്റുക" aria-pressed="false">
-            <span class="hero-card-inner">
-              <span class="hero-card-face hero-card-face--front">
-                <img src="/assets/share_card_sample.png?v=2" alt="ചങ്ങായി ഷെയർ കാർഡ് മാതൃക — ഒരേ ആകാശമാണ്" width="540" height="675">
-                <span class="hero-card-sheen" aria-hidden="true"></span>
-              </span>
-              <span class="hero-card-face hero-card-face--back" aria-hidden="true">
-                <p class="hero-card-back-quote">ചങ്ങായി,<br><br>ഒരേ ആകാശമാണ്.<br><br>എന്നാലും<br>ഓരോ ജനാലയ്ക്കും<br>അതിന്റേതായ കാഴ്ചയുണ്ട്.</p>
-                <span class="hero-card-back-foot">
-                  <span>താൾ · കരി</span>
-                  <img src="/assets/logo-charcoal.png?v=2" alt="" width="16" height="15">
-                </span>
-                <span class="hero-card-sheen" aria-hidden="true"></span>
-              </span>
-            </span>
-          </button>
-          <p class="hero-card-hint" id="hero-card-hint">തിരിക്കാൻ തൊടുക · കടലാസ്</p>
+
+        <div class="read-stage reveal">
+          <div class="read-main">
+            <div class="desk-stack">
+              <article class="desk-sheet" data-reader tabindex="0" aria-live="polite" aria-label="ദിവസത്തെ നിരീക്ഷണം">
+                <div class="reader-top">
+                  <p class="reader-date" data-r="date">22 നവംബർ 2026</p>
+                  <p class="reader-cat" data-r="cat">ആശ്വാസം</p>
+                </div>
+
+                <div class="reader-text" data-r="text">
+                  <p class="reader-fallback">കല്ല് മുറുക്കിപ്പിടിച്ചാൽ കൈ വേദനിക്കും.<br>കല്ലിനൊന്നും തോന്നില്ല.</p>
+                </div>
+
+                <div class="reader-actions">
+                  <button type="button" class="paper-action" data-r="prev" aria-label="മുമ്പത്തെ ദിവസം">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H6M11 6l-6 6 6 6"/>
+                    </svg>
+                    <span>മുമ്പത്തേത്</span>
+                  </button>
+
+                  <button type="button" class="paper-action" data-r="next" aria-label="അടുത്ത ദിവസം">
+                    <span>അടുത്തത്</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h13M13 6l6 6-6 6"/>
+                    </svg>
+                  </button>
+
+                  <button type="button" class="paper-action reader-today" data-r="today" hidden>ഇന്ന്</button>
+
+                  <span class="reader-spacer" aria-hidden="true"></span>
+
+                  <button type="button" class="paper-action" data-r="save" aria-pressed="false" aria-label="ഈ വരി സൂക്ഷിക്കൂ">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7.2 4.6 C7.2 4.1, 7.6 3.7, 8.1 3.7 L15.9 3.7 C16.5 3.7, 16.9 4.2, 16.8 4.8 L16.7 19.9 C16.7 20.4, 16.2 20.6, 15.8 20.2 L12 16.7 L8.2 20.2 C7.8 20.6, 7.3 20.4, 7.3 19.9 Z"/>
+                    </svg>
+                    <span data-r="savelabel">സൂക്ഷിക്കൂ</span>
+                  </button>
+
+                  <button type="button" class="paper-action" data-r="share" aria-label="കാർഡ് ഉണ്ടാക്കൂ">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 4.4 L4.6 11.2 C4 11.5, 4 12.2, 4.7 12.4 L10.4 14 L12.3 19.6 C12.5 20.2, 13.2 20.2, 13.5 19.6 Z"/>
+                      <path d="M20 4.4 L10.4 14"/>
+                    </svg>
+                    <span>കാർഡ്</span>
+                  </button>
+                </div>
+
+                <p class="reader-note">കീബോർഡിൽ ← → അമ്പടയാളങ്ങൾ ഉപയോഗിച്ചും താളുകൾ മറിക്കാം.</p>
+              </article>
+            </div>
+
+            <div class="read-tools">
+              <div class="segmented-control" role="group" aria-label="നാല് കടലാസ് പ്രതലങ്ങൾ">
+                <button type="button" class="seg-btn" data-surface-set="paper" aria-pressed="true">കടലാസ്</button>
+                <button type="button" class="seg-btn" data-surface-set="clay" aria-pressed="false">കളിമണ്ണ്</button>
+                <button type="button" class="seg-btn" data-surface-set="cotton" aria-pressed="false">പരുത്തി</button>
+                <button type="button" class="seg-btn" data-surface-set="charcoal" aria-pressed="false">കരി</button>
+              </div>
+              <div class="read-right-tools">
+                <button type="button" class="read-random" id="random-obs-btn">മറ്റൊരു ദിവസം ↻</button>
+                <p class="read-hint">കടലാസ് മാറ്റിയാൽ വെളിച്ചവും മാറും.</p>
+              </div>
+            </div>
+
+            <div class="margin-note-wrap">
+              <div class="margin-note" id="margin-note" role="status" aria-live="polite">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M4.6 13.4 C4.2 10.5, 6.8 8.3, 10.2 7.8 C13.8 7.3, 18.2 7.5, 19.5 10.3 C20.7 12.7, 19 15.5, 15.8 16.4 C12.3 17.4, 6.9 17.2, 5.4 15.1 C4.9 14.6, 4.6 14, 4.6 13.4 Z"/>
+                </svg>
+                <span id="margin-note-text">കല്ലുകളിൽ ചേർത്തു.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="year-ruler" aria-label="മാസങ്ങളുടെ സൂചിക">
+            <p class="ruler-head">വർഷം</p>
+            <div class="ruler-rows" id="ruler-rows"></div>
+            <p class="ruler-foot" id="ruler-date"></p>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE READING ROOM -->
-    <section id="reading-room" class="section reading-room-section">
+    <!-- SCENE 3 · YEAR OF STONES -->
+    <section id="year" class="scene">
       <div class="wrap">
-        <div class="section-head">
-          <h2 class="section-title">വായനാമുറി</h2>
-          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
-            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <p class="section-sub">ആപ്പ് തുറക്കുന്നതുപോലെ, തിരക്കില്ലാതെ ഒരു വരിയും അതിന്റെ കടലാസും അനുഭവിച്ചുനോക്കൂ.</p>
+        <div class="scene-head reveal">
+          <p class="scene-num">02 · ഒരു വർഷം</p>
+          <h2 class="scene-title">365 കല്ലുകളുടെ തീരം</h2>
+          <p class="scene-sub">ഒരു വർഷത്തിലെ ഓരോ ദിവസവും ഓരോ കല്ലാണ്. മാസങ്ങൾക്കിടയിലൂടെ ഒഴുകുന്ന ഈ തീരത്ത് ഏതെങ്കിലും കല്ലിൽ തൊട്ടാൽ ആ ദിവസത്തെ വരി തെളിയും.</p>
         </div>
 
-        <div class="material-bar">
-          <div class="segmented-control" role="group" aria-label="നാല് കടലാസ് പ്രതലങ്ങൾ">
-            <button type="button" class="seg-btn" data-surface-set="paper" aria-pressed="true">കടലാസ്</button>
-            <button type="button" class="seg-btn" data-surface-set="clay" aria-pressed="false">കളിമണ്ണ്</button>
-            <button type="button" class="seg-btn" data-surface-set="cotton" aria-pressed="false">പരുത്തി</button>
-            <button type="button" class="seg-btn" data-surface-set="charcoal" aria-pressed="false">കരി</button>
+        <div class="year-toolbar reveal">
+          <div class="chip-row" id="month-chips" role="group" aria-label="മാസങ്ങൾ തിരഞ്ഞെടുക്കുക"></div>
+          <div class="year-tools">
+            <div class="view-switch" role="group" aria-label="കാണുന്ന രീതി മാറ്റുക">
+              <button type="button" class="view-btn" data-view="field" aria-pressed="true">കല്ലുകൾ</button>
+              <button type="button" class="view-btn" data-view="list" aria-pressed="false">പട്ടിക</button>
+            </div>
+            <button type="button" class="year-today" id="year-today">ഇന്നത്തേക്ക് പോകൂ</button>
           </div>
         </div>
 
-        <div class="reading-stage" id="reading-stage">
-          <div class="desk-stack">
-            <article class="desk-sheet" id="desk-sheet" aria-live="polite" tabindex="0">
-              <div class="desk-top">
-                <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="ചങ്ങായി അടയാളം" width="26" height="24">
-                <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="ചങ്ങായി അടയാളം" width="26" height="24">
-                <span class="desk-meta" id="obs-meta">നിരീക്ഷണം · 1 / 6</span>
-              </div>
+        <p class="field-hint" id="field-hint">ഏതെങ്കിലും കല്ലിൽ തൊടുക — അല്ലെങ്കിൽ ടാബ് ചെയ്ത് അമ്പടയാളങ്ങൾ (← →) ഉപയോഗിക്കൂ.</p>
 
-              <div class="desk-body" id="desk-body">
-                <p class="obs-text" id="obs-text">രാവിലെ വെറുതെ
-തണുത്ത കൈകൾ ചായഗ്ലാസ്സിനോട് ചേർക്കുമ്പോൾ
-
-ചൂട് പതുക്കെ പടരും.</p>
-                <div class="obs-motif" id="obs-motif" aria-hidden="true"></div>
-              </div>
-
-              <div class="desk-actions">
-                <div class="desk-btn-group">
-                  <button type="button" class="paper-action" id="stone-toggle-btn" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path id="stone-bookmark-path" d="M7.2 4.6 C7.2 4.1, 7.6 3.7, 8.1 3.7 L15.9 3.7 C16.5 3.7, 16.9 4.2, 16.8 4.8 L16.7 19.9 C16.7 20.4, 16.2 20.6, 15.8 20.2 L12 16.7 L8.2 20.2 C7.8 20.6, 7.3 20.4, 7.3 19.9 Z"/>
-                    </svg>
-                    <span id="stone-toggle-label">സൂക്ഷിക്കൂ</span>
-                  </button>
-
-                  <button type="button" class="paper-action" id="prev-obs-btn" aria-label="മുമ്പത്തെ വരി">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M19 12H6M11 6l-6 6 6 6"/>
-                    </svg>
-                    <span>മുമ്പത്തെ വരി</span>
-                  </button>
-
-                  <button type="button" class="paper-action" id="next-obs-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M5 12h13M13 6l6 6-6 6"/>
-                    </svg>
-                    <span>മറ്റൊരു വരി</span>
-                  </button>
-                </div>
-
-                <span class="desk-quote-link" id="obs-category">ശ്രദ്ധ · ചായ</span>
-              </div>
-            </article>
+        <div class="field-scroller reveal" id="field-scroller">
+          <div class="stone-field" id="stone-field" tabindex="0" role="application" aria-label="365 ദിവസത്തെ കല്ലുകൾ">
+            <div class="field-canvas" id="field-canvas"></div>
+            <div class="field-tip" id="field-tip" aria-hidden="true"></div>
           </div>
+        </div>
+
+        <div class="sr-only" id="field-announce" aria-live="polite"></div>
+        <div class="year-list" id="year-list" hidden></div>
+
+        <p class="year-foot">സൂക്ഷിച്ച കല്ലുകൾക്ക് തെളിഞ്ഞ വട്ടവരയുണ്ടാകും · <a href="#saved">നിന്റെ കല്ലുകൾ കാണൂ →</a></p>
+      </div>
+    </section>
+
+    <!-- SCENE 4 · LIGHT THROUGH THE YEAR -->
+    <section id="light" class="scene">
+      <div class="wrap">
+        <div class="scene-head reveal">
+          <p class="scene-num">03 · വെളിച്ചം</p>
+          <h2 class="scene-title">കാലത്തിനൊത്ത വെളിച്ചം</h2>
+          <p class="scene-sub">വർഷം കടന്നുപോകുമ്പോൾ ചുറ്റുമുള്ള വെളിച്ചവും മാറുന്നു — പുലരി മുതൽ വേനലും മഴയും രാത്രിയും വരെ. ഏതെങ്കിലും നേരത്തിൽ തൊട്ട് അന്നത്തെ വരി വായിക്കാം.</p>
+        </div>
+
+        <div class="mood-grid reveal" id="mood-grid"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 5 · DISCOVER -->
+    <section id="discover" class="scene">
+      <div class="wrap">
+        <div class="scene-head reveal">
+          <p class="scene-num">04 · തിരയുക</p>
+          <h2 class="scene-title">ഒരു വാക്ക് തേടി നോക്കൂ</h2>
+          <p class="scene-sub">ഒരു വാക്കോ, തരംതിരിവോ, മാസമോ തിരഞ്ഞെടുത്ത് 365 നിരീക്ഷണങ്ങളിൽ നിന്ന് അപ്പോൾ വേണ്ടത് കണ്ടെത്താം.</p>
+        </div>
+
+        <div class="discover-bar reveal">
+          <label class="search-field">
+            <span class="sr-only">വരികൾ തിരയുക</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input type="search" id="disc-search" placeholder="ഉദാ: മഴ, കല്ല്, വീട്, മനസ്സ്..." autocomplete="off">
+          </label>
+
+          <label class="month-select">
+            <span class="sr-only">മാസം തിരഞ്ഞെടുക്കുക</span>
+            <select id="disc-month" aria-label="മാസം തിരഞ്ഞെടുക്കുക"></select>
+          </label>
+        </div>
+
+        <div class="chip-row" id="disc-cats" role="group" aria-label="വിഭാഗങ്ങൾ"></div>
+        <div class="chip-row chip-row--tags" id="disc-tags" role="group" aria-label="വിഷയങ്ങൾ"></div>
+
+        <p class="disc-count" id="disc-count" aria-live="polite"></p>
+        <div class="result-grid" id="disc-results"></div>
+        <button type="button" class="quiet-button" id="disc-more" hidden>കൂടുതൽ വരികൾ കാണിക്കൂ</button>
+      </div>
+    </section>
+
+    <!-- SCENE 6 · SAVED STONES -->
+    <section id="saved" class="scene">
+      <div class="wrap">
+        <div class="scene-head reveal">
+          <p class="scene-num">05 · ശേഖരം</p>
+          <h2 class="scene-title">നീ സൂക്ഷിച്ച കല്ലുകൾ</h2>
+          <p class="scene-sub">ഹൃദയത്തിൽ തങ്ങിയ നിരീക്ഷണങ്ങൾ ഇവിടെ കല്ലുകളായി കൂമ്പാരം കൂടും — എല്ലാം നിന്റെ ഉപകരണത്തിൽ മാത്രം.</p>
+        </div>
+
+        <div class="saved-layout reveal">
+          <div class="saved-list" id="saved-list"></div>
 
           <aside class="cairn-pedestal" aria-label="കല്ലുകളുടെ ശേഖരം">
             <div class="cairn-stage" id="cairn-stage">
@@ -273,38 +429,26 @@
               <canvas id="cairn-canvas" class="cairn-canvas" aria-hidden="true"></canvas>
             </div>
             <div>
-              <p class="cairn-count" id="cairn-count">3 കല്ലുകൾ</p>
+              <p class="cairn-count" id="cairn-count">0 കല്ലുകൾ</p>
               <p class="cairn-caption">സൂക്ഷിക്കുന്ന ഓരോ വരിയും മുകളിലൊരു കല്ലായി ചേരും.</p>
             </div>
           </aside>
         </div>
-
-        <div class="margin-note-wrap">
-          <div class="margin-note" id="margin-note" role="status" aria-live="polite">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M4.6 13.4 C4.2 10.5, 6.8 8.3, 10.2 7.8 C13.8 7.3, 18.2 7.5, 19.5 10.3 C20.7 12.7, 19 15.5, 15.8 16.4 C12.3 17.4, 6.9 17.2, 5.4 15.1 C4.9 14.6, 4.6 14, 4.6 13.4 Z"/>
-            </svg>
-            <span id="margin-note-text">കല്ലുകളിൽ ചേർത്തു.</span>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- INSIDE THE APP -->
-    <section id="experience" class="section">
+    <!-- SCENE 7 · INSIDE THE APP -->
+    <section id="experience" class="scene">
       <div class="wrap">
-        <div class="section-head">
-          <h2 class="section-title">നാല് ശാന്തമായ താളുകൾ</h2>
-          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
-            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <p class="section-sub">വായിക്കാനും, സൂക്ഷിക്കാനും, എഴുതാനും വേണ്ടത് മാത്രം.</p>
+        <div class="scene-head reveal">
+          <p class="scene-num">06 · ആപ്പ്</p>
+          <h2 class="scene-title">നാല് ശാന്തമായ താളുകൾ</h2>
+          <p class="scene-sub">വായിക്കാനും, സൂക്ഷിക്കാനും, എഴുതാനും വേണ്ടത് മാത്രം — എല്ലാ ദിവസവും കൂടെ കൊണ്ടുനടക്കാൻ Android ആപ്പ്.</p>
         </div>
 
-        <div class="tour-grid">
+        <div class="tour-grid reveal">
           <div class="tour-tabs" role="tablist" aria-label="ആപ്പിലെ പ്രധാന ഭാഗങ്ങൾ">
-            <button type="button" class="tour-tab" role="tab" aria-selected="true"
+            <button type="button" class="tour-tab" role="tab" aria-selected="true" tabindex="0"
               data-shot="/assets/shot_today.png?v=2"
               data-caption="ഇന്ന് — ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം."
               data-alt="ചങ്ങായി ആപ്പിലെ ഇന്ന് സ്ക്രീൻ">
@@ -321,7 +465,7 @@
               </span>
             </button>
 
-            <button type="button" class="tour-tab" role="tab" aria-selected="false"
+            <button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1"
               data-shot="/assets/shot_stones.png?v=2"
               data-caption="കല്ലുകൾ — ഇഷ്ടപ്പെട്ട വരികൾ കൂടെ സൂക്ഷിക്കാം."
               data-alt="ചങ്ങായി ആപ്പിലെ കല്ലുകൾ സ്ക്രീൻ">
@@ -338,7 +482,7 @@
               </span>
             </button>
 
-            <button type="button" class="tour-tab" role="tab" aria-selected="false"
+            <button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1"
               data-shot="/assets/shot_notes.png?v=2"
               data-caption="കുറിപ്പുകൾ — നിന്റെ ചിന്തകൾ, നിന്റെ വാക്കുകളിൽ."
               data-alt="ചങ്ങായി ആപ്പിലെ കുറിപ്പുകൾ സ്ക്രീൻ">
@@ -354,7 +498,7 @@
               </span>
             </button>
 
-            <button type="button" class="tour-tab" role="tab" aria-selected="false"
+            <button type="button" class="tour-tab" role="tab" aria-selected="false" tabindex="-1"
               data-shot="/assets/shot_share.png?v=2"
               data-caption="പങ്കിടൽ — ആറ് കാർഡ് ശൈലികളും നാല് കടലാസുകളും."
               data-alt="ചങ്ങായി ആപ്പിലെ ഷെയർ കാർഡ് തിരഞ്ഞെടുപ്പ് സ്ക്രീൻ">
@@ -378,102 +522,109 @@
             <p class="tour-caption" id="tour-caption">ഇന്ന് — ഓരോ പ്രഭാതത്തിലും ഒരൊറ്റ നിരീക്ഷണം.</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- SHARE CARD STYLES & CRAFT -->
-    <section id="styles" class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 class="section-title">ആറ് കാർഡ് ശൈലികൾ</h2>
-          <svg class="hand-underline" viewBox="0 0 120 14" fill="none" aria-hidden="true">
-            <path d="M3 8 C26 4, 52 10, 78 6 C92 3.8, 106 7, 117 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M8 10.4 C30 8, 60 11.6, 90 8.6 C100 7.6, 108 9.2, 114 8.4" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <p class="section-sub">വാക്കുകളുടെ നീളവും താളവും നോക്കി ഓരോ താളും സ്വയം ഒരുങ്ങുന്നു.</p>
-        </div>
-
-        <div class="material-bar">
-          <div class="segmented-control" role="group" aria-label="കാർഡ് പ്രതലം">
-            <button type="button" class="seg-btn" data-card-surface-set="paper" aria-pressed="true">കടലാസ്</button>
-            <button type="button" class="seg-btn" data-card-surface-set="charcoal" aria-pressed="false">കരി</button>
-          </div>
-        </div>
-
-        <div class="styles-grid" id="styles-grid" data-card-surface="paper">
-          <div class="style-slip style-slip--warm">
-            <p class="specimen-quote">ചങ്ങായി,<br><br>ഒരേ ആകാശമാണ്.</p>
-            <div class="style-slip-foot">
-              <span>താൾ</span>
-              <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+        <div class="styles-block reveal">
+          <div class="styles-head">
+            <h3 class="styles-title">ആറ് കാർഡ് ശൈലികൾ</h3>
+            <p class="styles-sub">വാക്കുകളുടെ നീളവും താളവും നോക്കി ഓരോ താളും സ്വയം ഒരുങ്ങുന്നു.</p>
+            <div class="material-bar">
+              <div class="segmented-control" role="group" aria-label="കാർഡ് പ്രതലം">
+                <button type="button" class="seg-btn" data-card-surface-set="paper" aria-pressed="true">കടലാസ്</button>
+                <button type="button" class="seg-btn" data-card-surface-set="charcoal" aria-pressed="false">കരി</button>
+              </div>
             </div>
           </div>
 
-          <div class="style-slip style-slip--quiet style-slip--center">
-            <p class="specimen-quote">മഴ തോർന്നാലുടനെ<br>ഉറുമ്പുകൾ വീണ്ടും…</p>
-            <div class="style-slip-foot">
-              <span>ശാന്തം</span>
-              <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+          <div class="styles-grid" id="styles-grid" data-card-surface="paper">
+            <button type="button" class="style-slip style-slip--warm" data-style-open="warm" aria-label="താൾ ശൈലിയിൽ കാർഡ് തുറക്കൂ">
+              <p class="specimen-quote">ചങ്ങായി,<br><br>ഒരേ ആകാശമാണ്.</p>
+              <div class="style-slip-foot">
+                <span>താൾ</span>
+                <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+              </div>
+            </button>
+
+            <button type="button" class="style-slip style-slip--quiet style-slip--center" data-style-open="quiet" aria-label="ശാന്തം ശൈലിയിൽ കാർഡ് തുറക്കൂ">
+              <p class="specimen-quote">മഴ തോർന്നാലുടനെ<br>ഉറുമ്പുകൾ വീണ്ടും…</p>
+              <div class="style-slip-foot">
+                <span>ശാന്തം</span>
+                <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+              </div>
+            </button>
+
+            <button type="button" class="style-slip style-slip--note" data-style-open="note" aria-label="കുറിപ്പ് ശൈലിയിൽ കാർഡ് തുറക്കൂ">
+              <p class="specimen-quote">മേശപ്പുറത്തെ പേനയിൽ<br>തീരാറായ മഷി…</p>
+              <div class="style-slip-foot">
+                <span>കുറിപ്പ്</span>
+                <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+              </div>
+            </button>
+
+            <button type="button" class="style-slip style-slip--pause" data-style-open="pause" aria-label="ഇടവേള ശൈലിയിൽ കാർഡ് തുറക്കൂ">
+              <p class="specimen-quote">വരിയിൽ മുന്നിൽ<br><br>നിൽക്കുന്നവരും…</p>
+              <div class="style-slip-foot">
+                <span>ഇടവേള</span>
+                <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+              </div>
+            </button>
+
+            <button type="button" class="style-slip style-slip--flow style-slip--drift" data-style-open="flow" aria-label="ഒഴുക്ക് ശൈലിയിൽ കാർഡ് തുറക്കൂ">
+              <p class="specimen-quote"><span>പാലത്തിന്റെ</span><span>നടുവിൽ കാറ്റിന്</span><span>അല്പം തണുപ്പ്.</span></p>
+              <div class="style-slip-foot">
+                <span>ഒഴുക്ക്</span>
+                <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+              </div>
+            </button>
+
+            <button type="button" class="style-slip style-slip--memory" data-style-open="memory" aria-label="ഓർമ്മ ശൈലിയിൽ കാർഡ് തുറക്കൂ">
+              <p class="specimen-quote">ചെറുതെന്ന് തോന്നിയ<br>ഒരോർമ്മ…</p>
+              <div class="style-slip-foot">
+                <span>ഓർമ്മ</span>
+                <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
+              </div>
+            </button>
+          </div>
+
+          <div class="craft-trio">
+            <div class="craft-card">
+              <h3>ചിലങ്ക കൈപ്പട</h3>
+              <p>കൈകൊണ്ട് എഴുതിയതുപോലുള്ള ചിലങ്ക അക്ഷരരൂപം. ഓരോ ദിവസവും നേരിയ താളവ്യത്യാസത്തോടെ വാക്കുകൾ കടലാസിൽ തെളിയുന്നു.</p>
+            </div>
+            <div class="craft-card">
+              <h3>ഹോം സ്ക്രീൻ വിഡ്ജറ്റ്</h3>
+              <p>ആപ്പ് തുറക്കാതെ തന്നെ ഇന്നത്തെ വരി നിങ്ങളുടെ ഫോണിന്റെ ഹോം സ്ക്രീനിൽ ശാന്തമായി വായിക്കാം.</p>
+            </div>
+            <div class="craft-card">
+              <h3>യാത്രയിലും ഓഫ്‌ലൈൻ</h3>
+              <p>365 ദിവസത്തെ നിരീക്ഷണങ്ങൾ ഫോണിൽ തന്നെ സൂക്ഷിച്ചിരിക്കുന്നു. നെറ്റ്‌വർക്ക് ഇല്ലാതെയും പൂർണ്ണമായി പ്രവർത്തിക്കും.</p>
             </div>
           </div>
 
-          <div class="style-slip style-slip--note">
-            <p class="specimen-quote">മേശപ്പുറത്തെ പേനയിൽ<br>തീരാറായ മഷി…</p>
-            <div class="style-slip-foot">
-              <span>കുറിപ്പ്</span>
-              <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
-            </div>
-          </div>
-
-          <div class="style-slip style-slip--pause">
-            <p class="specimen-quote">വരിയിൽ മുന്നിൽ<br><br>നിൽക്കുന്നവരും…</p>
-            <div class="style-slip-foot">
-              <span>ഇടവേള</span>
-              <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
-            </div>
-          </div>
-
-          <div class="style-slip style-slip--flow style-slip--drift">
-            <p class="specimen-quote"><span>പാലത്തിന്റെ</span><span>നടുവിൽ കാറ്റിന്</span><span>അല്പം തണുപ്പ്.</span></p>
-            <div class="style-slip-foot">
-              <span>ഒഴുക്ക്</span>
-              <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
-            </div>
-          </div>
-
-          <div class="style-slip style-slip--memory">
-            <p class="specimen-quote">ചെറുതെന്ന് തോന്നിയ<br>ഒരോർമ്മ…</p>
-            <div class="style-slip-foot">
-              <span>ഓർമ്മ</span>
-              <img class="style-slip-mark" src="/assets/logo-green.png?v=2" alt="" width="14" height="13">
-            </div>
-          </div>
-        </div>
-
-        <div class="craft-trio">
-          <div class="craft-card">
-            <h3>ചിലങ്ക കൈപ്പട</h3>
-            <p>കൈകൊണ്ട് എഴുതിയതുപോലുള്ള ചിലങ്ക അക്ഷരരൂപം. ഓരോ ദിവസവും നേരിയ താളവ്യത്യാസത്തോടെ വാക്കുകൾ കടലാസിൽ തെളിയുന്നു.</p>
-          </div>
-          <div class="craft-card">
-            <h3>ഹോം സ്ക്രീൻ വിഡ്ജറ്റ്</h3>
-            <p>ആപ്പ് തുറക്കാതെ തന്നെ ഇന്നത്തെ വരി നിങ്ങളുടെ ഫോണിന്റെ ഹോം സ്ക്രീനിൽ ശാന്തമായി വായിക്കാം.</p>
-          </div>
-          <div class="craft-card">
-            <h3>യാത്രയിലും ഓഫ്‌ലൈൻ</h3>
-            <p>365 ദിവസത്തെ നിരീക്ഷണങ്ങൾ ഫോണിൽ തന്നെ സൂക്ഷിച്ചിരിക്കുന്നു. നെറ്റ്‌വർക്ക് ഇല്ലാതെയും പൂർണ്ണമായി പ്രവർത്തിക്കും.</p>
+          <div class="app-download">
+            <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">
+              <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
+                <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"/>
+              </svg>
+              <span class="badge-text">
+                <small>Android ആപ്പ്</small>
+                Google Play-ൽ നിന്ന് ഡൗൺലോഡ് ചെയ്യുക
+              </span>
+            </a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- PRIVACY STRIP -->
-    <section id="privacy" class="section privacy-strip">
-      <div class="readable">
+    <section id="privacy" class="scene privacy-strip">
+      <div class="readable reveal">
         <span class="privacy-pill">സ്വകാര്യം · പ്രാദേശിക സംഭരണം</span>
-        <h2 class="section-title">എല്ലാം നിങ്ങളുടെ ഫോണിൽ മാത്രം</h2>
+        <h2 class="section-title">എല്ലാം നിങ്ങളുടെ ഉപകരണത്തിൽ മാത്രം</h2>
         <p class="privacy-copy">
-          നിങ്ങൾ സൂക്ഷിച്ച കല്ലുകളും എഴുതിയ കുറിപ്പുകളും ഫോണിലെ ലോക്കൽ SQLite ഡാറ്റാബേസിൽ (<code>app.sqlite</code>) മാത്രം സൂക്ഷിക്കുന്നു. അക്കൗണ്ടുകളോ പരസ്യങ്ങളോ ക്ലൗഡ് ബാക്കപ്പോ ഇല്ല; പുതിയ വരികൾ പുതുക്കാനും പേരറിയാത്ത അടിസ്ഥാന ഉപയോഗ കണക്കുകൾക്കും മാത്രമാണ് ഇന്റർനെറ്റ് ഉപയോഗിക്കുന്നത്.
+          ആപ്പിൽ നിങ്ങൾ സൂക്ഷിച്ച കല്ലുകളും എഴുതിയ കുറിപ്പുകളും ഫോണിലെ ലോക്കൽ SQLite ഡാറ്റാബേസിൽ (<code>app.sqlite</code>) മാത്രം സൂക്ഷിക്കുന്നു. അക്കൗണ്ടുകളോ പരസ്യങ്ങളോ ക്ലൗഡ് ബാക്കപ്പോ ഇല്ല; പുതിയ വരികൾ പുതുക്കാനും പേരറിയാത്ത അടിസ്ഥാന ഉപയോഗ കണക്കുകൾക്കും മാത്രമാണ് ഇന്റർനെറ്റ് ഉപയോഗിക്കുന്നത്.
+        </p>
+        <p class="privacy-copy privacy-copy--small">
+          ഈ വെബ്‌സൈറ്റിൽ നിങ്ങൾ സൂക്ഷിക്കുന്ന കല്ലുകളും കടലാസ് തിരഞ്ഞെടുപ്പുകളും നിങ്ങളുടെ ബ്രൗസറിന്റെ പ്രാദേശിക സംഭരണത്തിൽ (<code>localStorage</code>) മാത്രമേ ഇരിക്കൂ — ഒന്നും പുറത്തേക്ക് അയക്കുന്നില്ല.
         </p>
         <div class="privacy-links">
           <a href="/privacy">സ്വകാര്യതാ നയം പൂർണ്ണമായി വായിക്കുക →</a>
@@ -483,22 +634,37 @@
     </section>
 
     <!-- CLOSING INVITATION -->
-    <section class="wrap closing-section">
-      <div class="closing-card">
-        <img src="/assets/logo-charcoal.png?v=2" alt="" width="34" height="32">
-        <h2>നാളെ രാവിലെയും ഒരു ചെറിയ വരി കാത്തിരിക്കും.</h2>
-        <p>നിങ്ങളുടെ ദിവസത്തിലെ ശാന്തമായ ഒരു നിമിഷത്തിനായി ചങ്ങായി ഡൗൺലോഡ് ചെയ്യുക.</p>
-        <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">
-          <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
-            <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"/>
-          </svg>
-          <span class="badge-text">
-            <small>Google Play-ൽ നിന്ന്</small>
-            ഡൗൺലോഡ് ചെയ്യുക
-          </span>
-        </a>
+    <section class="scene scene-closing">
+      <div class="wrap">
+        <div class="closing-still reveal">
+          <img class="stone-mark stone-mark--green" src="/assets/logo-green.png?v=2" alt="" width="34" height="32">
+          <img class="stone-mark stone-mark--charcoal" src="/assets/logo-charcoal.png?v=2" alt="" width="34" height="32">
+          <blockquote class="closing-quote">ഒരേ ആകാശമാണ്.<br>എന്നാലും ഓരോ ജനാലയ്ക്കും അതിന്റേതായ കാഴ്ചയുണ്ട്.</blockquote>
+          <p class="closing-date">നാളെ രാവിലെയും ഒരു ചെറിയ വരി കാത്തിരിക്കും</p>
+          <p class="closing-copy">നിങ്ങളുടെ ദിവസത്തിലെ ശാന്തമായ ഒരു നിമിഷത്തിനായി ചങ്ങായി Android ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക.</p>
+          <div class="closing-actions">
+            <a class="store-badge store-badge--dark" href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">
+              <svg fill="currentColor" aria-hidden="true" viewBox="0 0 512 512">
+                <path d="M48 32c-9 5-16 16-16 30v388c0 14 7 25 16 30l213-224L48 32zm243 192l63-66L99 16C92 12 85 11 79 12l212 212zm0 64L79 500c6 1 13 0 20-4l255-142-63-66zm89-94l-66 30 66 30 60-33c19-11 19-23 0-34l-60-23z"/>
+              </svg>
+              <span class="badge-text">
+                <small>Google Play-ൽ നിന്ന്</small>
+                ഡൗൺലോഡ് ചെയ്യുക
+              </span>
+            </a>
+            <a class="quiet-link" href="#today">ഇന്നത്തെ വരിയിലേക്ക് മടങ്ങൂ</a>
+          </div>
+        </div>
       </div>
     </section>
+
+    <noscript>
+      <div class="noscript-note readable">
+        <p><strong>ചങ്ങായി — 365 ദിവസത്തെ മലയാളം നിരീക്ഷണങ്ങൾ.</strong></p>
+        <blockquote>കല്ല് മുറുക്കിപ്പിടിച്ചാൽ കൈ വേദനിക്കും. കല്ലിനൊന്നും തോന്നില്ല.</blockquote>
+        <p>മുഴുവൻ സംവേദനാത്മക വായനാമുറിയും കല്ലുകളുടെ തീരവും അനുഭവിക്കാൻ ബ്രൗസറിൽ JavaScript ഓൺ ചെയ്യുക, അല്ലെങ്കിൽ <a href="https://play.google.com/store/apps/details?id=com.alchamentry.changayi" target="_blank" rel="noopener">Google Play-ൽ ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക</a>.</p>
+      </div>
+    </noscript>
   </main>
 
   <!-- FOOTER -->
@@ -510,9 +676,11 @@
           <span class="wordmark">ചങ്ങായി</span>
         </div>
         <nav aria-label="ഫൂട്ടർ ലിങ്കുകൾ">
+          <a href="#today">ഇന്ന്</a>
+          <a href="#year">വർഷം</a>
+          <a href="#discover">തിരയുക</a>
+          <a href="#saved">കല്ലുകൾ</a>
           <a href="/about">എന്താണ് ചങ്ങായി?</a>
-          <a href="#reading-room">വായനാമുറി</a>
-          <a href="#experience">ആപ്പ്</a>
           <a href="/privacy">സ്വകാര്യതാ നയം</a>
           <a href="mailto:hello@alchamentry.com">ബന്ധപ്പെടുക</a>
         </nav>
@@ -521,380 +689,109 @@
     </div>
   </footer>
 
+  <!-- READING DIALOG -->
+  <dialog id="read-modal" class="read-modal" aria-label="തിരഞ്ഞെടുത്ത ദിവസത്തെ വരി">
+    <div class="modal-inner">
+      <button type="button" class="modal-close" data-close aria-label="അടയ്ക്കുക">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+
+      <article class="reader--modal" data-reader tabindex="0" aria-live="polite">
+        <div class="reader-top">
+          <p class="reader-date" data-r="date"></p>
+          <p class="reader-cat" data-r="cat"></p>
+        </div>
+
+        <div class="reader-text" data-r="text"></div>
+
+        <div class="reader-actions">
+          <button type="button" class="paper-action" data-r="prev" aria-label="മുമ്പത്തെ ദിവസം">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H6M11 6l-6 6 6 6"/>
+            </svg>
+            <span>മുമ്പത്തേത്</span>
+          </button>
+
+          <button type="button" class="paper-action" data-r="next" aria-label="അടുത്ത ദിവസം">
+            <span>അടുത്തത്</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h13M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+
+          <span class="reader-spacer" aria-hidden="true"></span>
+
+          <button type="button" class="paper-action" data-r="save" aria-pressed="false" aria-label="ഈ വരി സൂക്ഷിക്കൂ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.2 4.6 C7.2 4.1, 7.6 3.7, 8.1 3.7 L15.9 3.7 C16.5 3.7, 16.9 4.2, 16.8 4.8 L16.7 19.9 C16.7 20.4, 16.2 20.6, 15.8 20.2 L12 16.7 L8.2 20.2 C7.8 20.6, 7.3 20.4, 7.3 19.9 Z"/>
+            </svg>
+            <span data-r="savelabel">സൂക്ഷിക്കൂ</span>
+          </button>
+
+          <button type="button" class="paper-action" data-r="share" aria-label="കാർഡ് ഉണ്ടാക്കൂ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 4.4 L4.6 11.2 C4 11.5, 4 12.2, 4.7 12.4 L10.4 14 L12.3 19.6 C12.5 20.2, 13.2 20.2, 13.5 19.6 Z"/>
+              <path d="M20 4.4 L10.4 14"/>
+            </svg>
+            <span>കാർഡ്</span>
+          </button>
+        </div>
+      </article>
+    </div>
+  </dialog>
+
+  <!-- SHARE CARD DIALOG -->
+  <dialog id="card-modal" class="card-modal" aria-label="കാർഡ് പങ്കിടുക">
+    <div class="modal-inner">
+      <div class="card-modal-head">
+        <h3>കാർഡ് ഒരുങ്ങി</h3>
+        <button type="button" class="modal-close" data-close aria-label="അടയ്ക്കുക">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="card-controls">
+        <div class="chip-row" role="group" aria-label="കാർഡിന്റെ കടലാസ്">
+          <button type="button" class="chip" data-card-modal-surface="paper" aria-pressed="true">കടലാസ്</button>
+          <button type="button" class="chip" data-card-modal-surface="clay" aria-pressed="false">കളിമണ്ണ്</button>
+          <button type="button" class="chip" data-card-modal-surface="cotton" aria-pressed="false">പരുത്തി</button>
+          <button type="button" class="chip" data-card-modal-surface="charcoal" aria-pressed="false">കരി</button>
+        </div>
+        <div class="chip-row chip-row--tags" role="group" aria-label="കാർഡ് ശൈലി">
+          <button type="button" class="chip" data-card-modal-style="warm" aria-pressed="true">താൾ</button>
+          <button type="button" class="chip" data-card-modal-style="quiet" aria-pressed="false">ശാന്തം</button>
+          <button type="button" class="chip" data-card-modal-style="note" aria-pressed="false">കുറിപ്പ്</button>
+          <button type="button" class="chip" data-card-modal-style="pause" aria-pressed="false">ഇടവേള</button>
+          <button type="button" class="chip" data-card-modal-style="flow" aria-pressed="false">ഒഴുക്ക്</button>
+          <button type="button" class="chip" data-card-modal-style="memory" aria-pressed="false">ഓർമ്മ</button>
+        </div>
+      </div>
+
+      <div class="card-preview">
+        <canvas id="card-canvas" width="1080" height="1350"></canvas>
+      </div>
+
+      <div class="card-actions">
+        <button type="button" class="paper-action" id="card-download">ചിത്രം ഡൗൺലോഡ് ചെയ്യൂ</button>
+        <button type="button" class="paper-action" id="card-share" hidden>പങ്കിടൂ</button>
+      </div>
+
+      <p class="card-note" id="card-status" role="status" aria-live="polite"></p>
+      <p class="card-note">നിങ്ങളുടെ ഉപകരണത്തിൽ തന്നെ നിർമ്മിച്ചതാണ് — ഒന്നും പുറത്തേക്ക് അയക്കുന്നില്ല.</p>
+    </div>
+  </dialog>
+
+  <script id="year-data" type="application/json">[["2026-11-22","relief","കല്ല് മുറുക്കിപ്പിടിച്ചാൽ കൈ വേദനിക്കും.\nകല്ലിനൊന്നും തോന്നില്ല.",["stone","holding","letting_go"]],["2026-11-23","perspective","അപ്പുറത്തെ വീട് നോക്കിയപ്പോൾ സ്വന്തം വീട് ചെറുതായി തോന്നി.\nവീട് ചുരുങ്ങിയിട്ടില്ല.",["comparison","home","perspective"]],["2026-11-24","relief","കുറേ ആലോചിച്ച് തല കനത്തു.\nപ്രശ്നം അവിടെത്തന്നെയുണ്ട്.",["overthinking","mind","problem"]],["2026-11-25","perspective","ഭാരമുള്ള കല്ലും ചുമന്ന് നടക്കും.\nഎന്നിട്ട് വഴി കടുപ്പമാണെന്ന് പറയും.",["burden","road","weight"]],["2026-11-26","relief","മഴയോട് ദേഷ്യപ്പെട്ടിട്ട് കാര്യമില്ല.\nമഴ തോരില്ല.",["rain","anger","acceptance"]],["2026-11-27","perspective","കറുത്ത മേഘം വന്നു.\nആകാശം എങ്ങും പോയിട്ടില്ല.",["clouds","sky","calm"]],["2026-11-28","perspective","പേടി പുക പോലെയാണ്.\nകാണാം. പിടിക്കാൻ കിട്ടില്ല.",["fear","smoke","clarity"]],["2026-11-29","relief","വിശക്കുമ്പോൾ എല്ലാ പ്രശ്നവും വലുതായി തോന്നും.\nആദ്യം വല്ലതും കഴിക്കാം.",["hunger","mood","food"]],["2026-11-30","relief","രാത്രി രണ്ടു മണിക്ക് തല വെറുതെ കഥയുണ്ടാക്കും.\nഎല്ലാം വിശ്വസിക്കണ്ട.",["night","overthinking","sleep"]],["2026-12-01","continue","വഴിയിലെ കല്ലിൽ തട്ടി.\nഇനി ആ കല്ല് അവിടെയുണ്ടെന്ന് കൃത്യമായി അറിയാം.",["stumble","stone","learning"]],["2026-12-02","perspective","കണ്ണാടിയിൽ നോക്കി മുഖം ചുളിച്ചു.\nകണ്ണാടിയും മുഖം ചുളിച്ചു.",["mirror","reflection","perspective"]],["2026-12-03","relief","വെള്ളം കുടിച്ചില്ല. ഉറങ്ങിയുമില്ല.\nഎന്നിട്ട് ജീവിതം ശരിയല്ലെന്ന് തോന്നി.",["water","sleep","body"]],["2026-12-04","smile","തിളച്ച ചായ ഊതാതെ കുടിച്ചു. നാവ് പൊള്ളി.\nചായയുടെ കുറ്റമല്ല.",["tea","patience","burn"]],["2026-12-05","continue","നടക്കുന്ന കാലിനേ വഴി കാണൂ.\nഇരിക്കുന്ന കാലിന് കസേര മാത്രമേ കാണൂ.",["walking","chair","action"]],["2026-12-06","perspective","നാളത്തെ കാര്യം ഇന്നാലോചിച്ചാൽ ഇന്നും പോകും.\nനാളെ അതുതന്നെ വരും.",["tomorrow","worry","today"]],["2026-12-07","smile","കയ്യിൽ ഫോൺ പിടിച്ചുകൊണ്ട് മുറി മുഴുവൻ ഫോൺ തപ്പി.\nതലച്ചോറ് ചിലപ്പോൾ അവധിയിലാണ്.",["memory","phone","habit"]],["2026-12-08","relief","കാറ്റ് തിരിക്കാൻ നോക്കി.\nകൈ മാത്രമേ വേദനിച്ചുള്ളൂ.",["wind","control","acceptance"]],["2026-12-09","notice","പുറത്ത് വലിയ മഴ.\nനായ സുഖമായി ചുരുണ്ടുകിടന്നുറങ്ങുന്നു. ബുദ്ധിയുണ്ട്.",["dog","rain","sleep"]],["2026-12-10","perspective","തലയ്ക്കകത്ത് വലിയ തർക്കം നടന്നു.\nപുറത്ത് ആരും ഒന്നും പറഞ്ഞിട്ടില്ല.",["argument","mind","silence"]],["2026-12-11","continue","കുന്ന് നോക്കി നിന്നാൽ ഉയരം കൂടും.\nനടന്നു തുടങ്ങിയാൽ കുറയും.",["hill","step","pace"]],["2026-12-12","relief","കുരുക്ക് ദേഷ്യപ്പെട്ട് വലിച്ചാൽ കൂടുതൽ മുറുകും.\nപതുക്കെ തൊട്ടാൽ അഴിയും.",["knot","patience","ease"]],["2026-12-13","smile","അലാറം അടിക്കാൻ രണ്ട് മിനിറ്റ് മുമ്പ് ഉണർന്നു.\nചെറിയൊരു ജയമാണ്.",["alarm","morning","sleep"]],["2026-12-14","notice","ചായ ആറുന്നത് നോക്കിയിരുന്നിട്ട് കാര്യമില്ല.\nചൂടോടെ കുടിക്കണം.",["tea","cup","steam"]],["2026-12-15","perspective","ഇരുട്ടിൽ വലിയ നിഴൽ കണ്ടു പേടിച്ചു.\nവെളിച്ചം വന്നപ്പോൾ അതൊരു ചെറിയ ചെടി.",["shadow","night","fear"]],["2026-12-16","relief","പണി തീരാൻ കാത്തുനിന്നാൽ ആരും വീട്ടിൽ പോകില്ല.\nബാക്കി നാളെ.",["work","evening","rest"]],["2026-12-17","wonder","ആകാശം എത്ര വലുതാണ്.\nനമ്മുടെ ടെൻഷൻ എത്ര ചെറുതും.",["sky","stars","size"]],["2026-12-18","smile","കസേരയിൽ കാൽ തട്ടി.\nകസേരയെ ദേഷ്യത്തോടെ നോക്കി. കസേരയ്ക്ക് ഒന്നും തോന്നിയില്ല.",["chair","stumble","habit"]],["2026-12-19","continue","വിത്ത് നട്ടിട്ട് എല്ലാ ദിവസവും മാന്തി നോക്കണ്ട.\nഅത് മുളച്ചോളും.",["seed","digging","patience"]],["2026-12-20","perspective","എല്ലാവർക്കും ഇഷ്ടപ്പെടാൻ നോക്കി.\nഒടുവിൽ സ്വന്തം ഇഷ്ടം മറന്നു.",["opinion","strangers","freedom"]],["2026-12-21","relief","തോളുകൾ താഴ്ത്തി വെക്കാം.\nആകാശം താങ്ങിനിർത്തേണ്ട പണി നമുക്കില്ല.",["breath","shoulders","body"]],["2026-12-22","notice","ഉറുമ്പ് തന്നേക്കാൾ വലിയ തരി ചുമന്ന് പോകുന്നു.\nപരാതിയില്ല.",["ant","crumb","effort"]],["2026-12-23","perspective","വലിയ പാറയല്ല നമ്മളെ നിർത്തുന്നത്.\nചെരുപ്പിനകത്തെ ചെറിയ മണൽത്തരിയാണ്.",["shoe","pebble","small"]],["2026-12-24","smile","ഫ്രിഡ്ജ് തുറന്നു. ഒന്നുമില്ല.\nഅഞ്ചു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും തുറന്നു. അപ്പോഴും ഒന്നുമില്ല.",["fridge","habit","kitchen"]],["2026-12-25","relief","നമ്മൾ ഓടിയതുകൊണ്ട് സമയം പതുക്കെയാവില്ല.\nപതുക്കെ നടന്നോളൂ.",["hurry","clock","pace"]],["2026-12-26","continue","ഇന്ന് അടിച്ചുവാരിയ മുറ്റത്ത് നാളെയും ഇല വീഴും.\nഅതിനർത്ഥം ഇന്ന് അടിച്ചത് വെറുതെയായെന്നല്ല.",["broom","leaves","routine"]],["2026-12-27","perspective","കണ്ണടയിൽ പൊടി.\nലോകം മുഴുവൻ മങ്ങിയെന്ന് തോന്നി.",["glasses","dust","clarity"]],["2026-12-28","notice","വെയിൽ കിട്ടുന്നിടത്ത് പൂച്ച കിടന്നു.\nപൂച്ചയ്ക്ക് ജീവിക്കാൻ അറിയാം.",["cat","sun","rest"]],["2026-12-29","relief","എല്ലാ ചോദ്യത്തിനും ഉടനെ ഉത്തരം വേണ്ട.\n“അറിയില്ല” എന്നതും നല്ല ഉത്തരമാണ്.",["answer","silence","pause"]],["2026-12-30","smile","“ഞാനിറങ്ങട്ടെ” എന്ന് പറഞ്ഞു.\nപിന്നെ ഗേറ്റിനടുത്ത് അരമണിക്കൂർ നിന്നു.",["goodbye","gate","talk"]],["2026-12-31","perspective","അപ്പുറത്തെ വണ്ടി വേഗത്തിൽ പോയി.\nഅത് വേറെ സ്ഥലത്തേക്കുള്ള വണ്ടിയാണ്.",["bus","route","comparison"]],["2027-01-01","continue","വലിയ തീ വേണ്ട.\nഒരു ചെറിയ തിരി മതി ഇരുട്ട് മാറാൻ.",["fire","spark","start"]],["2027-01-02","relief","ക്ഷീണമുണ്ടെങ്കിൽ കിടക്കണം.\nക്ഷീണത്തോട് തർക്കിച്ചിട്ട് ആരും ജയിച്ചിട്ടില്ല.",["tired","bed","honesty"]],["2027-01-03","wonder","വെള്ളം മൃദുവാണ്. കല്ല് കട്ടിയാണ്.\nഎന്നിട്ടും കല്ലിനെ മിനുക്കിയത് വെള്ളമാണ്.",["river","stone","time"]],["2027-01-04","notice","മഴ പെയ്തു. മണ്ണിന് മണം വന്നു.\nചില നല്ല കാര്യങ്ങൾക്ക് കാശ് കൊടുക്കണ്ട.",["rain","earth","smell"]],["2027-01-05","perspective","ചുമരിൽ നോക്കി നിന്നാൽ ചുമരേ കാണൂ.\nഒന്ന് തിരിഞ്ഞു നോക്കിയാൽ ജനാലയുണ്ട്.",["window","wall","view"]],["2027-01-06","smile","കടയിൽ നിന്ന് അഞ്ചു സാധനം വാങ്ങി.\nവാങ്ങാൻ പോയ സാധനം മാത്രം വാങ്ങിയില്ല.",["shop","memory","list"]],["2027-01-07","relief","ഇന്നലെ തെറ്റ് പറ്റി.\nഇന്ന് അതിനെയോർത്ത് ഇന്നും കളയണ്ട.",["mistake","past","ease"]],["2027-01-08","continue","സൈക്കിൾ നിന്നാൽ വീഴും.\nപതുക്കെ ചവിട്ടിയാൽ മതി, വീഴില്ല.",["cycle","balance","movement"]],["2027-01-09","perspective","പുറത്ത് വലിയ ബഹളം.\nഎല്ലാത്തിലും തലയിടണമെന്ന് നിർബന്ധമില്ല.",["noise","crowd","calm"]],["2027-01-10","notice","രാവിലത്തെ ആദ്യത്തെ ചായ.\nഅത് കുടിക്കും വരെ വലിയ തീരുമാനങ്ങളൊന്നും എടുക്കണ്ട.",["tea","glass","morning"]],["2027-01-11","relief","പദ്ധതി തെറ്റി.\nദിവസം തീർന്നിട്ടില്ല.",["plans","rain","flexibility"]],["2027-01-12","smile","രാവിലെ പറയേണ്ടിയിരുന്ന കിടിലൻ മറുപടി.\nരാത്രി കിടക്കുമ്പോൾ കൃത്യമായി ഓർമ്മ വന്നു.",["sleep","reply","night"]],["2027-01-13","perspective","വേണ്ടാത്തതെല്ലാം ബാഗിൽ നിറച്ചു.\nപിന്നെ ഭാരം കൂടുതലാണെന്ന് സങ്കടപ്പെട്ടു.",["bag","weight","packing"]],["2027-01-14","continue","ഒരു ദിവസം കൊണ്ട് വീട് പൊങ്ങില്ല.\nഇന്ന് ഒരു കല്ല് വെച്ചാൽ മതി.",["wall","brick","work"]],["2027-01-15","wonder","പണ്ട് ആരോ നട്ട മരം.\nഇന്ന് നമ്മൾ അതിന്റെ തണലിൽ നിൽക്കുന്നു.",["tree","shade","time"]],["2027-01-16","relief","പതുക്കെ പോയാലും എത്തും.\nഓടിത്തളർന്ന് നിൽക്കുന്നതിനേക്കാൾ നല്ലതാണ്.",["slow","pace","turtle"]],["2027-01-17","notice","ഉച്ചയ്ക്ക് ഫാൻ മൂന്നിലിട്ടു.\nചില ശബ്ദങ്ങൾ കേട്ടാൽ താനേ ഉറക്കം വരും.",["fan","noon","sound"]],["2027-01-18","perspective","കറിയിൽ ഉപ്പ് കുറഞ്ഞാൽ ചേർക്കാം.\nകൂടിപ്പോയാൽ പാടാണ്. വാക്കും അങ്ങനെയാണ്.",["salt","curry","balance"]],["2027-01-19","smile","കുട എടുത്ത ദിവസം വെയിൽ.\nകുട മറന്ന ദിവസം പെരുമഴ. പതിവാണ്.",["umbrella","rain","weather"]],["2027-01-20","relief","മൂഡ് ശരിയല്ല.\nഅത് കാലാവസ്ഥ പോലെയാണ്. കുറച്ചു കഴിഞ്ഞാൽ മാറും.",["mood","weather","passing"]],["2027-01-21","perspective","വെള്ളം വള്ളത്തിന് ചുറ്റുമുള്ളതുകൊണ്ട് മുങ്ങില്ല.\nഅകത്ത് കയറിയാലേ മുങ്ങൂ.",["boat","water","worry"]],["2027-01-22","continue","ദിവസവും രണ്ട് പേജ് വായിച്ചാലും മതി.\nപുസ്തകം തീർന്നോളും.",["book","page","reading"]],["2027-01-23","notice","വാതിൽക്കൽ ചെരുപ്പ് കണ്ടു.\nഅകത്ത് ആളുണ്ടെന്ന് മനസ്സിലായി.",["door","shoes","home"]],["2027-01-24","relief","പൂർണ്ണത കാത്തുനിന്നാൽ ഒന്നും തുടങ്ങില്ല.\nഉള്ളതുപോലെ തുടങ്ങാം.",["perfect","done","work"]],["2027-01-25","smile","തണുത്ത ചായ ചൂടാക്കാൻ വെച്ചു.\nമറന്നുപോയി. നോക്കുമ്പോൾ വീണ്ടും തണുത്തു.",["tea","reheat","habit"]],["2027-01-26","perspective","അടുത്തുനിന്നാൽ പാറ മാത്രമേ കാണൂ.\nരണ്ടടി മാറിനിന്നാലേ കുന്നു കാണൂ.",["mountain","distance","view"]],["2027-01-27","continue","മഴ പെയ്ത് വഴി മുങ്ങി.\nമഴ തോർന്നപ്പോൾ ഉറുമ്പുകൾ വീണ്ടും ഇറങ്ങി.",["ants","rain","resilience"]],["2027-01-28","relief","ഒന്നും ചെയ്യാതിരുന്നതിൽ കുറ്റബോധം തോന്നണ്ട.\nഅത്യാവശ്യം മടി ആരോഗ്യത്തിന് നല്ലതാണ്.",["guilt","rest","sunday"]],["2027-01-29","wonder","ഒരേ രൂപത്തിൽ രണ്ട് തവണ മേഘം കണ്ടിട്ടുണ്ടോ?\nഒന്നും അങ്ങനെതന്നെ നിൽക്കില്ല.",["clouds","shape","sky"]],["2027-01-30","notice","വെള്ളം തിളയ്ക്കാൻ അല്പം നേരമെടുക്കും.\nനോക്കിനിന്നാൽ വേഗം തിളയ്ക്കില്ല.",["kettle","steam","kitchen"]],["2027-01-31","perspective","പൂട്ട് വലുതാണ്. താക്കോൽ ചെറുതാണ്.\nഎന്നിട്ടും വാതിൽ തുറക്കുന്നത് താക്കോലാണ്.",["key","lock","size"]],["2027-02-01","smile","ദൂരെ നിന്ന് ഒരാൾ കൈ വീശി. തിരിച്ചു വീശി.\nആള് വിളിച്ചത് പിന്നിൽ നിന്നയാളെ.",["wave","crowd","embarrassment"]],["2027-02-02","relief","ഫോൺ അല്പനേരം മാറ്റി വെക്കാം.\nലോകം അത്ര പെട്ടെന്നൊന്നും നിന്നുകിട്ടില്ല.",["phone","silence","peace"]],["2027-02-03","continue","ചവിട്ടിത്താഴ്ത്തിയ പുല്ല്.\nരണ്ട് ദിവസം കഴിഞ്ഞപ്പോൾ വീണ്ടും നിവർന്നു നിൽക്കുന്നു.",["grass","footstep","resilience"]],["2027-02-04","perspective","വീട്ടിലെ ലൈറ്റ് കുറച്ചാലേ\nപുറത്തെ നക്ഷത്രങ്ങളെ കാണാൻ പറ്റൂ.",["lamp","stars","light"]],["2027-02-05","notice","പകൽ കേൾക്കാത്ത ഘടികാരത്തിന്റെ ഒച്ച\nരാത്രി മുറി മുഴുവൻ കേൾക്കാം.",["clock","night","silence"]],["2027-02-06","relief","ഭാരം താങ്ങിനിൽക്കാൻ വയ്യെങ്കിൽ താഴെ വെക്കണം.\nആരും അവാർഡ് തരാൻ വരില്ല.",["heavy","put_down","rest"]],["2027-02-07","smile","അലമാര തുറന്നു.\nഎന്തിനാണ് തുറന്നതെന്ന് മറന്നു. തിരിച്ച് അടച്ചു.",["cupboard","memory","habit"]],["2027-02-08","perspective","കിണറ്റിലിരുന്നാൽ ആകാശം വട്ടത്തിലേ കാണൂ.\nപുറത്തിറങ്ങിയാലേ വലിപ്പം അറിയൂ.",["well","frog","view"]],["2027-02-09","continue","ഉപയോഗിക്കാതെ വെച്ച ഇരുമ്പ് തുരുമ്പെടുക്കും.\nചെറുതായെങ്കിലും അനങ്ങിക്കൊണ്ടിരിക്കണം.",["rust","iron","action"]],["2027-02-10","wonder","ഇത്ര വലിയ തണൽ\nഒരു ചെറിയ കുരുവിനകത്തായിരുന്നു.",["seed","tree","size"]],["2027-02-11","relief","ആട്ടുകസേരയിൽ ഇരുന്ന് ആടിയാൽ ക്ഷീണിക്കും.\nഎങ്ങും എത്തുകയുമില്ല. ആലോചനയും അങ്ങനെയാണ്.",["worry","chair","movement"]],["2027-02-12","notice","ബസ്സിൽ ജനാല സീറ്റ് കിട്ടി.\nപകുതി യാത്ര അവിടെ ശരിയായി.",["bus","window","wind"]],["2027-02-13","perspective","തിരിഞ്ഞുനിന്ന നിമിഷത്തിലാണ് പാൽ തിളച്ചു തൂവുക.\nശ്രദ്ധ അങ്ങനെയാണ്.",["milk","boil","attention"]],["2027-02-14","smile","പറഞ്ഞത് കേട്ടില്ല. “ഏയ്?” എന്ന് ചോദിച്ചു.\nഅവർ വീണ്ടും പറയും മുമ്പ് മനസ്സിലായി.",["hear","nod","social"]],["2027-02-15","relief","വലിയ പ്രതീക്ഷയില്ലാതെ ഇറങ്ങിയ ദിവസങ്ങളാണ്\nപലപ്പോഴും നന്നായി പോകാറുള്ളത്.",["expectation","ease","calm"]],["2027-02-16","continue","വഴി വളഞ്ഞതുകൊണ്ട് വഴി തെറ്റിയെന്നില്ല.\nകുന്നിന് ചുറ്റിപ്പോകുന്നതാവും.",["path","turn","walking"]],["2027-02-17","perspective","നിറഞ്ഞ കപ്പിൽ ഒഴിച്ചാൽ ചായ പുറത്തുപോകും.\nഅല്പം ഒഴിച്ചിട്ടാലേ പുതിയത് കൊള്ളൂ.",["cup","full","learning"]],["2027-02-18","notice","റോഡിലെ ചെറിയ വെള്ളക്കെട്ടിലും\nആകാശം വന്നു കിടപ്പുണ്ട്.",["rain","puddle","sky"]],["2027-02-19","relief","“പറ്റില്ല” എന്ന് പറയാൻ രണ്ട് അക്ഷരം മതി.\nപറഞ്ഞില്ലെങ്കിൽ രണ്ടു ദിവസം മനഃസമാധാനം പോകും.",["no","boundaries","ease"]],["2027-02-20","smile","“ദാ എത്തി” എന്ന് മെസ്സേജ് അയച്ചു.\nഇതുവരെ കുളിച്ചിട്ടുപോലുമില്ല.",["shoes","hurry","habit"]],["2027-02-21","perspective","ഉച്ചയ്ക്ക് നിഴൽ ചെറുതാണ്. വൈകുന്നേരം വലുതും.\nനമ്മുടെ ഉയരം മാറിയിട്ടില്ല.",["shadow","sun","timing"]],["2027-02-22","continue","കുശവൻ മണ്ണിനെ തല്ലുന്നത് ദേഷ്യം കൊണ്ടല്ല.\nകലം ഉറയ്ക്കാനാണ്.",["clay","potter","patience"]],["2027-02-23","relief","ഇന്ന് ശരിയായില്ല.\nഉറങ്ങി എഴുന്നേൽക്കാം. നാളെ പുതിയ ദിവസമാണ്.",["sleep","night","pause"]],["2027-02-24","notice","രാവിലെ കാക്ക കരഞ്ഞു.\nആരും വന്നിട്ടില്ല. കാക്കയ്ക്ക് വെറുതെ കരയാനും തോന്നും.",["crow","morning","sound"]],["2027-02-25","perspective","കനൽ കയ്യിലെടുത്ത് അപ്പുറത്തേക്ക് എറിയാൻ നോക്കി.\nആദ്യം പൊള്ളിയത് സ്വന്തം കൈ.",["fire","ash","anger"]],["2027-02-26","wonder","കയ്യിലിരിക്കുന്ന പത്തു രൂപ നോട്ട്.\nഇത് എത്ര പോക്കറ്റുകളിൽ കയറിയിറങ്ങിയിട്ടുണ്ടാകും.",["money","note","journey"]],["2027-02-27","relief","മാവ് പൂക്കാത്തതിന് പ്ലാവിനെ കുറ്റം പറഞ്ഞിട്ട് കാര്യമില്ല.\nരണ്ടും വേറെ മരമാണ്.",["comparison","garden","trees"]],["2027-02-28","smile","വായിക്കാൻ എടുത്ത പുസ്തകം.\nരണ്ടാഴ്ചയായിട്ടും പതിനാലാം പേജിൽ തന്നെ നിൽപ്പുണ്ട്.",["book","sleep","reading"]],["2027-03-01","continue","ഒറ്റത്തുള്ളി വെള്ളം ഒന്നും ചെയ്യില്ല.\nവീണുകൊണ്ടിരുന്നാൽ പാറയിലും കുഴിയുണ്ടാകും.",["water","drop","stone"]],["2027-03-02","perspective","ഉച്ചത്തിൽ പറഞ്ഞതുകൊണ്ട് നുണ സത്യമാവില്ല.\nപതുക്കെ പറഞ്ഞാലും സത്യം സത്യമാണ്.",["voice","volume","truth"]],["2027-03-03","notice","ഗ്ലാസ്സിൽ സ്പൂൺ മുട്ടുന്ന ശബ്ദം.\nഅത് കേൾക്കുമ്പോൾ തന്നെ ചായയ്ക്ക് രുചി കൂടും.",["tea","spoon","sound"]],["2027-03-04","relief","ഹോൺ അടിച്ചതുകൊണ്ട് മുന്നിലെ വണ്ടി പറന്നുപോകില്ല.\nഒന്ന് കാത്തിരിക്കാം.",["rush","traffic","calm"]],["2027-03-05","continue","ഒറ്റ ഉരസലിൽ പലക മിനുസമാവില്ല.\nകുറച്ചു നേരം ഉരച്ചുകൊണ്ടിരിക്കണം.",["wood","sandpaper","craft"]],["2027-03-06","perspective","പുഴ എത്തുന്നതിനു മുമ്പേ\nപാലം തകരുമോ എന്ന് പേടിക്കണ്ട.",["bridge","crossing","worry"]],["2027-03-07","smile","ആ സിനിമയുടെ പേര് നാവിലുണ്ട്.\nപുറത്തേക്ക് മാത്രം വരുന്നില്ല.",["name","memory","movie"]],["2027-03-08","notice","മുറിയിൽ ഒറ്റ കൊതുക്.\nചെറിയ കാര്യങ്ങൾക്കും ഉറക്കം കളയാൻ പറ്റും.",["mosquito","night","size"]],["2027-03-09","relief","പെൻസിലിന്റെ അറ്റത്ത് റബ്ബർ വെച്ചിട്ടുണ്ട്.\nതെറ്റ് പറ്റുമെന്ന് ഉണ്ടാക്കിയവർക്കും അറിയാം.",["mistake","eraser","work"]],["2027-03-10","wonder","കടൽ തിരമാലകൾ എണ്ണാൻ പറ്റില്ല.\nഒന്ന് പോകുമ്പോൾ അടുത്തത് വരും.",["sea","waves","continuity"]],["2027-03-11","perspective","വേഗത്തിൽ ഏണി കയറി.\nചാരിവെച്ചത് തെറ്റായ ചുമരിലാണെന്ന് മുകളിലെത്തിയപ്പോഴാണ് അറിഞ്ഞത്.",["ladder","wall","direction"]],["2027-03-12","continue","രാത്രി എത്ര കനത്താലും\nനേരം വെളുക്കാതിരുന്നിട്ടില്ല.",["dawn","dark","morning"]],["2027-03-13","relief","കുറേ നേരമായി ഇരിക്കുന്നു.\nഒന്ന് എഴുന്നേറ്റ് കൈ നിവർത്താം.",["body","stretch","break"]],["2027-03-14","smile","ഒന്ന്, രണ്ട്, മൂന്ന് എന്ന് എണ്ണി ഫോട്ടോ എടുത്തു.\nകൃത്യം ആ സമയത്ത് കണ്ണ് അടഞ്ഞു.",["photo","count","habit"]],["2027-03-15","notice","ഉപ്പുഭരണിയിൽ നനവ് കയറി.\nമഴക്കാലം വന്നെന്ന് അടുക്കള ആദ്യം അറിയും.",["salt","monsoon","jar"]],["2027-03-16","perspective","നാണയത്തിന് രണ്ട് വശമുണ്ട്.\nനമ്മൾ കാണുന്നത് എപ്പോഴും ഒരെണ്ണം മാത്രം.",["coin","sides","truth"]],["2027-03-17","relief","കയ്യിൽ നിൽക്കാത്ത കാര്യം വിട്ടുകളയണം.\nകയ്യിലുള്ളതിൽ ശ്രദ്ധിച്ചാൽ മതി.",["control","weather","peace"]],["2027-03-18","continue","ടോർച്ച് പത്തടി മുന്നിലേ തെളിയൂ.\nനടന്നു ചെല്ലുമ്പോൾ ബാക്കിയും തെളിയും.",["step","dark","torch"]],["2027-03-19","perspective","മുഖത്തെ കറ മാറ്റാൻ\nകണ്ണാടി തുടച്ചിട്ട് കാര്യമില്ല.",["mirror","dust","fault"]],["2027-03-20","notice","നട്ടുച്ചയ്ക്ക് പക്ഷികൾ പോലും പറക്കുന്നില്ല.\nവെയിലത്ത് വെറുതെ ഓടണ്ട.",["birds","noon","rest"]],["2027-03-21","smile","“ഒന്നും വേണ്ട, വെറുതെ വന്നതാ.”\nപറഞ്ഞു തീരും മുമ്പ് അടുക്കളയിൽ ചായ അടുപ്പത്തായി.",["tea","guest","hospitality"]],["2027-03-22","relief","തലയിൽ വരുന്ന എല്ലാ ആലോചനയ്ക്കും\nഇരിക്കാൻ കസേര കൊടുക്കണ്ട.",["thoughts","clouds","mind"]],["2027-03-23","perspective","മരത്തിന്റെ പകുതി മണ്ണിനടിയിലാണ്.\nകാണുന്നത് മാത്രമല്ല മുഴുവൻ കഥ.",["tree","roots","hidden"]],["2027-03-24","continue","കുരുക്ക് അഴിക്കാൻ സമയമെടുക്കും.\nമുറിച്ചുകളയാൻ തിടുക്കം കൂട്ടണ്ട.",["knot","patience","effort"]],["2027-03-25","notice","വെയിലിൽ ഉണങ്ങിയ തുണിക്ക്\nപ്രത്യേകമൊരു മണമുണ്ട്.",["laundry","sun","smell"]],["2027-03-26","relief","എല്ലാ ചർച്ചയിലും അഭിപ്രായം പറയണമെന്നില്ല.\nകേട്ടിരിക്കുന്നതും സുഖമാണ്.",["silence","crowd","peace"]],["2027-03-27","smile","അടുക്കളയിൽ പാത്രം വീണു.\nആദ്യത്തെ ചോദ്യം “എന്താ പറ്റിയേ?” അല്ല. “എന്താ പൊട്ടിയേ?” എന്നാണ്.",["kitchen","plate","family"]],["2027-03-28","perspective","കാണാൻ ഭംഗിയുള്ള ചെരുപ്പ് കാലു പൊട്ടിക്കും.\nപാകമായ ചെരുപ്പാണ് കൂടെ വരുക.",["shoe","fit","comfort"]],["2027-03-29","continue","അപ്പത്തിന്റെ മാവ് പുളിക്കാൻ രാത്രി മുഴുവൻ വേണം.\nതിടുക്കം കൂട്ടിയിട്ട് കാര്യമില്ല.",["dough","fermentation","time"]],["2027-03-30","wonder","രാത്രി തീവണ്ടിയിൽ നിന്ന് കാണുന്ന ഒറ്റ വിളക്കുള്ള വീട്.\nഅവിടെ ആരായിരിക്കും ഉണർന്നിരിക്കുന്നത്.",["train","night","light"]],["2027-03-31","relief","മോശം ദിവസത്തിനും 24 മണിക്കൂറേ ഉള്ളൂ.\nഅതിൽ കൂടുതൽ നിൽക്കാൻ അതിന് പറ്റില്ല.",["bad_day","time","ending"]],["2027-04-01","notice","മൺകുടത്തിലെ വെള്ളത്തിന്\nഫ്രിഡ്ജിൽ കിട്ടാത്ത ഒരു തണുപ്പുണ്ട്.",["water","clay_pot","cool"]],["2027-04-02","perspective","കയ്യിൽ ചുറ്റിക മാത്രമുള്ളവന്\nകാണുന്നതെല്ലാം ആണിയായി തോന്നും.",["hammer","nail","tools"]],["2027-04-03","smile","ബസ്സിൽ നല്ല ഉറക്കം.\nഇറങ്ങേണ്ട സ്റ്റോപ്പിന് തൊട്ടുമുമ്പ് കണ്ണ് കൃത്യമായി തുറക്കും.",["bus","sleep","commute"]],["2027-04-04","relief","മെസ്സേജ് കണ്ട ഉടനെ മറുപടി കൊടുത്തില്ലെന്ന് വെച്ച്\nആകാശം ഇടിഞ്ഞുവീഴില്ല.",["reply","message","pace"]],["2027-04-05","continue","മുള പുറത്തേക്ക് വരും മുമ്പ്\nമാസങ്ങളോളം മണ്ണിനടിയിലാണ് വളരുക.",["bamboo","roots","growth"]],["2027-04-06","perspective","ഒരു തിരിയിൽ നിന്ന് വേറെ തിരി കത്തിച്ചു.\nആദ്യത്തെ തിരിയുടെ വെളിച്ചം കുറഞ്ഞില്ല.",["lamp","sharing","light"]],["2027-04-07","notice","ഓടിട്ട പുരയിൽ മഴ വീഴുമ്പോൾ\nവേറെ പാട്ടിന്റെ ആവശ്യമില്ല.",["rain","roof","sound"]],["2027-04-08","relief","വലിയ പണി കണ്ടു പേടിക്കണ്ട.\nഅഞ്ചു മിനിറ്റ് ചെയ്തു നോക്കാം. ബാക്കി താനേ വരും.",["small","start","work"]],["2027-04-09","smile","സമയം നോക്കാൻ ഫോൺ എടുത്തു.\nഅഞ്ചു മിനിറ്റ് നോക്കിയിട്ട് സമയം നോക്കാതെ തിരിച്ചു വെച്ചു.",["watch","time","habit"]],["2027-04-10","perspective","മല വഴി മാറില്ല.\nഅതുകൊണ്ട് പുഴ വളഞ്ഞൊഴുകി. പുഴ തന്നെയാണ് കടലിലെത്തിയത്.",["river","bend","adapt"]],["2027-04-11","continue","ചെറിയ കീറൽ ഇപ്പോൾ തുന്നിയാൽ രണ്ടു കുത്ത്.\nപിന്നത്തേക്ക് വെച്ചാൽ തുണി പോകും.",["stitch","cloth","repair"]],["2027-04-12","wonder","കാറ്റിൽ പറന്ന വിത്ത് മതിലിൽ മുളച്ചു.\nവഴി എപ്പോഴും എവിടെയെങ്കിലും കാണും.",["wind","seed","chance"]],["2027-04-13","relief","മറ്റുള്ളവർ എന്തു വിചാരിക്കും എന്ന് ഓർത്ത് പേടിച്ചു.\nഅവർ അവരുടെ കാര്യം ആലോചിക്കുകയായിരുന്നു.",["expectations","others","peace"]],["2027-04-14","notice","വൈകുന്നേരം മഴ പെയ്യുന്നു.\nചായയ്ക്ക് ഇരട്ടി രുചിയുള്ള സമയമാണ്.",["tea","rain","evening"]],["2027-04-15","perspective","മാപ്പിൽ വഴി നേരെയാണ്.\nനടക്കുമ്പോഴാണ് കുഴികൾ കാണുക.",["map","road","reality"]],["2027-04-16","smile","എഴുതാൻ നേരത്ത് പേന കാണില്ല.\nവേണ്ടാത്ത നേരത്ത് മേശ നിറയെ പേനയാണ്.",["pen","pocket","habit"]],["2027-04-17","relief","കട പൂട്ടുമ്പോൾ പണി തീർന്നിട്ടുണ്ടാവില്ല.\nഎന്നിട്ടും കടക്കാരൻ വീട്ടിൽ പോയി ഉറങ്ങും.",["unfinished","evening","shop"]],["2027-04-18","continue","ഇന്നലെ കൈ വിറച്ചു.\nഇന്ന് അല്പം ഉറച്ചു. അത്രയേ വേണ്ടൂ.",["practice","hand","skill"]],["2027-04-19","perspective","വെള്ളം കുടിക്കാനാണ് ഗ്ലാസ്സ്.\nഗ്ലാസ്സ് പകുതി നിറഞ്ഞോ ഒഴിഞ്ഞോ എന്ന് തർക്കിച്ചിട്ട് ദാഹം മാറില്ല.",["glass","water","focus"]],["2027-04-20","notice","മതിലിന്റെ അരികു ചേർന്ന് പൂച്ച നടക്കുന്നു.\nഒട്ടും തിടുക്കമില്ല. വീഴുന്നുമില്ല.",["cat","wall","balance"]],["2027-04-21","relief","കാര്യം കുഴഞ്ഞെന്ന് തോന്നിയാൽ\nആദ്യം ഒന്ന് നിൽക്കണം. ഓടുകയല്ല വേണ്ടത്.",["breath","pause","calm"]],["2027-04-22","perspective","നാല് കാലുള്ള മേശ.\nഒരു കാല് ചെറുതായാലേ നമ്മൾ അതിനെ ശ്രദ്ധിക്കൂ.",["chair","table","balance"]],["2027-04-23","smile","തണുപ്പുള്ള രാവിലെ.\nപുതപ്പ് പിടിച്ചുവെക്കുന്നതിനേക്കാൾ വലിയ ബന്ധമൊന്നുമില്ല.",["blanket","cold","morning"]],["2027-04-24","continue","തീ കൂട്ടി വെച്ചാൽ കറി കരിയും.\nചെറിയ തീയിലാണ് രുചി വരുക.",["cooking","low_flame","patience"]],["2027-04-25","wonder","പകൽ നക്ഷത്രങ്ങളെ കാണില്ല.\nഎന്നാലും അവ അവിടെത്തന്നെയുണ്ട്.",["stars","day","hidden"]],["2027-04-26","relief","ഒറ്റയ്ക്ക് ഇരിക്കാൻ പഠിച്ചാൽ\nആരെയും കാത്തിരുന്ന് മടുക്കില്ല.",["alone","company","ease"]],["2027-04-27","notice","വാതിലിന് ശബ്ദമുണ്ടെങ്കിൽ ഒരു തുള്ളി എണ്ണ മതി.\nവാതിൽ മാറ്റണ്ട.",["door","hinge","sound"]],["2027-04-28","perspective","ചെണ്ടയുടെ അടുത്തുനിന്നാൽ ഒച്ചയേ കേൾക്കൂ.\nദൂരെ നിന്നാലേ താളം കേൾക്കൂ.",["distance","noise","clarity"]],["2027-04-29","smile","മുടി വെട്ടിക്കഴിഞ്ഞു.\nഇഷ്ടപ്പെട്ടില്ലെങ്കിലും “നന്നായിട്ടുണ്ട്” എന്ന് തലയാട്ടും.",["haircut","mirror","barber"]],["2027-04-30","relief","മഴ വരുന്നതിനു മുമ്പേ നനയണ്ട.\nപെയ്താൽ അപ്പോൾ കുട നിവർത്താം.",["worry","rain","future"]],["2027-05-01","continue","വേനലിൽ വറ്റിയ കിണർ.\nആദ്യത്തെ മഴയിൽ വീണ്ടും ഉറവ വന്നു.",["well","water","summer"]],["2027-05-02","perspective","ഐസ് ഉരുകാൻ തല്ലണ്ട.\nവെറുതെ വെച്ചാൽ മതി. താനേ ഉരുകും.",["ice","melt","patience"]],["2027-05-03","notice","രാത്രി തെങ്ങിൻതലപ്പിൽ കാറ്റ് പിടിച്ചു.\nകണ്ണടച്ചാൽ കടലിന്റെ ശബ്ദം.",["wind","coconut","night"]],["2027-05-04","relief","തെറ്റ് പറ്റാത്തവർ ആരുമില്ല.\nപറയാത്തവരേ ഉള്ളൂ.",["mistake","human","ease"]],["2027-05-05","smile","രണ്ട് സോക്സ് കഴുകാൻ ഇട്ടു.\nതിരിച്ചു കിട്ടിയത് ഒരെണ്ണം. എവിടെപ്പോയെന്ന് ആർക്കുമറിയില്ല.",["socks","laundry","mystery"]],["2027-05-06","perspective","നിഴലിനെ ചവിട്ടി നിർത്താൻ നോക്കണ്ട.\nനമ്മൾ നടക്കുന്നതിനൊപ്പം അതും വരും.",["shadow","walking","past"]],["2027-05-07","continue","ചെളിയിൽ ചവിട്ടിയെന്ന് വെച്ച് നടത്തം നിർത്തണ്ട.\nഅപ്പുറത്ത് വെള്ളമുണ്ട്, കഴുകാം.",["step","mud","walking"]],["2027-05-08","wonder","ഒരേ വാക്ക്.\nപറയുന്ന ശബ്ദം മാറിയാൽ അർത്ഥം മുഴുവൻ മാറും.",["language","tone","meaning"]],["2027-05-09","relief","ഉള്ളത് മതിയെന്ന് തോന്നുന്ന നിമിഷമാണ്\nഏറ്റവും വലിയ സമാധാനം.",["enough","simple","ease"]],["2027-05-10","notice","സന്ധ്യയായി.\nകടകളിലെ ലൈറ്റ് ഓരോന്നായി തെളിയാൻ തുടങ്ങി.",["street","evening","lights"]],["2027-05-11","perspective","ഇരുമ്പ് തൂക്കുന്ന ത്രാസിൽ സ്വർണ്ണം തൂക്കരുത്.\nഎല്ലാത്തിനും അതിന്റേതായ അളവുണ്ട്.",["scale","gold","iron"]],["2027-05-12","smile","ഉറങ്ങാൻ വേണ്ടി കണ്ണടച്ചു.\nഅപ്പോൾ തൊട്ട് തലച്ചോറ് പഴയ ഫയലുകളെല്ലാം തുറന്നു.",["bed","sleep","effort"]],["2027-05-13","relief","ഭാരമുള്ള കല്ല് ഒറ്റയ്ക്ക് പൊക്കാൻ നോക്കണ്ട.\nഒരാളെ വിളിച്ചാൽ പണി പകുതിയാവും.",["help","asking","ease"]],["2027-05-14","continue","മൂടൽമഞ്ഞിൽ ദൂരം കാണുന്നില്ല.\nഎന്നുകരുതി റോഡ് അവിടെയില്ലാതാകുന്നില്ല.",["road","fog","trust"]],["2027-05-15","perspective","വലിക്കേണ്ട വാതിൽ ആഞ്ഞു തള്ളി.\nചിലപ്പോൾ ശക്തിയല്ല, ദിശയാണ് തെറ്റ്.",["door","push","pull"]],["2027-05-16","notice","പഞ്ചസാര ഇളക്കിയില്ലെങ്കിൽ അടിയിൽ തന്നെ കിടക്കും.\nചില കാര്യങ്ങൾ അനക്കിയാലേ മധുരമാകൂ.",["spoon","sugar","coffee"]],["2027-05-17","relief","ഒന്നും ശരിയാകുന്നില്ലെന്ന് തോന്നിയാൽ\nഒരു ഗ്ലാസ്സ് വെള്ളം കുടിച്ച് അഞ്ചു മിനിറ്റ് ഇരിക്കാം.",["tired","water","pause"]],["2027-05-18","smile","പോക്കറ്റിൽ രണ്ട് നാണയം.\nനടക്കുമ്പോൾ അത് താളത്തിൽ കിലുങ്ങും.",["change","pocket","coin"]],["2027-05-19","perspective","കാറ്റിൽ വളയുന്ന മരം നിൽക്കും.\nവളയാത്ത മരം ഒടിയും.",["tree","wind","bend"]],["2027-05-20","continue","ഒരു പേജിൽ തെറ്റി.\nഅടുത്ത പേജ് ഒഴിഞ്ഞുകിടപ്പുണ്ട്.",["page","new","writing"]],["2027-05-21","wonder","ഒരേ ആകാശത്തിന് താഴെ.\nഇവിടെ രാത്രി. അപ്പുറത്ത് ആരോ ചായ വെക്കുന്നു.",["sky","different_time","world"]],["2027-05-22","relief","ആരോടും മത്സരിക്കാൻ ഇറങ്ങിയതല്ല.\nസ്വന്തം വേഗത്തിൽ നടന്നാൽ മതി.",["comparison","race","pace"]],["2027-05-23","notice","ജനാലയിൽ കുരുവി വന്നിരുന്നു.\nഅനങ്ങിയാൽ പറന്നുപോകും. ചില നിമിഷങ്ങൾ അങ്ങനെയാണ്.",["sparrow","window","quiet"]],["2027-05-24","perspective","പുക നോക്കിയിരുന്നാൽ കണ്ണ് നീറും.\nഅല്പം മാറിനിന്നാൽ കാഴ്ച തെളിയും.",["fire","smoke","clarity"]],["2027-05-25","smile","ഞായറാഴ്ച ചെയ്യാൻ പത്തു പണി കുറിച്ചുവെച്ചു.\nഒടുവിൽ ഉച്ചവരെ ഉറങ്ങി. അതും ഒരു പണിയാണ്.",["plan","weekend","sleep"]],["2027-05-26","relief","ഇന്നലത്തെ സങ്കടം ഇന്നും ചുമന്നു നടക്കണ്ട.\nഇന്നലെ കഴിഞ്ഞു.",["yesterday","bag","letting_go"]],["2027-05-27","perspective","ഒരു തുഴ മാത്രം എറിഞ്ഞാൽ വള്ളം വട്ടം കറങ്ങും.\nമുന്നോട്ട് പോകില്ല.",["boat","oar","direction"]],["2027-05-28","notice","ചില്ലിൽ മഴത്തുള്ളി ഓടുന്നു.\nചായ കുടിക്കാൻ ഇതിലും നല്ല കാഴ്ച വേണ്ട.",["tea","rain","window"]],["2027-05-29","smile","ടിവി റിമോട്ട് മുറി മുഴുവൻ തപ്പി.\nഒടുവിൽ ഇരുന്ന തലയിണയുടെ അടിയിൽ തന്നെയുണ്ട്.",["remote","search","couch"]],["2027-05-30","continue","കയറ്റം കയറുമ്പോൾ കാൽവെപ്പ് ചെറുതാവും.\nഎന്നിട്ടും മുകളിൽ എത്തും.",["steps","hill","pace"]],["2027-05-31","relief","ദേഷ്യം വന്നാൽ പത്ത് സെക്കൻഡ് മിണ്ടാതിരിക്കാം.\nപകുതി അബദ്ധം അവിടെ ഒഴിവാകും.",["anger","pause","ten_seconds"]],["2027-06-01","perspective","ഇരുട്ടിൽ കയർ കണ്ടു പാമ്പാണെന്ന് വിചാരിച്ചു.\nപേടിച്ചതിന് കയറിനെ കുറ്റം പറഞ്ഞിട്ട് കാര്യമില്ല.",["rope","snake","fear"]],["2027-06-02","wonder","കടൽക്കരയിൽ ലക്ഷക്കണക്കിന് കക്കകൾ.\nഒരുപോലെയുള്ള രണ്ടെണ്ണം കാണാൻ കിട്ടില്ല.",["shells","sea","unique"]],["2027-06-03","notice","നായയ്ക്ക് സന്തോഷം വരാൻ വലിയ കാരണമൊന്നും വേണ്ട.\nനമ്മൾ വീട്ടിൽ വന്നാൽ മാത്രം മതി.",["dog","tail","joy"]],["2027-06-04","relief","ആദ്യത്തെ വര വളഞ്ഞുപോയി.\nകുഴപ്പമില്ല. ചിത്രം അങ്ങനെയാണ് തുടങ്ങുന്നത്.",["perfection","sketch","start"]],["2027-06-05","smile","നാളെ മുതൽ മധുരം നിർത്താം എന്ന് തീരുമാനിച്ചു.\nഅതുകൊണ്ട് ഇന്ന് രണ്ടെണ്ണം കൂടുതൽ കഴിച്ചു.",["diet","sweets","habit"]],["2027-06-06","perspective","കുട മഴ നിർത്തില്ല.\nപക്ഷേ മഴയത്ത് നടക്കാൻ പറ്റും.",["umbrella","storm","limit"]],["2027-06-07","continue","ഘടികാരത്തിന് ആവേശമില്ല, മടിയുമില്ല.\nഅത് അതിന്റെ വേഗത്തിൽ പൊയ്ക്കൊണ്ടിരിക്കും.",["clock","pendulum","steady"]],["2027-06-08","relief","എപ്പോഴും സംസാരിച്ചുകൊണ്ടിരിക്കണ്ട.\nമിണ്ടാതിരുന്നാലും കൂടെയുള്ളവർ പോകില്ല.",["silence","friends","ease"]],["2027-06-09","notice","കാപ്പിയുടെ മണം അടുക്കളയിൽ നിന്ന് വന്നു.\nകണ്ണ് തുറക്കാൻ വേറെ കാരണം വേണ്ട.",["coffee","smell","morning"]],["2027-06-10","perspective","കാണാതെ പോയ സൂചി ഇരുട്ടിൽ തപ്പി.\nവെളിച്ചമുള്ളിടത്ത് തപ്പിയാലേ കിട്ടൂ.",["needle","hay","focus"]],["2027-06-11","smile","വലത്തോട്ട് തിരിയണം എന്ന് പറഞ്ഞു.\nകൈ ചൂണ്ടിയത് ഇടത്തോട്ട്.",["directions","left_right","habit"]],["2027-06-12","relief","അവധി ദിവസം ജോലിയെക്കുറിച്ച് ആലോചിച്ചാൽ\nഅവധിയും പോകും. ജോലിയും നടക്കില്ല.",["work","weekend","off"]],["2027-06-13","continue","ഇന്ന് വെള്ളം ഒഴിച്ചതുകൊണ്ട് ഇന്ന് പൂക്കില്ല.\nപക്ഷേ ചെടി വാടില്ല.",["plant","water","daily"]],["2027-06-14","wonder","പഴയ പുസ്തകത്തിൽ ഉണങ്ങിയ ഒരില.\nഏത് മഴക്കാലത്ത് വെച്ചതാണോ.",["old_book","bookmark","past"]],["2027-06-15","perspective","ജനാലയിലെ കമ്പി മാത്രം നോക്കി നിന്നാൽ ജയിൽ പോലെ തോന്നും.\nകമ്പിക്കിടയിലൂടെ നോക്കിയാൽ ആകാശമുണ്ട്.",["window","bars","view"]],["2027-06-16","notice","ദോശ മറിച്ചിടാൻ ഒരു നിമിഷം വൈകിയാൽ കരിയും.\nചില കാര്യങ്ങൾക്ക് നേരമുണ്ട്.",["bread","toast","timing"]],["2027-06-17","relief","തലയിണയ്ക്ക് പ്രശ്നം പരിഹരിക്കാൻ അറിയില്ല.\nഅതിൽ തല വെച്ച് ഉറങ്ങിയാൽ മതി.",["overthinking","sleep","pillow"]],["2027-06-18","smile","കണ്ണട എവിടെ വെച്ചെന്ന് വീട് മുഴുവൻ തപ്പി.\nകണ്ണട നെറ്റിയിൽ തന്നെയുണ്ട്.",["glasses","forehead","search"]],["2027-06-19","perspective","വലിയ കാട് കത്തിക്കാൻ ഒരു ചെറിയ തീപ്പൊരി മതി.\nചെറുതാണെന്ന് കരുതി ഒന്നും തള്ളിക്കളയണ്ട.",["elephant","ant","scale"]],["2027-06-20","continue","തീവണ്ടി വേഗം കുറച്ചത് നിൽക്കാനല്ല.\nമുന്നിലെ വളവ് സുരക്ഷിതമായി തിരിയാനാണ്.",["train","slow","curve"]],["2027-06-21","relief","സൂര്യനും ചന്ദ്രനും മത്സരിക്കാറില്ല.\nഅവരവരുടെ നേരം വരുമ്പോൾ തിളങ്ങും.",["comparison","sun_moon","time"]],["2027-06-22","notice","മഴ തോർന്നു.\nതോട്ടിൽ തവളകളുടെ കച്ചേരി തുടങ്ങി.",["rain","frogs","night"]],["2027-06-23","perspective","ചെറിയ വിള്ളലുള്ള കപ്പിൽ ചായ വെക്കാൻ പറ്റില്ല.\nപക്ഷേ ചെറിയൊരു ചെടി നടാൻ പറ്റും.",["cup","crack","use"]],["2027-06-24","smile","നീളൻ മെസ്സേജ് ടൈപ്പ് ചെയ്തു.\nപിന്നെ മുഴുവൻ മായ്ച്ചിട്ട് “ഓക്കെ” എന്ന് മാത്രം അയച്ചു.",["message","typing","habit"]],["2027-06-25","relief","ഓടിയെത്തിയിട്ടും ബസ്സ് പോയി.\nകുഴപ്പമില്ല. അടുത്ത ബസ്സ് വരും.",["hurry","bus","next"]],["2027-06-26","continue","കരയിൽ നിന്ന് എത്ര വായിച്ചാലും നീന്താൻ പഠിക്കില്ല.\nവെള്ളത്തിൽ ഇറങ്ങണം.",["swimming","water","start"]],["2027-06-27","perspective","കുന്നിനോട് ദേഷ്യപ്പെട്ട് വിളിച്ചാൽ\nദേഷ്യം തന്നെയേ തിരിച്ചു കേൾക്കൂ.",["echo","hill","behavior"]],["2027-06-28","notice","വാഴയിലയിൽ ചൂടു ചോറ് വിളമ്പി.\nആ ആദ്യത്തെ മണം തന്നെ പകുതി വിശപ്പ് മാറ്റും.",["rice","steam","lunch"]],["2027-06-29","wonder","നമ്മൾ ആദ്യമായി കാണുന്ന ഈ വഴി\nമറ്റൊരാളുടെ കുട്ടിക്കാലത്തെ മുറ്റമാണ്.",["road","childhood","strangers"]],["2027-06-30","relief","എല്ലാം തലയിൽ വെച്ച് നടക്കണ്ട.\nഒരു കടലാസിൽ എഴുതി വെച്ചാൽ തലയ്ക്ക് ഭാരം കുറയും.",["mind","clutter","list"]],["2027-07-01","smile","രാത്രി ചീകി ഒതുക്കി കിടന്നു.\nരാവിലെ എഴുന്നേൽക്കുമ്പോൾ കാറ്റുപിടിച്ച മാതിരി.",["hair","pillow","morning"]],["2027-07-02","perspective","മീനിനോട് മരം കയറാൻ പറഞ്ഞാൽ അത് തോൽക്കും.\nവെള്ളത്തിലിട്ടാൽ അതിനെ തോൽപ്പിക്കാൻ ആരുമില്ല.",["fish","tree","talent"]],["2027-07-03","continue","ചിലപ്പോൾ ഒരടി പിന്നോട്ട് മാറുന്നത് തോൽവിയല്ല.\nനന്നായി ചാടാൻ ഇടം നോക്കുന്നതാണ്.",["step","back","jump"]],["2027-07-04","relief","എല്ലാ ശബ്ദത്തിനും ചെവി കൊടുക്കണ്ട.\nപലതും വെറും കാറ്റാണ്.",["noise","ears","peace"]],["2027-07-05","notice","ചെരുപ്പിൽ പൊടി പറ്റിയിട്ടുണ്ടെങ്കിൽ\nഅതിനർത്ഥം നമ്മൾ കുറച്ചു ദൂരം നടന്നു എന്നാണ്.",["shoes","dust","travel"]],["2027-07-06","perspective","ഇരുട്ടിനെ ശപിച്ചിട്ട് കാര്യമില്ല.\nഒരു മെഴുകുതിരി കത്തിച്ചാൽ തീരുന്ന പ്രശ്നമേയുള്ളൂ.",["candle","dark","focus"]],["2027-07-07","smile","യാത്ര കഴിഞ്ഞു വന്നു.\nബാഗ് തുറക്കാതെ മൂലയിലിരിക്കാൻ തുടങ്ങിയിട്ട് ഒരാഴ്ചയായി.",["bag","zip","travel"]],["2027-07-08","relief","എല്ലാ തീരുമാനവും ജീവിതകാലത്തേക്കുള്ളതല്ല.\nശരിയായില്ലെങ്കിൽ പിന്നെ മാറ്റാം.",["decision","small","calm"]],["2027-07-09","continue","ഊഞ്ഞാൽ ഒറ്റ തള്ളലിൽ ഉയരില്ല.\nതാളത്തിൽ ആടിക്കൊണ്ടിരിക്കണം.",["rope","swing","rhythm"]],["2027-07-10","wonder","ആദ്യത്തെ മഴത്തുള്ളിക്ക് അറിയില്ല\nഅത് ഏത് പുഴയിലാണ് ചെന്നു ചേരുക എന്ന്.",["rain","water","path"]],["2027-07-11","perspective","കുപ്പിയുടെ പുറത്തെ പേര് നോക്കിയല്ല\nഅകത്തുള്ളതിന്റെ രുചി അറിയുക.",["bottle","label","truth"]],["2027-07-12","notice","ബോർഡ് തുടച്ചാലും\nചോക്കിന്റെ നേർത്ത പൊടി അവിടെ ബാക്കിയുണ്ടാകും.",["chalk","board","dust"]],["2027-07-13","relief","മേഘം പെയ്തു തീർന്നാലേ ആകാശം തെളിയൂ.\nചില സങ്കടങ്ങളും അങ്ങനെയാണ്.",["crying","rain","clouds"]],["2027-07-14","smile","ചായയിൽ ബിസ്കറ്റ് മുക്കി.\nകൃത്യം പകുതി ചായയ്ക്കകത്ത് വീണു. ദുരന്തം.",["tea","biscuit","fall"]],["2027-07-15","perspective","കത്രിക മുറിക്കും. സൂചി തുന്നും.\nകയ്യിൽ എടുക്കുന്നത് ഏതാണെന്ന് നോക്കിയാൽ മതി.",["scissors","needle","choice"]],["2027-07-16","continue","സൂര്യൻ ഇന്നും സമയത്ത് ഉദിച്ചു.\nആരും കയ്യടിച്ചില്ലെന്ന് വെച്ച് നിർത്തിയില്ല.",["morning","sun","routine"]],["2027-07-17","relief","കുറേ നേരം നിന്നു.\nഒന്ന് മതിലിൽ ചാരി നിന്നാൽ പകുതി ക്ഷീണം പോകും.",["tired","sit","wall"]],["2027-07-18","notice","രാവിലത്തെ ആദ്യ ബസ്സ്.\nഅത് പോകുമ്പോൾ റോഡ് പകുതി ഉറക്കത്തിലാണ്.",["street","morning","bus"]],["2027-07-19","perspective","നിഴൽ ഉണ്ടാകണമെങ്കിൽ എവിടെയോ വെളിച്ചമുണ്ടെന്ന് അർത്ഥം.",["shadow","light","source"]],["2027-07-20","smile","ഫോൺ ചാർജിൽ കുത്തിവെച്ചു.\nഅരമണിക്കൂർ കഴിഞ്ഞ് നോക്കുമ്പോൾ സ്വിച്ച് ഇട്ടിട്ടില്ല.",["charge","phone","plug"]],["2027-07-21","relief","മറ്റൊരാളുടെ മൂഡ് നന്നാക്കാൻ നമ്മൾക്കൊന്നും ചെയ്യാൻ പറ്റില്ല.\nസ്വന്തം മൂഡ് നോക്കിയാൽ മതി.",["control","others","peace"]],["2027-07-22","continue","തടിയിൽ നിന്ന് ശില്പം വരാൻ\nവേണ്ടാത്ത ഭാഗങ്ങൾ ചെത്തിക്കളയണം.",["wood","carving","patience"]],["2027-07-23","wonder","സന്ധ്യക്ക് പക്ഷികൾ വരിതെറ്റാതെ കൂട്ടിലേക്ക് പോകുന്നു.\nഅവർക്ക് ഗൂഗിൾ മാപ്പില്ല.",["birds","evening","sky"]],["2027-07-24","perspective","വണ്ടി ഓടിക്കുമ്പോൾ പിറകിലെ കണ്ണാടി ചെറുതാണ്.\nമുന്നിലെ ചില്ല് വലുതും. കാര്യമുണ്ട്.",["mirror","rearview","driving"]],["2027-07-25","relief","ഉച്ചയ്ക്ക് പത്ത് മിനിറ്റ് കണ്ണടച്ചു കിടന്നാൽ\nബാക്കി പകൽ നന്നായി പോകും.",["lunch","nap","afternoon"]],["2027-07-26","notice","ചായഗ്ലാസ്സ് എടുത്തതിനു ശേഷവും\nമേശപ്പുറത്ത് നനഞ്ഞൊരു വട്ടം ബാക്കിയുണ്ടാകും.",["tea","glass","ring"]],["2027-07-27","smile","ഒരാൾ പേര് പറഞ്ഞു.\nമൂന്ന് സെക്കൻഡ് കഴിഞ്ഞപ്പോൾ ആ പേര് മറന്നുപോയി.",["name","forgetting","intro"]],["2027-07-28","perspective","ഒരു കിലോ പഞ്ഞിക്കും ഒരു കിലോ കല്ലിനും ഒരേ ഭാരമാണ്.\nകാണാൻ ചെറുതാണെന്ന് കരുതി ഭാരം കുറയില്ല.",["feather","stone","weight"]],["2027-07-29","continue","ആദ്യം എഴുതിയ അക്ഷരമെല്ലാം വളഞ്ഞിട്ടായിരുന്നു.\nഎഴുതി എഴുതിയാണ് നേരെയായത്.",["writing","slate","learning"]],["2027-07-30","relief","വരാനിരിക്കുന്നത് എന്താണെന്ന് ആർക്കുമറിയില്ല.\nവെറുതെ പേടിച്ച് ഇന്നത്തെ ദിവസം കളയണ്ട.",["future","guess","calm"]],["2027-07-31","notice","പഞ്ചസാര ഭരണി തുറന്നുവെച്ചു.\nരണ്ട് മിനിറ്റിനകം ഉറുമ്പിന്റെ അന്വേഷണ സംഘം എത്തി.",["ant","sugar","fast"]],["2027-08-01","perspective","വെള്ളം കിണറ്റിലുണ്ട്.\nകയർ താഴ്ത്തിയാലേ കയ്യിൽ കിട്ടൂ.",["well","rope","effort"]],["2027-08-02","smile","അയയിൽ തുണി ഉണങ്ങാനിട്ടു.\nകൃത്യം അഞ്ചു മിനിറ്റിനകം മാനം കറുത്തു.",["rain","laundry","run"]],["2027-08-03","relief","പണ്ടത്തെ അബദ്ധം ഓർത്ത് ഇപ്പോൾ ചമ്മണ്ട.\nഅതിനർത്ഥം നമ്മൾ അന്നത്തേക്കാൾ വളർന്നു എന്നാണ്.",["mistake","laugh","ease"]],["2027-08-04","continue","ഏണിയിൽ ഒറ്റ ചാട്ടത്തിന് മുകളിൽ എത്താൻ നോക്കണ്ട.\nഓരോ പടിയായി കയറിയാൽ മതി.",["ladder","rung","one"]],["2027-08-05","wonder","മരം ഒന്നും മിണ്ടില്ല.\nപക്ഷേ എല്ലാ വേനലും മഴയും അതിന്റെ തടിയിൽ എഴുതിവെച്ചിട്ടുണ്ട്.",["tree","rings","age"]],["2027-08-06","perspective","ഓട്ടയുള്ള ബക്കറ്റിൽ എത്ര വെള്ളം കോരിയിട്ടും നിറയില്ല.\nആദ്യം ഓട്ട അടയ്ക്കണം.",["bucket","hole","energy"]],["2027-08-07","notice","താക്കോൽക്കൂട്ടത്തിന്റെ കിലുക്കം.\nവാതിൽ തുറക്കും മുമ്പേ ആളെത്തി എന്ന് അറിയാം.",["key","sound","pocket"]],["2027-08-08","relief","വൈകുന്നേരം ഒന്നും ചെയ്യാതെ ചുമ്മാ ഇരിക്കാം.\nഎല്ലാ നേരവും ഉപകാരപ്രദമാകണമെന്ന് നിയമമില്ല.",["quiet","evening","chair"]],["2027-08-09","smile","ശക്തമായ കാറ്റത്ത് കുട നിവർത്തി.\nകുട നേരെ തിരിഞ്ഞ് പൂവുപോലെയായി.",["umbrella","wind","flip"]],["2027-08-10","perspective","കടലിൽ നിറയെ വെള്ളമുണ്ട്.\nപക്ഷേ ദാഹം മാറാൻ ഒരു ഗ്ലാസ്സ് ശുദ്ധജലം മതി.",["salt","sea","excess"]],["2027-08-11","continue","ചെടി നട്ടില്ലെങ്കിൽ അവിടെ കാട് വളരും.\nമനസ്സും അങ്ങനെയാണ്.",["garden","weeds","care"]],["2027-08-12","relief","തെറ്റ് പറ്റിയാൽ “സോറി” എന്ന് പറഞ്ഞാൽ തീരും.\nഅത് നീട്ടിവെച്ചാലാണ് പ്രശ്നം വലുതാകുക.",["sorry","simple","peace"]],["2027-08-13","notice","ഫാൻ നിർത്തി വെക്കുമ്പോഴാണ്\nഅതിന്റെ ചിറകിൽ ഇത്ര പൊടിയുണ്ടായിരുന്നെന്ന് കാണുക.",["fan","dust","ceiling"]],["2027-08-14","perspective","പട്ടം പറക്കുന്നത് നൂല് പിടിച്ചിരിക്കുന്നതുകൊണ്ടാണ്.\nനൂല് പൊട്ടിയാൽ താഴെ വീഴും.",["kite","string","freedom"]],["2027-08-15","smile","പാട്ടിന്റെ ഈണം കൃത്യമായി അറിയാം.\nവരികൾ മാത്രം സ്വന്തമായി ഉണ്ടാക്കി പാടും.",["song","lyrics","hum"]],["2027-08-16","relief","പനി വരുമ്പോൾ കിടക്കുന്നതിനെ ആരും മടിയെന്ന് വിളിക്കില്ല.\nമനസ്സ് ക്ഷീണിക്കുമ്പോഴും അങ്ങനെതന്നെയാണ്.",["body","fever","rest"]],["2027-08-17","continue","വള്ളത്തിൽ വെള്ളം കയറിയാൽ പേടിച്ചിരിക്കണ്ട.\nകോരിക്കളയാൻ തുടങ്ങണം.",["boat","leak","calm"]],["2027-08-18","wonder","കാറ്റിനെ കാണാൻ പറ്റില്ല.\nപക്ഷേ ഇലകൾ അനങ്ങുമ്പോൾ കാറ്റുണ്ടെന്ന് അറിയാം.",["wind","invisible","effect"]],["2027-08-19","perspective","അകത്തേക്ക് കയറിയ അതേ വാതിലിലൂടെ തന്നെയാണ്\nപുറത്തേക്കും ഇറങ്ങുക.",["door","both_ways","exit"]],["2027-08-20","notice","തണുത്ത രാവിലെ ഉമ്മറത്ത് ഒരു കഷ്ണം വെയിൽ വീണു.\nഅവിടെ വെറുതെ നിൽക്കാൻ നല്ല ചൂട്.",["sun","veranda","morning"]],["2027-08-21","relief","എല്ലാ പ്രശ്നത്തിനും ഉപദേശം വേണ്ട.\nചിലപ്പോൾ ഒരാൾ കേട്ടിരുന്നാൽ മാത്രം മതി.",["talk","listen","ease"]],["2027-08-22","smile","വാങ്ങാനുള്ളതെല്ലാം കാർട്ടിൽ ഇട്ടു.\nവില കണ്ടപ്പോൾ ആപ്പ് പൂട്ടി കിടന്നുറങ്ങി.",["cart","online","habit"]],["2027-08-23","perspective","ബാറ്ററി തീർന്ന ഘടികാരം.\nദിവസത്തിൽ രണ്ട് തവണ അതും കൃത്യസമയം കാണിക്കും.",["clock","battery","still"]],["2027-08-24","continue","വഴിയിൽ കല്ല് കണ്ടാൽ മാറ്റി വെക്കാം.\nഅതിനുമുകളിൽ ചവിട്ടി വീണിട്ട് കാര്യമില്ല.",["road","stone","clear"]],["2027-08-25","relief","രാത്രി പത്ത് മണിക്ക് ശേഷം\nജീവിതത്തെക്കുറിച്ച് വലിയ തീരുമാനങ്ങളൊന്നും എടുക്കരുത്.",["sleep","midnight","rule"]],["2027-08-26","notice","ചായക്കടയിൽ പത്രം വായിക്കുന്നു.\nചായ ആറിയത് ആരും അറിയുന്നില്ല.",["tea","shop","paper"]],["2027-08-27","perspective","വടംവലിയിൽ കയർ വിട്ടുകൊടുത്താൽ\nഅപ്പുറത്തെ ആൾ താനേ വീഴും. എല്ലാ തർക്കവും ജയിക്കണ്ട.",["rope","tug","drop"]],["2027-08-28","smile","പഴയ പാന്റിന്റെ പോക്കറ്റിൽ നിന്ന് നൂറു രൂപ കിട്ടി.\nസ്വന്തം കാശാണെങ്കിലും വല്ലാത്ത സന്തോഷം.",["pocket","money","joy"]],["2027-08-29","relief","ഒച്ചിന് വേഗമില്ല.\nപക്ഷേ എത്തേണ്ട സ്ഥലത്ത് അതും എത്തും.",["pace","snail","arrive"]],["2027-08-30","continue","നനഞ്ഞ വിറക് കത്താൻ അല്പം പുക വരും.\nകുറച്ചു നേരം ഊതിയാൽ കത്തിക്കോളും.",["firewood","wet","patience"]],["2027-08-31","wonder","രാവിലത്തെ നീലാകാശത്ത് അമ്പിളി മങ്ങി നിൽക്കുന്നു.\nരാത്രിയാണെന്ന് അതിന് നിർബന്ധമില്ല.",["moon","day","sky"]],["2027-09-01","perspective","പേനയ്ക്ക് എത്ര വിലയുണ്ടെങ്കിലും\nമഷിയില്ലെങ്കിൽ വെറും കോലാണ്.",["pen","ink","value"]],["2027-09-02","notice","മഴവെള്ളത്തിൽ കടലാസ് വള്ളം.\nഎത്ര വളർന്നാലും അത് കണ്ടാൽ ഒന്ന് നോക്കും.",["rain","drain","paper_boat"]],["2027-09-03","relief","ആരും ഒന്നും തരണമെന്ന് പ്രതീക്ഷിക്കാതെ ഇരുന്നാൽ\nകിട്ടുന്നതെല്ലാം ബോണസ്സാണ്.",["expectations","gift","ease"]],["2027-09-04","smile","വാതിൽ പൂട്ടി പടിയിറങ്ങി.\n“പൂട്ടിയോ?” എന്ന് സംശയം വന്ന് വീണ്ടും കയറി വലിച്ചുനോക്കി.",["door","lock","check"]],["2027-09-05","perspective","കത്തി മൂർച്ചയുള്ളത് പച്ചക്കറി അരിയാനാണ്.\nകൈ മുറിക്കാനല്ല. ബുദ്ധിയും അങ്ങനെയാണ്.",["knife","sharp","use"]],["2027-09-06","continue","തീപ്പെട്ടി ഉരച്ചാലേ കത്തൂ.\nവെറുതെ പിടിച്ചിരുന്നാൽ കത്തില്ല.",["matchstick","rub","light"]],["2027-09-07","relief","കഞ്ഞിയും പയറും മതി.\nവലിയ സദ്യ വേണമെന്നില്ല വയറു നിറയാൻ.",["simple","food","peace"]],["2027-09-08","notice","പൂച്ചയ്ക്ക് കിടക്കാൻ കിടക്ക വേണ്ട.\nചൂടുള്ള ഏത് മൂലയും മതി.",["cat","sleep","anywhere"]],["2027-09-09","perspective","ഒരേ പുഴയിൽ രണ്ട് തവണ കാൽ വെക്കാൻ പറ്റില്ല.\nആ വെള്ളം എപ്പോഴേ ഒഴുകിപ്പോയി.",["river","same_water","change"]],["2027-09-10","smile","അഞ്ചു മിനിറ്റ് സംസാരിച്ചു.\nഅപ്പോഴാണ് മൈക്ക് മ്യൂട്ടിലായിരുന്നെന്ന് ഒരാൾ പറഞ്ഞത്.",["meeting","mute","habit"]],["2027-09-11","relief","രണ്ട് കൈയിലും സഞ്ചി തൂക്കിയാലേ നടക്കാൻ എളുപ്പമുള്ളൂ.\nഒറ്റ വശത്ത് ഭാരം വെച്ചാൽ ചരിഞ്ഞുപോകും.",["weight","share","bag"]],["2027-09-12","continue","ആണി ഒറ്റ അടിക്കു തറയില്ല.\nമൂന്നു നാല് അടി വേണം.",["hammer","nail","hits"]],["2027-09-13","wonder","മുളങ്കാട്ടിൽ കാറ്റ് പിടിച്ചാൽ\nആരോ ചെവിയിൽ അടക്കം പറയുന്നതുപോലെ.",["trees","wind","talk"]],["2027-09-14","perspective","കണ്ണിന് വിശപ്പ് കൂടുതലാണ്.\nവയറിന് അത്രയൊന്നും വേണ്ട.",["plate","eyes","stomach"]],["2027-09-15","notice","സന്ധ്യക്ക് ഓട്ടോയ്ക്കകത്തെ മഞ്ഞ വെളിച്ചം.\nനഗരം മുഴുവൻ അല്പം പതുക്കെയായതുപോലെ.",["auto","meter","evening"]],["2027-09-16","relief","വലിയ ഗംഭീരമാകണമെന്നില്ല.\nശരിയായി തീർന്നാൽ മാത്രം മതി.",["done","good_enough","ease"]],["2027-09-17","smile","രാത്രി തലയിണ തിരിച്ചിട്ടു.\nആ തണുപ്പ് കിട്ടുമ്പോൾ കിട്ടുന്ന സമാധാനം വേറെതന്നെയാണ്.",["pillow","flip","cool"]],["2027-09-18","perspective","മതിൽ ഉയർത്തി കെട്ടിയാൽ അപ്പുറത്തെ ശല്യം കുറയും.\nകൂടെ കാറ്റും കുറയും.",["fence","neighbor","view"]],["2027-09-19","continue","പുതിയ ചെരുപ്പ് ആദ്യം അല്പം കടിക്കും.\nരണ്ട് ദിവസം നടന്നാൽ കാലിന് പാകമാകും.",["shoes","walking","wear"]],["2027-09-20","relief","കഴിഞ്ഞുപോയ കാര്യത്തിന് ഇപ്പോൾ ബില്ല് അടച്ചിട്ട് കാര്യമില്ല.",["worry","receipt","past"]],["2027-09-21","notice","കരിയിലയിൽ ചവിട്ടി നടക്കുമ്പോൾ\nഓരോ കാലടിക്കും താളമുണ്ട്.",["leaves","dry","walk"]],["2027-09-22","perspective","വലയിൽ വെള്ളം കോരാൻ നോക്കണ്ട.\nചില കാര്യങ്ങൾ പിടിച്ചുവെക്കാൻ പറ്റില്ല.",["net","water","holding"]],["2027-09-23","smile","തുമ്മൽ വരുന്നതുപോലെ തോന്നി.\nഒടുവിൽ വന്നില്ല. വല്ലാത്തൊരു ചതി.",["sneeze","wait","habit"]],["2027-09-24","relief","തല പുകയുന്നുണ്ടോ?\nമുഖത്ത് അല്പം തണുത്ത വെള്ളം അടിച്ചാൽ മതി.",["breath","cold_water","reset"]],["2027-09-25","continue","ഒരു നൂല് കണ്ടാൽ ഒന്നും തോന്നില്ല.\nനൂറെണ്ണം ചേർന്നാലേ തുണിയാകൂ.",["weaving","thread","cloth"]],["2027-09-26","perspective","കായുള്ള മരത്തിലേക്കേ ആളുകൾ കല്ലെറിയൂ.\nകായില്ലാത്ത മരം സമാധാനമായി നിൽക്കും.",["tree","fruit","stone"]],["2027-09-27","notice","അടുത്ത വീട്ടിലെ റേഡിയോയിലെ പഴയ പാട്ട്.\nമതിൽ ചാടി നമ്മുടെ മുറ്റത്തും എത്തി.",["radio","neighbor","morning"]],["2027-09-28","wonder","നമ്മൾ ഇപ്പോൾ കാണുന്ന നക്ഷത്ര വെളിച്ചം\nവർഷങ്ങൾക്ക് മുമ്പ് പുറപ്പെട്ടതാണ്.",["stars","light","time"]],["2027-09-29","relief","എങ്ങോട്ടെന്നില്ലാതെ ഒന്ന് നടക്കാം.\nഎല്ലാ നടത്തത്തിനും ലക്ഷ്യം വേണ്ട.",["no_plan","evening","walk"]],["2027-09-30","smile","പുതിയ പേന കിട്ടിയാൽ ആരും ആദ്യം എഴുതുന്നത്\nസ്വന്തം പേരോ വെറും കുത്തിവരയോ ആയിരിക്കും.",["pen","scribble","test"]],["2027-10-01","perspective","വെയിലിലേക്ക് തിരിഞ്ഞുനിന്നാൽ\nനിഴൽ പിന്നിലായിരിക്കും.",["shadow","sun","face"]],["2027-10-02","continue","മണ്ണ് നനഞ്ഞിരിക്കുമ്പോഴേ രൂപം മാറ്റാൻ പറ്റൂ.\nഉണങ്ങിയാൽ പാടാണ്.",["clay","wet","shape"]],["2027-10-03","relief","അല്പം വൈകിയെന്ന് വെച്ച് എല്ലാം നഷ്ടപ്പെടില്ല.\nചിലപ്പോൾ നല്ല സീറ്റ് ബാക്കിയുണ്ടാകും.",["late","seat","ease"]],["2027-10-04","notice","തണുത്ത വൈകുന്നേരം ഇഞ്ചി ചതച്ചിട്ട ചായ.\nമണം കൊണ്ട് തന്നെ പകുതി ചൂടാകും.",["tea","ginger","cold"]],["2027-10-05","perspective","പുറംചട്ട നോക്കി പുസ്തകം വാങ്ങി.\nഅകത്ത് വായിച്ചപ്പോഴാണ് കാര്യം മനസ്സിലായത്.",["book","cover","read"]],["2027-10-06","smile","അപ്പുറത്തിരുന്നയാൾ കോട്ടുവായിട്ടു.\nഉറക്കമില്ലാതിരുന്ന നമ്മളും കൂടെ കോട്ടുവായിട്ടു.",["yawn","chain","habit"]],["2027-10-07","relief","ദിവസം മുഴുവൻ തിരക്കിലായിരുന്നു.\nഎന്നുകരുതി പ്രധാനപ്പെട്ടതൊന്നും നടന്നെന്ന് നിർബന്ധമില്ല.",["busy","important","difference"]],["2027-10-08","continue","കുത്തനെ കയറിയാൽ കിതയ്ക്കും.\nവളഞ്ഞു കയറിയാൽ എളുപ്പം എത്തും.",["hill","zig_zag","climb"]],["2027-10-09","notice","നെൽപ്പാടത്ത് കാറ്റ് പിടിച്ചു.\nപച്ചനിറത്തിൽ ചെറിയ തിരമാലകൾ.",["paddy","wind","waves"]],["2027-10-10","perspective","തവി എപ്പോഴും കറിയിലാണ്.\nഎന്നിട്ടും തവിക്ക് കറിയുടെ രുചി അറിയില്ല.",["spoon","soup","taste"]],["2027-10-11","wonder","ഉമ്മറത്തെ പഴയ കസേര.\nഅത് എത്രയോ ആളുകളുടെ വൈകുന്നേരങ്ങൾ കണ്ടിട്ടുണ്ടാകും.",["old_chair","stories","home"]],["2027-10-12","relief","ആൾക്കൂട്ടത്തിൽ മടുത്താൽ അല്പനേരം മാറിനിൽക്കാം.\nഅതിൽ ഒരു തെറ്റുമില്ല.",["crowd","quiet_corner","rest"]],["2027-10-13","smile","ബസ്സിൽ ചില്ലറയില്ല.\nകണ്ടക്ടർ നോക്കുന്ന നോട്ടം കണ്ടാൽ കുറ്റവാളിയെപ്പോലെ തോന്നും.",["change","bus","conductor"]],["2027-10-14","perspective","ചൂടുള്ള ഗ്ലാസ്സ് വക്കിൽ പിടിച്ചാൽ പൊള്ളില്ല.\nഎവിടെ പിടിക്കുന്നു എന്നതിലാണ് കാര്യം.",["glass","hot","hold"]],["2027-10-15","continue","മണ്ണിൽ കിടക്കുന്ന വിത്തിന് തിടുക്കമില്ല.\nമഴ വരുമ്പോൾ അത് മുളച്ചോളും.",["seeds","rain","wait"]],["2027-10-16","relief","ഇന്ന് കുളമായി.\nസാരമില്ല. നാളെ വീണ്ടും നോക്കാം.",["mistake","tomorrow","chance"]],["2027-10-17","notice","ജനാലയുടെ വിടവിലൂടെ വെയിൽ വന്നു.\nഅതിലാണ് വായുവിലെ പൊടി കാണുക.",["curtain","sunbeam","dust"]],["2027-10-18","perspective","നങ്കൂരം വലിച്ചെടുക്കാതെ എത്ര തുഴഞ്ഞാലും\nവള്ളം അവിടെത്തന്നെ നിൽക്കും.",["boat","anchor","move"]],["2027-10-19","smile","അഞ്ച് മിനിറ്റ് കൂടി എന്ന് പറഞ്ഞ് സ്നൂസ് അടിച്ചു.\nകണ്ണ് തുറക്കുമ്പോൾ അരമണിക്കൂർ പോയി.",["alarm","snooze","five_min"]],["2027-10-20","relief","ചിലപ്പോൾ സംസാരിക്കാൻ ആരെയും വേണ്ട.\nവെറുതെ കാറ്റ് കൊണ്ടിരുന്നാൽ മതി.",["listening","silence","cure"]],["2027-10-21","continue","ചെറിയ നൂലുകൾ പിരിച്ചാലേ വലിയ കയറാകൂ.",["rope","knot","strong"]],["2027-10-22","perspective","വേഗതയല്ല കാര്യം.\nതെറ്റായ വഴിയിലൂടെ വേഗത്തിൽ ഓടിയാൽ ദൂരം കൂടുതലാവില്ലേ.",["map","compass","direction"]],["2027-10-23","notice","രാവിലെ തേങ്ങ ചിരകുന്ന ശബ്ദം.\nപഴയ വീടുകളിലെ കൃത്യമായ അലാറം.",["coconut","kitchen","morning"]],["2027-10-24","relief","പുസ്തകം പകുതിയിൽ മടക്കി വെക്കാം.\nകഥ എങ്ങും ഓടിപ്പോകില്ല.",["unfinished","book","bookmark"]],["2027-10-25","smile","മുടി നന്നായി ചീകി ഇറങ്ങി.\nബൈക്കിൽ കയറി രണ്ട് മിനിറ്റ് കഴിഞ്ഞപ്പോൾ പഴയപടിയായി.",["hair","wind","bike"]],["2027-10-26","perspective","തിളയ്ക്കുന്ന വെള്ളത്തിൽ സ്വന്തം മുഖം കാണില്ല.\nവെള്ളം അടങ്ങിയാലേ കാണൂ.",["water","boiling","calm"]],["2027-10-27","continue","ആരും നടക്കാത്ത വഴിയിൽ പുല്ല് വളരും.\nനടന്നു തുടങ്ങിയാൽ വഴി തെളിയും.",["path","grass","walking"]],["2027-10-28","wonder","കടലിൽ നിന്ന് പോയ വെള്ളം\nമേഘമായി തിരിച്ചു കടലിൽ തന്നെ പെയ്യുന്നു.",["clouds","rain","return"]],["2027-10-29","relief","വയ്യെങ്കിൽ വയ്യെന്ന് പറയണം.\nഅഭിനയിച്ചു നിന്നിട്ട് ആർക്കും ഗുണമില്ല.",["honesty","tired","say"]],["2027-10-30","notice","വഴിവിളക്ക് തെളിഞ്ഞു.\nചുറ്റും ചെറിയ പ്രാണികൾ വട്ടമിട്ടു തുടങ്ങി.",["lamp","insects","evening"]],["2027-10-31","perspective","പൂട്ട് തുറക്കുന്നത് എപ്പോഴും\nകൂട്ടത്തിലെ അവസാനത്തെ താക്കോൽ കൊണ്ടായിരിക്കും.",["key","bunch","last"]],["2027-11-01","smile","“ഇരിക്കൂ” എന്ന് പറഞ്ഞാലും\nആദ്യത്തെ അഞ്ചു മിനിറ്റ് എല്ലാവരും നിന്നുതന്നെ സംസാരിക്കും.",["guest","chair","habit"]],["2027-11-02","relief","തലയിൽ ഒരുപാട് കാര്യങ്ങൾ തുറന്നുവെച്ചിട്ടുണ്ട്.\nഇപ്പോൾ വേണ്ടാത്തതെല്ലാം അടച്ചു വെക്കാം.",["mind","tabs","close"]],["2027-11-03","continue","ഇല കൊഴിഞ്ഞ മരം ഉണങ്ങിപ്പോയതല്ല.\nഅടുത്ത തളിരിനായി കാത്തിരിക്കുന്നതാണ്.",["tree","winter","spring"]],["2027-11-04","perspective","കിണറ്റിലേക്ക് നോക്കി ചിരിച്ചാൽ\nഅതിനകത്തു നിന്നും ചിരിയേ കാണൂ.",["well","echo","kindness"]],["2027-11-05","notice","മഴ നനഞ്ഞു വന്ന് വരാന്തയിൽ വെച്ച കുട.\nതറയിൽ ചെറിയൊരു വര വരയ്ക്കും.",["umbrella","veranda","drip"]],["2027-11-06","relief","ഇപ്പോൾ വലിയ പ്രശ്നമൊന്നുമില്ല.\nശ്വാസം കൃത്യമായി വരുന്നുണ്ട്. അതു മതി.",["simple","breath","now"]],["2027-11-07","smile","ചായ കുടിച്ചു തീരാറായപ്പോഴാണ്\nപഞ്ചസാര ഇട്ടിട്ടില്ലെന്ന് ഓർത്തത്.",["tea","sugar","forget"]],["2027-11-08","perspective","കുളത്തിൽ ചെറിയ കല്ലിട്ടു.\nഓളങ്ങൾ കര വരെ എത്തി.",["stone","pond","ripples"]],["2027-11-09","continue","ഇന്നത്തെ പടി കയറി.\nനാളത്തെ പടി നാളെ നോക്കാം.",["step","today","enough"]],["2027-11-10","wonder","ഇന്ന് വഴിയിൽ കണ്ട അപരിചിതൻ.\nഅടുത്ത കൊല്ലം കൂടെ ചായ കുടിക്കുന്ന ആളായേക്കാം.",["strangers","friends","time"]],["2027-11-11","relief","മഴ പെയ്യുന്നുണ്ട്.\nഒന്നും ചെയ്യാതെ അഞ്ചു മിനിറ്റ് നോക്കിയിരിക്കാം.",["rain","tea","pause"]],["2027-11-12","notice","പാലത്തിന്റെ നടുവിലെത്തി.\nഇവിടെ കാറ്റിന് എപ്പോഴും തണുപ്പ് കൂടുതലാണ്.",["bridge","river","breeze"]],["2027-11-13","perspective","പുറത്ത് വെളിച്ചമുണ്ട്.\nകാണാത്തത് ജനാല തുറക്കാത്തതുകൊണ്ടാണ്.",["window","clean","clear"]],["2027-11-14","smile","മനസ്സിൽ മറുപടി കൊടുത്തു.\nഫോണിൽ അയക്കാൻ മറന്നുപോയി. രണ്ടു ദിവസം കഴിഞ്ഞു.",["message","read","reply"]],["2027-11-15","relief","തിരക്കില്ലാതെ കുടിക്കുന്ന ഒരു ചായ.\nപകുതി സമാധാനം അതിലുണ്ട്.",["slow","morning","coffee"]],["2027-11-16","continue","ചാരത്തിനടിയിൽ കനലുണ്ട്.\nഒന്ന് ഊതിയാൽ മതി.",["fire","ember","wait"]],["2027-11-17","perspective","കയറുമ്പോൾ കിതച്ചു.\nമുകളിൽ എത്തിയപ്പോൾ കാറ്റ് കണ്ടു കിതപ്പ് മാറി.",["hill","top","view"]],["2027-11-18","notice","ഗേറ്റ് തുറക്കുന്ന ആ പഴയ ഒച്ച.\nഅത് കേട്ടാലേ ആളെ മനസ്സിലാകും.",["gate","sound","home"]],["2027-11-19","relief","കയ്യിൽ ഒതുങ്ങുന്നതേ എടുക്കാവൂ.\nബാക്കി താഴെ വീഴും.",["weight","pocket","empty"]],["2027-11-20","smile","ഞായറാഴ്ച അലാറം ഓഫ് ആക്കാൻ മറന്നു.\nആറു മണിക്ക് അടിച്ചപ്പോൾ കിട്ടിയ ദേഷ്യം ചില്ലറയല്ല.",["sleep","sunday","alarm"]],["2027-11-21","continue","ഒരു കൊല്ലം മുഴുവൻ കടന്നുപോയി.\nചെറിയ ചെറിയ ദിവസങ്ങൾ ചേർന്നാണ് അത് ഉണ്ടായത്.",["year","days","end"]]]</script>
   <script>
     (function () {
-      document.getElementById("yr").textContent = new Date().getFullYear();
-
-      // Auto-retry any image once if a transient network/cache glitch leaves it broken on initial load
-      function attachImgRetry(img) {
-        if (!img || img.dataset.retryBound) return;
-        img.dataset.retryBound = "1";
-        img.addEventListener("error", () => {
-          if (img.dataset.retried) return;
-          img.dataset.retried = "1";
-          const sep = img.src.includes("?") ? "&" : "?";
-          setTimeout(() => {
-            img.src = img.src + sep + "retry=" + Date.now();
-          }, 250);
-        });
-        if (img.complete && img.naturalWidth === 0) {
-          img.dataset.retried = "1";
-          const sep = img.src.includes("?") ? "&" : "?";
-          img.src = img.src + sep + "retry=" + Date.now();
-        }
-      }
-      document.querySelectorAll("img").forEach(attachImgRetry);
-
-      // 1. Surface material switching (കടലാസ്, കളിമണ്ണ്, പരുത്തി, കരി)
-      const root = document.documentElement;
-      const heroPhoneImg = document.getElementById("hero-phone-img");
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      const stylesGrid = document.getElementById("styles-grid");
-      const cardSurfaceButtons = document.querySelectorAll("[data-card-surface-set]");
-      const surfaceColors = {
-        paper: "#F2EDE0",
-        clay: "#EDE0D2",
-        cotton: "#FAF7F0",
-        charcoal: "#2B2723"
-      };
-      const surfaceButtons = document.querySelectorAll("[data-surface-set]");
-
-      let currentSurface = root.getAttribute("data-surface") || "paper";
-      if (!surfaceColors[currentSurface]) currentSurface = "paper";
-      let cairnController = null;
-      const baseCairnCount = 3;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      function setCardSurface(mode) {
-        if (mode !== "paper" && mode !== "charcoal") return;
-        if (stylesGrid) stylesGrid.setAttribute("data-card-surface", mode);
-        cardSurfaceButtons.forEach((btn) => {
-          btn.setAttribute("aria-pressed", String(btn.dataset.cardSurfaceSet === mode));
-        });
-      }
-
-      cardSurfaceButtons.forEach((btn) => {
-        btn.addEventListener("click", () => setCardSurface(btn.dataset.cardSurfaceSet));
-      });
-
-      function setSurface(surface, { persist = true } = {}) {
-        if (!surfaceColors[surface]) return;
-        currentSurface = surface;
-        root.setAttribute("data-surface", surface);
-        if (themeMeta) themeMeta.setAttribute("content", surfaceColors[surface]);
-        if (persist) {
-          try { localStorage.setItem("changayi-surface", surface); } catch (_) {}
-        }
-        surfaceButtons.forEach((btn) => {
-          btn.setAttribute("aria-pressed", String(btn.dataset.surfaceSet === surface));
-        });
-        const todaySrc = (surface === "charcoal" ? "/assets/shot_night.png" : "/assets/shot_today.png") + "?v=2";
-        if (heroPhoneImg) {
-          const wantPath = surface === "charcoal" ? "/assets/shot_night.png" : "/assets/shot_today.png";
-          const curPath = new URL(heroPhoneImg.src, location.origin).pathname;
-          if (curPath !== wantPath) {
-            heroPhoneImg.src = todaySrc;
-          }
-        }
-        const firstTourTab = document.querySelector(".tour-tab");
-        const tourPhoneImgEl = document.getElementById("tour-phone-img");
-        if (firstTourTab) {
-          firstTourTab.dataset.shot = todaySrc;
-          if (firstTourTab.getAttribute("aria-selected") === "true" && tourPhoneImgEl) {
-            const wantPath = surface === "charcoal" ? "/assets/shot_night.png" : "/assets/shot_today.png";
-            const curPath = new URL(tourPhoneImgEl.src, location.origin).pathname;
-            if (curPath !== wantPath) {
-              tourPhoneImgEl.src = todaySrc;
-            }
-          }
-        }
-        setCardSurface(surface === "charcoal" ? "charcoal" : "paper");
-        if (cairnController) {
-          cairnController.setSurface(surface);
-        }
-      }
-
-      surfaceButtons.forEach((btn) => {
-        btn.addEventListener("click", () => setSurface(btn.dataset.surfaceSet));
-      });
-      setSurface(currentSurface, { persist: false });
-
-      // 1b. Hero 3D Share Card tilt, paper sheen, and flip (കടലാസ് ↔ കരി)
-      const heroCardBtn = document.getElementById("hero-card-btn");
-      const heroCardHint = document.getElementById("hero-card-hint");
-      if (heroCardBtn) {
-        heroCardBtn.addEventListener("click", () => {
-          const flipped = heroCardBtn.classList.toggle("is-flipped");
-          heroCardBtn.setAttribute("aria-pressed", String(flipped));
-          if (heroCardHint) {
-            heroCardHint.textContent = flipped ? "തിരിക്കാൻ തൊടുക · കരി" : "തിരിക്കാൻ തൊടുക · കടലാസ്";
-          }
-        });
-
-        if (!reducedMotion) {
-          heroCardBtn.addEventListener("pointermove", (e) => {
-            const rect = heroCardBtn.getBoundingClientRect();
-            const nx = (e.clientX - rect.left) / rect.width;
-            const ny = (e.clientY - rect.top) / rect.height;
-            const rx = ((0.5 - ny) * 9).toFixed(2) + "deg";
-            const ry = ((nx - 0.5) * 11).toFixed(2) + "deg";
-            heroCardBtn.classList.add("is-tilting");
-            heroCardBtn.style.setProperty("--rx", rx);
-            heroCardBtn.style.setProperty("--ry", ry);
-            heroCardBtn.style.setProperty("--gx", (nx * 100).toFixed(1) + "%");
-            heroCardBtn.style.setProperty("--gy", (ny * 100).toFixed(1) + "%");
-          });
-          heroCardBtn.addEventListener("pointerleave", () => {
-            heroCardBtn.classList.remove("is-tilting");
-            heroCardBtn.style.setProperty("--rx", "0deg");
-            heroCardBtn.style.setProperty("--ry", "0deg");
-          });
-        }
-      }
-
-      // 1c. Subtle 3D tilt on the 6 Share Card style specimens
-      if (!reducedMotion) {
-        document.querySelectorAll(".style-slip").forEach((slip) => {
-          slip.addEventListener("pointermove", (e) => {
-            const r = slip.getBoundingClientRect();
-            const nx = (e.clientX - r.left) / r.width - 0.5;
-            const ny = (e.clientY - r.top) / r.height - 0.5;
-            slip.style.setProperty("--rx", (-ny * 6.5).toFixed(2) + "deg");
-            slip.style.setProperty("--ry", (nx * 6.5).toFixed(2) + "deg");
-          });
-          slip.addEventListener("pointerleave", () => {
-            slip.style.setProperty("--rx", "0deg");
-            slip.style.setProperty("--ry", "0deg");
-          });
-        });
-      }
-
-      // 2. Interactive Reading Room (real observations + hand-drawn motifs from motif_paths.dart)
-      const motifs = {
-        window: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M36 14 L92 14 L92 72 L36 72 Z"/><path d="M64 14 L64 72"/><path d="M36 43 L92 43"/><path d="M26 72 L102 72"/></svg>',
-        teaCup: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 36 C40 41, 84 41, 84 36 C84 31.6, 40 31.6, 40 36"/><path d="M41 37 C42 58, 47 69, 52 70 L72 70 C77 69, 82 58, 83 37"/><path d="M83 43 C95 42, 96 58, 81 59"/><path d="M30 75 C52 77, 74 77, 94 75"/><path d="M54 27 C51 21, 59 17, 55 10"/><path d="M70 25 C67 19, 74 15, 71 9"/></svg>',
-        rainDrops: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M39.7 21.8 C44 29.8, 41 33.8, 36.8 33.4 C33 33.6, 35.4 27.4, 39.7 21.8 Z"/><path d="M65.8 14.2 C70.5 23, 67.2 27.5, 62.7 26.8 C58.5 27.1, 61.1 20.4, 65.8 14.2 Z"/><path d="M89.6 24 C93.8 31.7, 90.9 35.6, 86.8 35.2 C83.2 35.4, 85.5 29.4, 89.6 24 Z"/><path d="M28 66 C28 72, 74 72, 74 66 C74 61.5, 28 61.5, 28 66"/><path d="M62 72 C62 77, 102 77, 102 72 C102 68, 62 68, 62 72"/></svg>',
-        leaf: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 72 C48 60, 72 42, 94 20"/><path d="M46 61 C42 38, 66 20, 94 20 C94 46, 74 66, 46 61"/><path d="M60 50 L64 36"/><path d="M70 41 L82 40"/></svg>',
-        openBook: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 28 L64 70"/><path d="M64 28 C50 21, 34 21, 22 26 L22 66 C34 61, 50 63, 64 70"/><path d="M64 28 C78 21, 94 21, 106 26 L106 66 C94 61, 78 63, 64 70"/><path d="M32 39 C40 37, 48 37, 54 39.6"/><path d="M32 49 C40 47, 48 47.6, 54 50"/></svg>',
-        lamp: '<svg viewBox="0 0 128 88" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 58 L88 58 C84 69, 74 73, 64 73 C54 73, 44 69, 40 58"/><path d="M52 76 L76 76"/><path d="M64 53 C57 44, 59 32, 64 21 C69 32, 71 44, 64 53"/><path d="M48 30 L53 33"/><path d="M80 30 L75 33"/></svg>'
-      };
-
-      const observations = [
-        {
-          text: "രാവിലെ വെറുതെ\nതണുത്ത കൈകൾ ചായഗ്ലാസ്സിനോട് ചേർക്കുമ്പോൾ\n\nചൂട് പതുക്കെ പടരും.",
-          category: "ശ്രദ്ധ · ചായ",
-          motif: "teaCup"
-        },
-        {
-          text: "മഴ തോർന്നാലുടനെ\n\nഉറുമ്പുകൾ വീണ്ടും\n\nവരി കെട്ടിത്തുടങ്ങും.",
-          category: "തുടർച്ച · മഴ",
-          motif: "rainDrops"
-        },
-        {
-          text: "ചങ്ങായി,\n\nമഞ്ഞളിച്ച് വീഴുന്ന ഇല\n\nമരത്തിന്റെ തോൽവിയല്ല.\n\nവരാനിരിക്കുന്ന തളിരിനുള്ള ഇടമാണ്.",
-          category: "വീക്ഷണം · ഇല",
-          motif: "leaf"
-        },
-        {
-          text: "പാതി വായിച്ചു വെച്ച പുസ്തകം മടക്കി വെച്ചാലും\n\nരാവിലെ വായിച്ച പേജുകൾ അവിടെത്തന്നെയുണ്ട്.",
-          category: "ആശ്വാസം · പുസ്തകം",
-          motif: "openBook"
-        },
-        {
-          text: "ചങ്ങായി,\n\nനാളത്തെ പകലിന്\n\nനമ്മൾ ആലോചിച്ചതിലുമപ്പുറം\n\nഎന്തെങ്കിലുമുണ്ടാകാം.",
-          category: "അത്ഭുതം · നാളെ",
-          motif: "lamp"
-        },
-        {
-          text: "ചങ്ങായി,\n\nഒരേ ആകാശമാണ്.\n\nഎന്നാലും\n\nഓരോ ജനാലയ്ക്കും\n\nഅതിന്റേതായ കാഴ്ചയുണ്ട്.",
-          category: "കാഴ്ച · ജനാല",
-          motif: "window"
-        }
-      ];
-
-      let currentObs = 0;
-      const savedSet = new Set();
-      let noteTimer = null;
-
-      const readingStage = document.getElementById("reading-stage");
-      const deskSheet = document.getElementById("desk-sheet");
-      const deskBody = document.getElementById("desk-body");
-      const obsText = document.getElementById("obs-text");
-      const obsMeta = document.getElementById("obs-meta");
-      const obsCat = document.getElementById("obs-category");
-      const obsMotif = document.getElementById("obs-motif");
-      const stoneBtn = document.getElementById("stone-toggle-btn");
-      const stoneLabel = document.getElementById("stone-toggle-label");
-      const stonePath = document.getElementById("stone-bookmark-path");
-      const prevBtn = document.getElementById("prev-obs-btn");
-      const nextBtn = document.getElementById("next-obs-btn");
-      const marginNote = document.getElementById("margin-note");
-      const marginNoteText = document.getElementById("margin-note-text");
-      const cairnCountEl = document.getElementById("cairn-count");
-
-      function updateCairn() {
-        const total = baseCairnCount + savedSet.size;
-        if (cairnCountEl) cairnCountEl.textContent = total + " കല്ലുകൾ";
-        if (cairnController) cairnController.setCount(total);
-      }
-
-      function showMarginNote(msg) {
-        marginNoteText.textContent = msg;
-        marginNote.classList.add("visible");
-        clearTimeout(noteTimer);
-        noteTimer = setTimeout(() => marginNote.classList.remove("visible"), 3200);
-      }
-
-      function renderObservation(animate) {
-        const item = observations[currentObs];
-        const update = () => {
-          obsText.textContent = item.text;
-          obsMeta.textContent = "നിരീക്ഷണം · " + (currentObs + 1) + " / " + observations.length;
-          obsCat.textContent = item.category;
-          obsMotif.innerHTML = motifs[item.motif] || "";
-          const isSaved = savedSet.has(currentObs);
-          stoneBtn.setAttribute("aria-pressed", String(isSaved));
-          stoneLabel.textContent = isSaved ? "സൂക്ഷിച്ചു" : "സൂക്ഷിക്കൂ";
-          stonePath.setAttribute("fill", isSaved ? "currentColor" : "none");
-        };
-
-        if (!animate || reducedMotion) {
-          update();
-          return;
-        }
-        deskSheet.classList.add("is-turning");
-        setTimeout(() => {
-          update();
-          deskSheet.classList.remove("is-turning");
-        }, 180);
-      }
-
-      function stepObs(delta) {
-        currentObs = (currentObs + delta + observations.length) % observations.length;
-        renderObservation(true);
-      }
-
-      if (prevBtn) {
-        prevBtn.addEventListener("click", () => stepObs(-1));
-      }
-
-      nextBtn.addEventListener("click", () => stepObs(1));
-
-      if (readingStage) {
-        readingStage.addEventListener("keydown", (e) => {
-          if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            stepObs(-1);
-          } else if (e.key === "ArrowRight") {
-            e.preventDefault();
-            stepObs(1);
-          }
-        });
-      }
-
-      stoneBtn.addEventListener("click", () => {
-        if (savedSet.has(currentObs)) {
-          savedSet.delete(currentObs);
-          renderObservation(false);
-          updateCairn();
-          showMarginNote("കല്ലുകളിൽ നിന്ന് നീക്കി.");
-        } else {
-          savedSet.add(currentObs);
-          renderObservation(false);
-          updateCairn();
-          showMarginNote("കല്ലുകളിൽ ചേർത്തു.");
-        }
-      });
-
-      renderObservation(false);
-      updateCairn();
-
-      // Lazy-load 3D Cairn when Reading Room approaches viewport
-      const cairnStage = document.getElementById("cairn-stage");
-      const cairnCanvas = document.getElementById("cairn-canvas");
-      if (cairnStage && cairnCanvas && !reducedMotion) {
-        let cairnLoaded = false;
-        const loadCairn = async () => {
-          if (cairnLoaded) return;
-          cairnLoaded = true;
-          try {
-            const mod = await import("/cairn-3d.js");
-            cairnController = await mod.initCairn3D({
-              container: cairnStage,
-              canvas: cairnCanvas,
-              initialSurface: currentSurface,
-              baseCount: baseCairnCount + savedSet.size
-            });
-          } catch {
-            // SVG cairn fallback remains visible seamlessly
-          }
-        };
-
-        if ("IntersectionObserver" in window) {
-          const io = new IntersectionObserver((entries) => {
-            if (entries.some((e) => e.isIntersecting)) {
-              io.disconnect();
-              loadCairn();
-            }
-          }, { rootMargin: "240px" });
-          io.observe(cairnStage);
-        } else {
-          loadCairn();
-        }
-      }
-
-      // 3. Interactive 4-Page App Tour (preload + decode before reveal)
-      const tourTabs = document.querySelectorAll(".tour-tab");
-      const tourFrame = document.getElementById("tour-phone-frame");
-      const tourImg = document.getElementById("tour-phone-img");
-      const tourCaption = document.getElementById("tour-caption");
-      let tourSwapToken = 0;
-
-      tourTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          if (tab.getAttribute("aria-selected") === "true") return;
-          tourTabs.forEach((t) => t.setAttribute("aria-selected", "false"));
-          tab.setAttribute("aria-selected", "true");
-          const token = ++tourSwapToken;
-          const nextShot = tab.dataset.shot;
-          const nextAlt = tab.dataset.alt;
-          const nextCaption = tab.dataset.caption;
-
-          tourFrame.classList.add("is-fading");
-          const fadeReady = new Promise((res) => setTimeout(res, 140));
-          const imgReady = new Promise((res) => {
-            const loader = new Image();
-            loader.onload = res;
-            loader.onerror = res;
-            loader.src = nextShot;
-            if (loader.complete) res();
-          });
-          Promise.all([fadeReady, imgReady]).then(() => {
-            if (token !== tourSwapToken) return;
-            tourImg.src = nextShot;
-            tourImg.alt = nextAlt;
-            tourCaption.textContent = nextCaption;
-            tourFrame.classList.remove("is-fading");
-          });
-        });
-      });
-
-      // Gently preload off-screen screenshots once initial page paints
-      window.addEventListener("load", () => {
-        const schedule = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
-        schedule(() => {
-          [
-            "/assets/shot_stones.png?v=2",
-            "/assets/shot_notes.png?v=2",
-            "/assets/shot_share.png?v=2",
-            "/assets/shot_night.png?v=2"
-          ].forEach((src) => {
-            const pre = new Image();
-            pre.src = src;
-          });
-        });
-      }, { once: true });
+      var yr = document.getElementById("yr");
+      if (yr) yr.textContent = new Date().getFullYear();
     })();
   </script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

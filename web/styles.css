@@ -73,24 +73,24 @@
 
 /* Surface 2: Clay (കളിമണ്ണ്) */
 [data-surface="clay"] {
-  --bg: #EDE0D2;
-  --bg-elevated: #F4EADE;
-  --surface: #F3E8DC;
-  --surface-quiet: #E4D4C2;
+  --bg: #E7D5C3;
+  --bg-elevated: #F1E4D6;
+  --surface: #F0E2D3;
+  --surface-quiet: #DEC9B4;
 
   --text: #2B211C;
-  --text-secondary: #615147;
-  --text-muted: #6C5A4F;
-  --text-faint: #7E6A5E;
-  --text-on-ink: #F3E8DC;
+  --text-secondary: #55443A;
+  --text-muted: #655246;
+  --text-faint: #776255;
+  --text-on-ink: #F0E2D3;
 
-  --accent: #A85D3B;
-  --accent-deep: #8E4C30;
-  --accent-wash: #E8D2BE;
+  --accent: #9A5232;
+  --accent-deep: #864226;
+  --accent-wash: #E2C8B0;
 
-  --border: #D8C4B0;
-  --border-strong: #C4AB92;
-  --hairline: rgba(43, 33, 28, 0.09);
+  --border: #D1B9A2;
+  --border-strong: #BC9F84;
+  --hairline: rgba(43, 33, 28, 0.08);
 
   --ink-fill: #2B211C;
   --ink-fill-hover: #52453D;
@@ -99,22 +99,22 @@
 /* Surface 3: Cotton (പരുത്തി) */
 [data-surface="cotton"] {
   --bg: #FAF7F0;
-  --bg-elevated: #FFFFFD;
-  --surface: #FFFFFD;
-  --surface-quiet: #F1EDE2;
+  --bg-elevated: #FDFCF7;
+  --surface: #FDFCF7;
+  --surface-quiet: #F0ECE0;
 
   --text: #211E19;
-  --text-secondary: #57534B;
-  --text-muted: #69645A;
-  --text-faint: #7A7468;
+  --text-secondary: #534F47;
+  --text-muted: #666157;
+  --text-faint: #787266;
   --text-on-ink: #F6F1E7;
 
   --accent: #C07A4B;
   --accent-deep: #8E5230;
-  --accent-wash: #F3E4D8;
+  --accent-wash: #F1E2D5;
 
-  --border: #E6E1D4;
-  --border-strong: #D4CDBB;
+  --border: #E2DDD0;
+  --border-strong: #CFC8B6;
   --hairline: rgba(33, 30, 25, 0.07);
 
   --ink-fill: #211E19;
@@ -123,27 +123,27 @@
 
 /* Surface 4: Charcoal (കരി) */
 [data-surface="charcoal"] {
-  --bg: #2B2723;
-  --bg-elevated: #35302B;
-  --surface: #36312B;
-  --surface-quiet: #3E3831;
+  --bg: #231F1B;
+  --bg-elevated: #38322B;
+  --surface: #342E28;
+  --surface-quiet: #2B2622;
 
-  --text: #F0EBE0;
-  --text-secondary: #C3BAAB;
-  --text-muted: #AEA597;
-  --text-faint: #938B7D;
-  --text-on-ink: #2B2723;
+  --text: #EDE7DC;
+  --text-secondary: #CEC4B4;
+  --text-muted: #BCB2A2;
+  --text-faint: #A19788;
+  --text-on-ink: #231F1B;
 
-  --accent: #D49A6E;
-  --accent-deep: #DDB78C;
-  --accent-wash: #453729;
+  --accent: #E1A97E;
+  --accent-deep: #E8BD98;
+  --accent-wash: #453628;
 
-  --border: #474038;
+  --border: #433C35;
   --border-strong: #585045;
-  --hairline: rgba(240, 235, 224, 0.11);
+  --hairline: rgba(237, 231, 220, 0.12);
 
-  --ink-fill: #F0EBE0;
-  --ink-fill-hover: #D9D2C4;
+  --ink-fill: #EDE7DC;
+  --ink-fill-hover: #D5CDC0;
   --shadow-soft: 0 4px 16px rgba(15, 12, 9, 0.25);
   --shadow-card: 0 12px 36px -12px rgba(15, 12, 9, 0.45);
   --shadow-phone: 0 28px 68px -20px rgba(0, 0, 0, 0.65);
@@ -323,9 +323,9 @@ button:focus-visible {
   inset: -14px -9px;
 }
 .surface-dot[data-swatch="paper"] { background: #F2EDE0; }
-.surface-dot[data-swatch="clay"] { background: #EDE0D2; }
+.surface-dot[data-swatch="clay"] { background: #E7D5C3; }
 .surface-dot[data-swatch="cotton"] { background: #FAF7F0; }
-.surface-dot[data-swatch="charcoal"] { background: #2B2723; border-color: rgba(240, 235, 224, 0.3); }
+.surface-dot[data-swatch="charcoal"] { background: #231F1B; border-color: rgba(237, 231, 220, 0.3); }
 .surface-dot[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
 }

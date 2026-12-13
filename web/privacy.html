@@ -18,7 +18,7 @@
     (function () {
       try {
         var s = localStorage.getItem("changayi-surface");
-        var colors = { paper: "#F2EDE0", clay: "#EDE0D2", cotton: "#FAF7F0", charcoal: "#2B2723" };
+        var colors = { paper: "#F2EDE0", clay: "#E7D5C3", cotton: "#FAF7F0", charcoal: "#231F1B" };
         if (s && colors[s]) {
           document.documentElement.setAttribute("data-surface", s);
           var m = document.querySelector('meta[name="theme-color"]');
