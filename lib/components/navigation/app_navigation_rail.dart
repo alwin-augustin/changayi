@@ -63,7 +63,7 @@ class AppNavigationRail extends StatelessWidget {
                             const SizedBox(height: 4.0),
                             HandUnderline(
                               width: 38.0,
-                              color: theme.accent.withValues(alpha: 0.72),
+                              color: theme.accentInk.withValues(alpha: 0.72),
                               strokeWidth: 1.8,
                             ),
                           ],

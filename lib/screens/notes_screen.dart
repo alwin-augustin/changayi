@@ -272,7 +272,7 @@ class _NotesScreenState extends State<NotesScreen> {
                   HandUnderline(
                     width: wideStyle ? 116.0 : 104.0,
                     strokeWidth: 1.8,
-                    color: theme.accent.withValues(alpha: 0.72),
+                    color: theme.accentInk.withValues(alpha: 0.72),
                   ),
                   const SizedBox(height: 10.0),
                   Text(
@@ -488,7 +488,7 @@ class _NotesScreenState extends State<NotesScreen> {
                             child: AppHandIcon(
                               AppHandIconData.trash,
                               size: 20,
-                              color: theme.accent,
+                              color: theme.accentInk,
                               rough: 1.1,
                               seed: 57,
                             ),

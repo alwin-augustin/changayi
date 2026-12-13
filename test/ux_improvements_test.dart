@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:changayi/components/core/app_hand_icon.dart';
 import 'package:changayi/components/navigation/app_tab_bar.dart';
+import 'package:changayi/components/patterns/action_bar.dart';
 import 'package:changayi/l10n/app_localizations.dart';
 import 'package:changayi/models/note.dart';
 import 'package:changayi/models/observation.dart';
@@ -208,6 +209,13 @@ void main() {
     expect(find.text(formatMlDate(today)), findsOneWidget);
     expect(find.text('ജനാലയ്ക്കരികെ വെയിൽ'), findsOneWidget);
     expect(find.text('കുറിപ്പ്'), findsOneWidget);
+    expect(
+      tester.getCenter(find.byType(ActionBar)).dx,
+      moreOrLessEquals(
+        tester.getCenter(find.byType(TodayScreen)).dx,
+        epsilon: 1.0,
+      ),
+    );
   });
 
   testWidgets('Kallukal and Notes screens surface previous-month entries',

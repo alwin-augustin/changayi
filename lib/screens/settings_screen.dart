@@ -321,7 +321,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           child: HandUnderline(
                             width: wideStyle ? 92.0 : 80.0,
                             strokeWidth: 1.8,
-                            color: theme.accent.withValues(alpha: 0.72),
+                            color: theme.accentInk.withValues(alpha: 0.72),
                           ),
                         ),
                       ),

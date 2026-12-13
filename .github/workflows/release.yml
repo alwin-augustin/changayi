@@ -124,12 +124,12 @@ jobs:
           files: |
             build/app/outputs/bundle/mobileRelease/app-mobile-release.aab
             build/app/outputs/bundle/wearRelease/app-wear-release.aab
-            build/app/outputs/flutter-apk/app-mobile-arm64-v8a-release.apk
-            build/app/outputs/flutter-apk/app-mobile-armeabi-v7a-release.apk
-            build/app/outputs/flutter-apk/app-mobile-x86_64-release.apk
-            build/app/outputs/flutter-apk/app-wear-arm64-v8a-release.apk
-            build/app/outputs/flutter-apk/app-wear-armeabi-v7a-release.apk
-            build/app/outputs/flutter-apk/app-wear-x86_64-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-mobile-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-mobile-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-mobile-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-wear-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-wear-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-wear-release.apk
           fail_on_unmatched_files: true
 
       - name: Clean up secrets on the runner

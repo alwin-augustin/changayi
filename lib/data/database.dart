@@ -34,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +61,12 @@ class AppDatabase extends _$AppDatabase {
             // saved stones keep their original observation rows.
             await _importObservationsFromAssets();
           }
+          if (from < 5) {
+            // Update bundled 365-day observations in place via DoUpdate so
+            // existing installs receive refreshed text while keeping saved
+            // stones and linked notes intact.
+            await _importObservationsFromAssets(upsert: true);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -78,13 +84,13 @@ class AppDatabase extends _$AppDatabase {
   @visibleForTesting
   Future<void> importObservationsFromAssets() => _importObservationsFromAssets();
 
-  /// Import bundled observations into SQLite.
-  ///
-  /// Additive and idempotent: every entry is inserted with
-  /// [InsertMode.insertOrIgnore], so re-running this (on first create or on a
-  /// schema upgrade) adds only genuinely new observations and leaves existing
-  /// rows — including any the user has saved as stones — untouched.
-  Future<void> _importObservationsFromAssets() async {
+  /// Upsert bundled observations in place, updating existing rows without
+  /// breaking foreign keys on saved stones or notes.
+  @visibleForTesting
+  Future<void> upsertObservationsFromAssets() =>
+      _importObservationsFromAssets(upsert: true);
+
+  Future<Iterable<Map<String, dynamic>>> _loadAssetEntries() async {
     final String raw;
     try {
       raw = await rootBundle.loadString('assets/content.json');
@@ -92,68 +98,74 @@ class AppDatabase extends _$AppDatabase {
       if (kDebugMode) {
         debugPrint('AppDatabase: could not load assets/content.json: $e');
       }
-      return;
+      return const [];
     }
 
-    final List<dynamic> entries;
     try {
-      entries = jsonDecode(raw) as List<dynamic>;
+      return (jsonDecode(raw) as List<dynamic>).whereType<Map<String, dynamic>>();
     } catch (e) {
       if (kDebugMode) {
         debugPrint('AppDatabase: failed to parse content.json: $e');
       }
+      return const [];
+    }
+  }
+
+  /// Import bundled observations into SQLite.
+  ///
+  /// When [upsert] is false (default), uses [InsertMode.insertOrIgnore] so
+  /// existing rows stay untouched. When [upsert] is true (used by the v5
+  /// upgrade), conflicts update `publishDate`, `content`, `category`, `tags`,
+  /// `presentation`, and `updatedAt` in place without breaking foreign keys.
+  Future<void> _importObservationsFromAssets({bool upsert = false}) async {
+    final entries = await _loadAssetEntries();
+    final rows = <ObservationsCompanion>[];
+
+    for (final entry in entries) {
+      final date = entry['date'] as String?;
+      final content = entry['content'] as String?;
+      final category = entry['category'] as String?;
+      if (date == null || content == null || category == null) continue;
+
+      final tagList = entry['tags'];
+      final tags = tagList is List
+          ? tagList.whereType<String>().join(',')
+          : null;
+
+      final presentationJson =
+          tryEncodePresentationJson(entry['presentation'] as Map<String, dynamic>?);
+
+      rows.add(
+        ObservationsCompanion.insert(
+          id: date,
+          publishDate: date,
+          content: content,
+          category: category,
+          tags: Value(tags),
+          createdAt: date,
+          updatedAt: date,
+          presentation: Value(presentationJson),
+        ),
+      );
+    }
+
+    if (rows.isEmpty) return;
+
+    if (upsert) {
+      await observationDao.upsertAll(rows);
       return;
     }
 
     await batch((b) {
-      for (final entry in entries.whereType<Map<String, dynamic>>()) {
-        final date = entry['date'] as String?;
-        final content = entry['content'] as String?;
-        final category = entry['category'] as String?;
-        if (date == null || content == null || category == null) continue;
-
-        final tagList = entry['tags'];
-        final tags = tagList is List
-            ? tagList.whereType<String>().join(',')
-            : null;
-
-        final presentationJson =
-            tryEncodePresentationJson(entry['presentation'] as Map<String, dynamic>?);
-
-        b.insert(
-          observations,
-          ObservationsCompanion.insert(
-            id: date,
-            publishDate: date,
-            content: content,
-            category: category,
-            tags: Value(tags),
-            createdAt: date,
-            updatedAt: date,
-            presentation: Value(presentationJson),
-          ),
-          mode: InsertMode.insertOrIgnore,
-        );
+      for (final row in rows) {
+        b.insert(observations, row, mode: InsertMode.insertOrIgnore);
       }
     });
   }
 
   Future<void> _backfillPresentationFromAssets() async {
-    final String raw;
-    try {
-      raw = await rootBundle.loadString('assets/content.json');
-    } catch (e) {
-      return;
-    }
-
-    final List<dynamic> entries;
-    try {
-      entries = jsonDecode(raw) as List<dynamic>;
-    } catch (e) {
-      return;
-    }
-
-    for (final entry in entries.whereType<Map<String, dynamic>>()) {
+    final entries = await _loadAssetEntries();
+    for (final entry in entries) {
       final date = entry['date'] as String?;
       if (date == null) continue;
 

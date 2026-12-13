@@ -99,11 +99,11 @@ class _Tab extends StatelessWidget {
 
   Widget _icon(BuildContext context, {required double accentBlend}) {
     final theme = Theme.of(context).app;
-    final restColor = selected ? theme.accent : theme.textMuted;
+    final restColor = selected ? theme.accentInk : theme.textMuted;
     return AppHandIcon(
       item.icon,
       size: 24.0,
-      color: Color.lerp(restColor, theme.accent, accentBlend),
+      color: Color.lerp(restColor, theme.accentInk, accentBlend),
       strokeWidth: selected ? 1.9 : 1.5,
       // The wobble seed is held constant — changing it would redraw the
       // glyph as a different hand-drawn shape, a visible pop.

@@ -166,4 +166,37 @@ void main() {
     expect(await db.preferencesDao.get('theme'), 'ink');
     await db.close();
   });
+
+  test('upsertObservationsFromAssets refreshes text while keeping saved stones',
+      () async {
+    final db = createDb();
+    await db.stoneDao.save('2026-06-15');
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', (message) async {
+      final key = utf8.decode(message!.buffer.asUint8List());
+      if (key == 'assets/content.json') {
+        const refreshed = '''
+[
+  {"date": "2026-06-15", "category": "smile", "tags": ["tea"], "content": "x-updated"},
+  {"date": "2026-06-16", "category": "perspective", "tags": ["c"], "content": "y"}
+]
+''';
+        return ByteData.sublistView(Uint8List.fromList(utf8.encode(refreshed)));
+      }
+      return null;
+    });
+    rootBundle.evict('assets/content.json');
+
+    await db.upsertObservationsFromAssets();
+    final updated = await db.observationDao.getById('2026-06-15');
+    expect(updated?.content, 'x-updated');
+    expect(updated?.category, 'smile');
+    expect(updated?.tags, 'tea');
+
+    final stones = await db.stoneDao.list();
+    expect(stones.single.stone.observationId, '2026-06-15');
+    expect(stones.single.observation.content, 'x-updated');
+    await db.close();
+  });
 }

@@ -326,32 +326,34 @@ class _TodayObservationViewState extends State<_TodayObservationView> {
                               ignoring: !isDone,
                               child: ExcludeSemantics(
                                 excluding: !isDone,
-                                child: ActionBar(
-                                  onShare: () {
-                                    widget.analytics.shareStarted(
-                                      category: observation.category,
-                                      date: observation.publishDate,
-                                    );
-                                    // The slip is shown before it leaves —
-                                    // paper or charcoal, picture or words.
-                                    showShareSheet(
-                                      context: context,
-                                      observation: observation,
-                                      seed: observation.date,
-                                      analytics: widget.analytics,
-                                    );
-                                  },
-                                  onBookmark: () =>
-                                      widget.onToggleSave(_bookmarkKey),
-                                  onNote: widget.readingPrefs != null
-                                      ? () => _openQuickNote(
-                                            context,
-                                            observation,
-                                            useDeskMargin: useDeskMargin,
-                                          )
-                                      : null,
-                                  isBookmarked: widget.saved,
-                                  bookmarkKey: _bookmarkKey,
+                                child: Center(
+                                  child: ActionBar(
+                                    onShare: () {
+                                      widget.analytics.shareStarted(
+                                        category: observation.category,
+                                        date: observation.publishDate,
+                                      );
+                                      // The slip is shown before it leaves —
+                                      // paper or charcoal, picture or words.
+                                      showShareSheet(
+                                        context: context,
+                                        observation: observation,
+                                        seed: observation.date,
+                                        analytics: widget.analytics,
+                                      );
+                                    },
+                                    onBookmark: () =>
+                                        widget.onToggleSave(_bookmarkKey),
+                                    onNote: widget.readingPrefs != null
+                                        ? () => _openQuickNote(
+                                              context,
+                                              observation,
+                                              useDeskMargin: useDeskMargin,
+                                            )
+                                        : null,
+                                    isBookmarked: widget.saved,
+                                    bookmarkKey: _bookmarkKey,
+                                  ),
                                 ),
                               ),
                             ),

@@ -164,7 +164,7 @@ class _KallukalScreenState extends State<KallukalScreen> {
                         child: HandUnderline(
                           width: wideStyle ? 96.0 : 84.0,
                           strokeWidth: 1.8,
-                          color: theme.accent.withValues(alpha: 0.72),
+                          color: theme.accentInk.withValues(alpha: 0.72),
                         ),
                       ),
                     ),
